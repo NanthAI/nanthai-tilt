@@ -1,5 +1,5 @@
 export const languages = {
-  en: { name: 'English (UK)', tag: 'en-GB', og: 'en_GB' },
+  en: { name: 'English (UK)', tag: 'en', og: 'en_GB' },
   it: { name: 'Italiano', tag: 'it', og: 'it_IT' },
   fr: { name: 'Français', tag: 'fr', og: 'fr_FR' },
   de: { name: 'Deutsch', tag: 'de', og: 'de_DE' },

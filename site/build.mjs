@@ -6,7 +6,7 @@ import sharp from 'sharp'
 import { chromium } from 'playwright'
 import { languages, codes, local, pageFile } from './languages.mjs'
 import { macFile, macPath, packageMac, storeButton, storeLive, storeUrl } from './release.mjs'
-const origin = 'https://tilt.nanthai.tech'
+import { origin, key as indexNowKey } from './indexnow.mjs'
 const launch = process.env.TILT_ART || path.join(os.homedir(), 'Desktop/NanthAI/Tilt/Website')
 const read = p => fs.readFileSync(p, 'utf8')
 const write = (p, s) => fs.writeFileSync('dist/' + p, s)
@@ -166,7 +166,10 @@ ${paragraphs(t.wideText)}
 <a class="row" href="${home}guides"><strong>${t.all}</strong><span>${esc(t.browse.replace('{count}',menu.length))}</span><span aria-hidden="true">↗</span></a></section>
 <section id="faq"><h2>${t.faqTitle}</h2>${t.faq.map(([q,a],i)=>`<details><summary>${esc(q)}</summary><p>${esc(a)} <a href="${home}guides/${faqLinks[i]}">${t.readGuide} ↗</a></p></details>`).join('')}</section>`,
   [{'@type':'WebSite',url:urlFor('/'),inLanguage:tag,name:'NanthAi Tilt',publisher},
-   {'@type':'SoftwareApplication',name:'NanthAi Tilt',description:t.description,url:urlFor('/'),inLanguage:tag,applicationCategory:'UtilitiesApplication',operatingSystem:'macOS 15+',downloadUrl:origin+macPath,publisher}])
+   {'@type':'SoftwareApplication',name:'NanthAi Tilt',description:t.description,url:urlFor('/'),inLanguage:tag,applicationCategory:'UtilitiesApplication',operatingSystem:'macOS 15+, iOS 27.1+',downloadUrl:origin+macPath,publisher},
+   {'@type':'FAQPage',inLanguage:tag,url:urlFor('/')+'#faq',mainEntity:t.faq.map(([name,text])=>({
+     '@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}
+   }))}])
   page('/guides',t.guidesTitle,t.guidesDesc,`<div class="index"><small>${t.preview}</small><h1>${t.guides}</h1>${t.categories.map(category=>`<h2>${category}</h2>${rows(menu.filter(s=>guides[s].category===category))}`).join('')}</div>`)
   for (const [slug,g] of Object.entries(guides)) {
     const route = '/guides/'+slug
@@ -192,7 +195,9 @@ ${pages.map(({url,route})=>`<url><loc>${url}</loc><lastmod>${date}</lastmod>
 ${alternates(route).map(([lang,href])=>`<xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`).join('\n')}</url>`).join('\n')}
 </urlset>
 `)
-write('_headers',`${macPath}\n  Content-Type: application/x-apple-diskimage\n  Content-Disposition: attachment; filename="${macFile}"\n  X-Robots-Tag: noindex\nhttps://nanthai-tilt.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:branch.nanthai-tilt.pages.dev/*\n  X-Robots-Tag: noindex\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n`)
+write(indexNowKey+'.txt', indexNowKey)
+const crawlerFiles = [...codes.map(c=>local(c,'/llms.txt')), '/'+indexNowKey+'.txt']
+write('_headers',`${crawlerFiles.map(file=>file+'\n  X-Robots-Tag: noindex, follow\n').join('')}${macPath}\n  Content-Type: application/x-apple-diskimage\n  Content-Disposition: attachment; filename="${macFile}"\n  X-Robots-Tag: noindex\nhttps://nanthai-tilt.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:branch.nanthai-tilt.pages.dev/*\n  X-Robots-Tag: noindex\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n`)
 const browser = await chromium.launch()
 try {
   const p=await browser.newPage({viewport:{width:1200,height:630},reducedMotion:'reduce'})

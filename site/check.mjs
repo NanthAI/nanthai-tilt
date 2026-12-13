@@ -4,6 +4,7 @@ import { chromium } from 'playwright'
 import sharp from 'sharp'
 import {languages,codes,local,pageFile} from './languages.mjs'
 import { macFile, macHash, macPath, storeLive, storeUrl, storeButton } from './release.mjs'
+import {canonicalUrls, key, submit} from './indexnow.mjs'
 import {createHash} from 'node:crypto'
 assert.equal(createHash('sha256').update(fs.readFileSync('dist'+macPath)).digest('hex'),macHash)
 assert.deepEqual(fs.readdirSync('dist/downloads'),[macFile])
@@ -12,6 +13,24 @@ const origin='https://tilt.nanthai.tech'
 const read=f=>fs.readFileSync('dist/'+f,'utf8')
 const sitemap=read('sitemap.xml')
 const pages=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname)
+assert.equal(languages.en.tag, 'en')
+assert.equal(read(key+'.txt'), key)
+for (const file of [...codes.map(c=>local(c,'/llms.txt')), '/'+key+'.txt']) {
+  assert(read('_headers').includes(file+'\n  X-Robots-Tag: noindex, follow\n'))
+}
+assert.deepEqual(canonicalUrls(sitemap), pages.map(path=>origin+path))
+assert.throws(()=>canonicalUrls('<loc>https://example.org/</loc>'))
+assert.throws(()=>canonicalUrls(''))
+const simulate = live => async (url,options)=>{
+  if(url===origin+'/sitemap.xml') return new Response(live)
+  if(url===origin+'/'+key+'.txt') return new Response(key)
+  assert.equal(url,'https://api.indexnow.org/indexnow')
+  assert.equal(options.method,'POST')
+  assert.deepEqual(JSON.parse(options.body).urlList,pages.map(path=>origin+path))
+  return new Response(null,{status:202})
+}
+await assert.rejects(submit(sitemap,simulate('stale')), /does not match/)
+assert.deepEqual(await submit(sitemap,simulate(sitemap)), {status:202,count:pages.length})
 const resolve=url=>{
  const {pathname}=new URL(url)
  return 'dist/'+(pages.includes(pathname)?pageFile(pathname):pathname.slice(1))
@@ -80,10 +99,23 @@ try {
    const entry=sitemap.split('<loc>'+origin+route+'</loc>')[1].split('</url>')[0]
    for(const [lang,url] of expected)assert(entry.includes('hreflang="'+lang+'" href="'+url+'"'))
    if(base.startsWith('/guides/')||base==='/') {
-     const [graph,second]=JSON.parse(await p.locator('script[type="application/ld+json"]').textContent())
+     const [graph,second,faq]=JSON.parse(await p.locator('script[type="application/ld+json"]').textContent())
      assert.equal(graph.inLanguage,languages[code].tag)
      assert.equal(graph.url||graph.mainEntityOfPage,origin+route)
-     if(base!=='/')assert.equal(second.itemListElement[1].item,origin+home+'guides')
+     if(base==='/') {
+       assert.equal(second['@type'],'SoftwareApplication')
+       assert.equal(second.operatingSystem,'macOS 15+, iOS 27.1+')
+       assert.equal(second.inLanguage,languages[code].tag)
+       assert.equal(faq['@type'],'FAQPage')
+       assert.equal(faq.inLanguage,languages[code].tag)
+       const visible=await p.locator('#faq details').evaluateAll(rows=>rows.map(row=>[
+         row.querySelector('summary').textContent,row.querySelector('p').firstChild.textContent.trim()
+       ]))
+       assert.equal(visible.length,9)
+       assert.deepEqual(faq.mainEntity,visible.map(([name,text])=>({
+         '@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}
+       })))
+     } else assert.equal(second.itemListElement[1].item,origin+home+'guides')
    }
    if(base==='/guides')assert.equal(await p.locator('.index .row').count(),routes.length-3)
    if(base==='/'||base==='/guides/pair-iphone-duo-with-mac'){
