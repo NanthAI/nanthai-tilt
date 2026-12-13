@@ -1,13 +1,33 @@
+import Combine
 import SwiftUI
+import UserNotifications
 
 @main struct TiltMac: App {
-    @StateObject var host = Host()
-    @Environment(\.openWindow) var openWindow
+    @StateObject private var host: Host
+    @Environment(\.openWindow) private var openWindow
+    private let clipboard: InvitationClipboard
+    private let alerts: SessionAlerts
+
+    init() {
+        let host = Host()
+        _host = StateObject(wrappedValue: host)
+        clipboard = InvitationClipboard(
+            board: .general, invitations: host.$invitation.map { $0?.id }.eraseToAnyPublisher())
+        alerts = SessionAlerts(host: host)
+    }
+
+    private var mode: String { host.control && host.access ? "Remote control" : "View only" }
+    private var icon: String {
+        if host.live { return host.control && host.access ? "cursorarrow.rays" : "eye.fill" }
+        return host.online ? "macbook.and.iphone" : "macbook"
+    }
+
     var body: some Scene {
-        Window("Tilt for Mac", id: "settings") { Setup(host: host) }
+        Window("Tilt for Mac", id: "settings") { Setup(host: host, clipboard: clipboard) }
             .windowResizability(.contentSize)
-        MenuBarExtra("Tilt", systemImage: host.live ? "rectangle.connected.to.line.below" : "macbook") {
-            Text(host.status)
+        MenuBarExtra {
+            Text(host.live ? "Duo connected · " + mode : host.status)
+            if !host.live { Text(mode) }
             Button("Show Tilt") {
                 openWindow(id: "settings")
                 NSApp.activate(ignoringOtherApps: true)
@@ -17,11 +37,43 @@ import SwiftUI
                 host.stop()
                 NSApp.terminate(nil)
             }.keyboardShortcut("q")
+        } label: {
+            Image(systemName: icon)
+                .accessibilityLabel(host.live ? "Tilt connected · " + mode : "Tilt · " + host.status)
         }
     }
 }
+
+/// Observe connections for the whole app lifetime, including with both windows and menus closed.
+@MainActor
+private final class SessionAlerts: NSObject, UNUserNotificationCenterDelegate {
+    private var observers = Set<AnyCancellable>()
+
+    init(host: Host) {
+        super.init()
+        UNUserNotificationCenter.current().delegate = self
+        host.$live.removeDuplicates().filter { $0 }.sink { _ in
+            let content = UNMutableNotificationContent()
+            content.title = "Duo connected"
+            content.body = "Open Tilt on this Mac to review access or stop sharing."
+            let request = UNNotificationRequest(identifier: "tilt.connection", content: content, trigger: nil)
+            UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
+        }.store(in: &observers)
+        NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
+            .sink { [weak host] _ in host?.stop() }.store(in: &observers)
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list])
+    }
+}
+
 struct Setup: View {
     @ObservedObject var host: Host
+    let clipboard: InvitationClipboard
     @Local private var confirm = false
     @Local private var copied = false
     @Local private var details = false
@@ -53,10 +105,11 @@ struct Setup: View {
                                     Label("Expires in \(host.seconds)s", systemImage: "timer").monospacedDigit()
                                         .foregroundStyle(TiltInk.link)
                                     Button(copied ? "Copied" : "Copy invitation", systemImage: "doc.on.doc") {
-                                        copy(invitation)
+                                        copied = clipboard.copy(invitation.text, id: invitation.id, seconds: host.seconds)
                                     }
-                                    Text("Keep the code and invitation private.").font(.callout)
-                                        .foregroundStyle(TiltInk.note)
+                                    Text("Keep this private. Universal Clipboard won’t transfer the invitation.")
+                                        .font(.callout).foregroundStyle(TiltInk.note)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             Text("Next, compare the number on both screens.").foregroundStyle(TiltInk.note)
@@ -68,12 +121,20 @@ struct Setup: View {
                             )
                             .font(.system(.title, design: .monospaced, weight: .bold))
                             Text(host.status).foregroundStyle(TiltInk.note).textSelection(.enabled)
+                            Label(
+                                host.control && host.access ? "Remote control allowed" : "View only",
+                                systemImage: host.control && host.access ? "cursorarrow.rays" : "eye"
+                            ).font(.headline)
+                            if let date = host.lastConnected {
+                                Text("Last connected \(date.formatted(date: .abbreviated, time: .shortened))")
+                                    .font(.callout).foregroundStyle(TiltInk.note)
+                            }
                         }
                         if !host.screen || (host.control && !host.access) { permissions }
                         optionsPanel
                         DisclosureGroup("Network & pairing", isExpanded: $details) {
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("Port " + String(pairing.port)).monospaced()
+                                Text("Saved port " + String(pairing.port)).monospaced()
                                 ForEach(Array(Set(routes())).sorted(), id: \.self) { address in
                                     Text(
                                         (Invitation.tailAddress(address) ? "Tailscale  " : "Local  ") + address
@@ -111,7 +172,10 @@ struct Setup: View {
                     Button(host.approval == nil ? "Cancel pairing" : "Decline") { host.stop() }
                     Spacer()
                     if host.approval != nil {
-                        Button("Approve Duo") { host.approve() }.buttonStyle(TiltAction(compact: true))
+                        Button("Approve Duo") {
+                            clipboard.clear()
+                            host.approve()
+                        }.buttonStyle(TiltAction(compact: true))
                     }
                 } else {
                     Button("Check access", systemImage: "arrow.clockwise") { host.check() }
@@ -120,8 +184,10 @@ struct Setup: View {
                         Button("Stop sharing") { host.stop() }.buttonStyle(
                             TiltAction(destructive: true, compact: true))
                     } else {
-                        Button(host.saved == nil ? "Pair Duo" : "Start sharing") { host.start() }
-                            .buttonStyle(TiltAction(compact: true)).disabled(!host.screen || host.committing)
+                        Button(host.saved == nil ? "Pair Duo" : "Start sharing") {
+                            UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
+                            host.start()
+                        }.buttonStyle(TiltAction(compact: true)).disabled(!host.screen || host.committing)
                     }
                 }
             }.padding(20)
@@ -129,9 +195,6 @@ struct Setup: View {
             .background(TiltInk.canvas).foregroundStyle(TiltInk.text).tint(TiltInk.link)
             .onChange(of: host.invitation?.id) { _, _ in copied = false }
             .onChange(of: phase) { _, value in if value == .active { host.check() } }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) {
-                _ in host.stop()
-            }
     }
     var permissions: some View {
         VStack(spacing: 16) {
@@ -146,15 +209,27 @@ struct Setup: View {
             if !host.access {
                 Text("If Tilt Mac isn’t listed, use + in Accessibility to add this app.").font(.caption)
                     .foregroundStyle(TiltInk.note)
-            } else if host.saved == nil {
-                Toggle("Allow remote control", isOn: $host.control).toggleStyle(.switch).frame(
-                    maxWidth: .infinity, alignment: .leading)
             }
+            if host.saved == nil { controlOption }
         }.tiltPanel()
+    }
+    var controlOption: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("Allow remote control", isOn: $host.control).toggleStyle(.switch)
+            if host.control && !host.access {
+                Text("View only until you grant Accessibility access.").font(.callout).foregroundStyle(TiltInk.note)
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
     var optionsPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if host.access { Toggle("Allow remote control", isOn: $host.control) }
+            controlOption
+            Toggle("Share window titles and allow window selection", isOn: $host.allowWindows)
+            Text(host.allowWindows
+                ? "Duo sees window titles. Selecting a window limits the picture only. Shortcuts and clicks can affect other apps."
+                : "Duo lists displays only. Everything visible on a shared display can be seen.")
+                .font(.callout).foregroundStyle(TiltInk.note)
+            Divider()
             Toggle("Allow Duo to request audio", isOn: $host.allowAudio)
             Text("Includes other apps, even when viewing one window. The Mac’s speakers stay unchanged.").font(
                 .callout
@@ -176,15 +251,6 @@ struct Setup: View {
     func privacy(_ page: String) {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_" + page) {
             NSWorkspace.shared.open(url)
-        }
-    }
-    func copy(_ invitation: Invitation) {
-        let paste = NSPasteboard.general
-        paste.clearContents()
-        copied = paste.setString(invitation.text, forType: .string)
-        let count = paste.changeCount
-        DispatchQueue.main.asyncAfter(deadline: .now() + Double(host.seconds)) {
-            if paste.changeCount == count { paste.clearContents() }
         }
     }
 }
