@@ -33,6 +33,12 @@ func units() throws {
                          ("iMac", .iMac), ("Mac Pro", .tower)] {
         expect(CanopyForm.named(name) == form, "Canopy form for " + name)
     }
+    let mark = CanopyForm.tilt
+    expect(mark.peekLift(after: 0) == 0 && mark.peekLift(after: 2.65) == 0, "Peek loops at rest")
+    expect(abs(mark.peekLift(after: 2.65 * 0.2675) - 10) < 0.001, "Peek raises the fold")
+    expect(abs(mark.peekLift(after: 2.65 * 0.63) - 5.5) < 0.001, "Peek makes a smaller second lift")
+    expect(mark.peekLift(after: 2.4) == 0, "Peek pauses between cycles")
+    expect(CanopyForm.tower.peekLift(after: 2.65 * 0.2675) <= 7.5, "Mac Pro handles stay in frame")
     keyboardChecks()
     gestureChecks()
     focusChecks()

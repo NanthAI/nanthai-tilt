@@ -19,6 +19,18 @@ enum CanopyForm: CaseIterable {
         return .tilt
     }
 
+    /// Two glances followed by a short rest. Distances are in artboard units.
+    func peekLift(after elapsed: TimeInterval) -> CGFloat {
+        let phase = (max(0, elapsed) / 2.65).truncatingRemainder(dividingBy: 1)
+        func lift(_ start: Double, _ end: Double) -> Double {
+            guard phase > start && phase < end else { return 0 }
+            let rise = sin(.pi * (phase - start) / (end - start))
+            return rise * rise
+        }
+        let height = lift(0.015, 0.52) + 0.55 * lift(0.46, 0.8)
+        return height * (self == .tower ? 7.5 : 10)
+    }
+
     // Three continuous surfaces in the 100-unit Canopy artboard.
     fileprivate typealias Corner = (CGFloat, CGFloat, CGFloat)
     fileprivate typealias Panels = (deck: [Corner], fold: [Corner], face: [Corner])
@@ -66,20 +78,26 @@ enum CanopyForm: CaseIterable {
 struct CanopyMark: View {
     var form: CanopyForm = .tilt
     var searching = false
+    @Local private var start = Date()
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
-        artwork
-            .background {
-                if searching && !reduce && phase == .active { SearchEcho() }
+        Group {
+            if searching && !reduce && phase == .active {
+                TimelineView(.animation(minimumInterval: 1.0 / 30)) { tick in
+                    artwork(lift: form.peekLift(after: tick.date.timeIntervalSince(start)))
+                }
+            } else {
+                artwork(lift: 0)
             }
-            .aspectRatio(1, contentMode: .fit)
-            .accessibilityHidden(true)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
     }
 
-    private var artwork: some View {
+    private func artwork(lift: CGFloat) -> some View {
         let dark = scheme == .dark
         let panels = form.panels
         return Canvas { context, size in
@@ -100,6 +118,8 @@ struct CanopyMark: View {
                     (0.72, dark ? 0xf4f8ff : 0x1465af), (1, dark ? 0xffffff : 0x205aa6),
                 ],
                 from: start, to: CGPoint(x: start.x + span, y: start.y + (sloped ? span : 0)))
+            // Move both upper panels and their gradients together, leaving the deck anchored.
+            context.translateBy(x: 0, y: -lift)
             let fold = Self.panel(panels.fold)
             let wall = fold.boundingRect
             fill(
@@ -140,29 +160,5 @@ struct CanopyMark: View {
         }
         path.closeSubpath()
         return path
-    }
-}
-
-/// Only the ripples redraw. The mark itself stays still throughout discovery.
-private struct SearchEcho: View {
-    @Local private var start = Date()
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30)) { tick in
-            let t = (max(0, tick.date.timeIntervalSince(start)) / 2.4).truncatingRemainder(dividingBy: 1)
-            Canvas { context, size in
-                let scale = min(size.width, size.height) / 110
-                for lag in [0.0, 0.17] {
-                    let p = (t - lag) / 0.77
-                    guard p > 0 && p < 1 else { continue }
-                    let r = scale * (14 + 40 * (1 - pow(1 - p, 1.7)))
-                    let rect = CGRect(
-                        x: size.width / 2 - r, y: size.height / 2 - r, width: 2 * r, height: 2 * r)
-                    let alpha = min(1, p * 7) * pow(1 - p, 1.2)
-                    context.stroke(
-                        Path(ellipseIn: rect), with: .color(TiltInk.sky.opacity(alpha)),
-                        lineWidth: max(1, scale * 2.05 * (1 - p * 0.56)))
-                }
-            }
-        }
     }
 }
