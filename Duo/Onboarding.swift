@@ -417,7 +417,7 @@ struct Tips: View {
                         Instruction(
                             symbol: "square.and.pencil", title: "Write before sending",
                             text:
-                                "Focus a field on your Mac. Type or dictate in Write, review the text, then insert. Return is always separate."
+                                "Tap the globe beside the trackpad to type with your iOS keyboard. For dictation, tap the mic and choose Scribe with the globe or use iOS dictation. Done saves the draft in Write. Insert and Return are separate."
                         )
                         Instruction(
                             symbol: "macwindow", title: "Choose a window",

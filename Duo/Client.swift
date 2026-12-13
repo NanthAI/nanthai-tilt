@@ -19,6 +19,11 @@ struct AwayCheck {
     }
 }
 
+struct DraftTarget: Identifiable {
+    let id: UUID
+    let name: String
+}
+
 final class Picture: ObservableObject {
     @Published var image: CGImage?
 }
@@ -56,6 +61,7 @@ final class Client: ObservableObject {
     @Published var shortcuts = false
     @Published var mods = Set<Modifier>()
     @Published var draft = ""
+    @Published var writingFor: DraftTarget?
     @Published var drag = false
     @Published var quality: Quality = .balanced
     @Published var view = Viewport()
@@ -154,6 +160,7 @@ final class Client: ObservableObject {
             try vault.write(remaining)
             macs = remaining
             if retryMac?.id == mac.id { retryMac = nil }
+            if writingFor?.id == mac.id { writingFor = nil }
             drafts[mac.id] = nil
             checks[mac.id] = nil
             for key in prefs.dictionaryRepresentation().keys
@@ -184,6 +191,7 @@ final class Client: ObservableObject {
         } catch { status = error.localizedDescription }
     }
     func connect(_ mac: Invitation, pair: Bool = false, away: Bool = false) {
+        writingFor = nil
         leave()
         current = mac
         if !pair { discover() }
@@ -195,6 +203,7 @@ final class Client: ObservableObject {
         if away { checks[mac.id] = AwayCheck() }
         draft = drafts[mac.id] ?? ""
         deck = Deck(rawValue: prefs.string(forKey: prefix + "deck") ?? "") ?? .pad
+        controls = deck == .write && !draft.isEmpty
         quality = Quality(rawValue: prefs.string(forKey: prefix + "quality") ?? "") ?? .balanced
         status = "Finding " + mac.name + "…"
         var paths = [(NWEndpoint, String)]()
@@ -396,6 +405,33 @@ final class Client: ObservableObject {
     }
     func wakeDisplay() { link?.send(.wakeDisplay) }
     func refresh() { link?.send(.refresh) }
+    func useSystemKeyboard() {
+        guard canInput, writingFor == nil else { return }
+        cancelGesture()
+        controls = false
+        showKeyboard()
+    }
+
+    // Scribe may need to open its containing app to activate the mic. The
+    // remote connection must still end, but local editing can safely continue.
+    func beginDraft() {
+        guard let current, canInput else { return }
+        change(.write)
+        controls = true
+        writingFor = DraftTarget(id: current.id, name: current.name)
+    }
+    func draftText(for id: UUID) -> String {
+        guard writingFor?.id == id else { return "" }
+        return current?.id == id ? draft : drafts[id] ?? ""
+    }
+    func editDraft(_ value: String, for id: UUID) {
+        guard writingFor?.id == id else { return }
+        if current?.id == id { draft = value }
+        else if current == nil {
+            objectWillChange.send()
+            drafts[id] = value
+        }
+    }
     func showKeyboard() {
         guard canInput, !controls else { return }
         focusRequest = nil

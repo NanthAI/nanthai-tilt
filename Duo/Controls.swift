@@ -112,17 +112,24 @@ struct TouchPad: UIViewRepresentable {
 }
 
 struct Composer: View {
-    @Binding var draft: String
-    let name: String
+    @ObservedObject var c: Client
+    let target: DraftTarget
     @FocusState private var writing: Bool
-    @Environment(\.dismiss) var dismiss
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
-                Kicker(name)
-                Text("Use the keyboard or dictate. Done keeps your draft here until you choose Insert.")
+                Kicker(target.name)
+                Text(c.current?.id == target.id
+                     ? "Hold the globe to choose Scribe, then tap Talk. You can also use iOS dictation. Review your draft before inserting."
+                     : "Your session paused. Finish your draft here, then reconnect to this Mac and open Write.")
                     .font(.callout).foregroundStyle(.secondary)
-                TextEditor(text: $draft)
+                TextEditor(text: Binding(
+                    get: { c.draftText(for: target.id) },
+                    set: { c.editDraft($0, for: target.id) }
+                ))
                     .focused($writing).font(.body).scrollContentBackground(.hidden)
                     .padding(12).background(TiltInk.surface, in: RoundedRectangle(cornerRadius: 14))
                     .accessibilityLabel("Local draft")
@@ -130,6 +137,8 @@ struct Composer: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                 .onAppear { writing = true }
+                .onChange(of: phase) { _, next in if next == .active { writing = true } }
         }
+        .overlay { if phase != .active { TiltInk.canvas.ignoresSafeArea() } }
     }
 }

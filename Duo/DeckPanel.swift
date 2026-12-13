@@ -2,7 +2,6 @@ import SwiftUI
 
 struct DeckPanel: View {
     @ObservedObject var c: Client
-    @Local var composing = false
     var body: some View {
         VStack(spacing: 5) {
             ModeBar(deck: c.deck, select: c.change)
@@ -11,7 +10,19 @@ struct DeckPanel: View {
                 switch c.deck {
                 case .type where !c.expanded:
                     TypingKeyboard(c: c).id(c.gestures)
-                    pad(true).frame(height: 44)
+                    HStack(spacing: 6) {
+                        Button(action: c.useSystemKeyboard) {
+                            Image(systemName: "globe").frame(width: 48, height: 44)
+                        }
+                        .buttonStyle(CapStyle(active: false))
+                        .accessibilityLabel("Use iOS keyboard")
+                        pad(true)
+                        Button(action: c.beginDraft) {
+                            Image(systemName: "mic.fill").frame(width: 48, height: 44)
+                        }
+                        .buttonStyle(CapStyle(active: false))
+                        .accessibilityLabel("Dictate a draft")
+                    }.frame(height: 44)
                 case .keys: special.id(c.gestures)
                 default: pad(false)
                 }
@@ -138,15 +149,13 @@ struct DeckPanel: View {
                 Text("Focus a field on your Mac first").font(.caption).foregroundStyle(TiltInk.note)
             }.padding(.top, 6)
             Button {
-                composing = true
+                c.beginDraft()
             } label: {
                 Text(c.draft.isEmpty ? "Tap to type or dictate a prompt…" : c.draft)
                     .font(.body).foregroundStyle(c.draft.isEmpty ? TiltInk.note : TiltInk.paper)
                     .multilineTextAlignment(.leading).padding(10)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .background(TiltInk.raised, in: RoundedRectangle(cornerRadius: 12))
-            }.sheet(isPresented: $composing) {
-                Composer(draft: $c.draft, name: c.current?.name ?? "Mac")
             }
             HStack {
                 if !Input.insert(c.draft).valid && Input.singleLine(c.draft) != c.draft {

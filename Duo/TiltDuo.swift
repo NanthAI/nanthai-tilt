@@ -69,6 +69,7 @@ struct Home: View {
             }
             .background(ScreenProbe(screen: $screen, closed: $closed))
             .onChange(of: pose) { _, pose in
+                if pose == .cover { c.writingFor = nil }
                 if pose == .cover && c.current != nil {
                     c.leave("Open Duo and select a Mac to resume.")
                 } else {
@@ -79,6 +80,10 @@ struct Home: View {
             .onChange(of: g.size) { _, _ in c.cancelGesture() }
         }.ignoresSafeArea(.keyboard, edges: c.connected ? .bottom : []).onAppear {
             if !c.macs.isEmpty { c.discover() }
+        }
+        .sheet(item: $c.writingFor) { target in
+            Composer(c: c, target: target)
+                .environment(\.colorScheme, .dark)
         }
         .onChange(of: phase) { _, value in
             if value == .background || (value == .inactive && c.connected) {
@@ -115,7 +120,37 @@ struct Session: View {
     }
     var body: some View {
         let (top, base) = Pose.panels(size, division)
-        if pose == .laptop {
+        if let id = c.typingID, !c.controls {
+            // Use the selected system keyboard in any pose on explicit request.
+            // Leave the Mac above the horizontal fold when there is room.
+            let available = max(0, size.height - keyboardInset)
+            let height = pose == .laptop ? min(top, available) : available
+            VStack(spacing: 0) {
+                if pose == .book, let fold = division {
+                    HStack(spacing: 0) {
+                        remote.frame(width: max(0, fold.minX))
+                        Spacer(minLength: 0)
+                    }.frame(height: height)
+                } else {
+                    remote.frame(height: height)
+                }
+                if pose == .laptop, available - height >= 50 {
+                    Spacer(minLength: 0)
+                    HStack(spacing: 8) {
+                        Button("Esc") { c.send(.key("esc", [])) }
+                        Button("Tab") { c.send(.key("tab", [])) }
+                        Button("Undo") { c.send(.key("z", [.command])) }
+                        Spacer()
+                        Button("Dictate draft", systemImage: "mic") { c.beginDraft() }
+                        Button("Tilt keys") { c.dismissKeyboard() }
+                    }.buttonStyle(.bordered).tint(TiltInk.coral).padding(.horizontal, 10).frame(height: 48)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.bottom, keyboardInset)
+            .frame(width: size.width, height: size.height, alignment: .top)
+            .background { SystemKeyboard(c: c, session: id, inset: $keyboardInset).id(id) }
+        } else if pose == .laptop {
             VStack(spacing: 0) {
                 remote.frame(height: top)
                 Spacer(minLength: 0)
@@ -131,12 +166,6 @@ struct Session: View {
             VStack(spacing: 0) {
                 remote
                 if c.controls { controls.frame(height: min(342, size.height * 0.59)) }
-            }
-            .padding(.bottom, c.typingID == nil ? 0 : keyboardInset)
-            .background {
-                if let id = c.typingID, !c.controls {
-                    SystemKeyboard(c: c, session: id, inset: $keyboardInset).id(id)
-                }
             }
         }
     }
@@ -205,13 +234,12 @@ struct Session: View {
     var settings: some View {
         Menu {
             Button("Fit to screen", systemImage: "arrow.down.right.and.arrow.up.left") { c.view = Viewport() }
-            if pose == .desktop {
-                Section("Duo keyboard") {
-                    Button("Show system keyboard", systemImage: "keyboard") {
-                        c.cancelGesture()
-                        c.controls = false
-                        c.showKeyboard()
-                    }.disabled(!c.canInput)
+            Section("Duo keyboard") {
+                Button("Show system keyboard", systemImage: "keyboard", action: c.useSystemKeyboard)
+                    .disabled(!c.canInput)
+                Button("Dictate a draft", systemImage: "mic", action: c.beginDraft)
+                    .disabled(!c.canInput)
+                if pose == .desktop {
                     Toggle("Open on text fields", isOn: $c.automaticKeyboard)
                 }
             }
@@ -264,7 +292,7 @@ struct Session: View {
                         "Includes other apps, even in Window mode. Your Mac’s speakers stay on. Allow audio in Tilt Mac first."
                     )
                 }
-                if pose == .desktop, c.typingID != nil {
+                if c.typingID != nil {
                     Button { c.dismissKeyboard() } label: {
                         Image(systemName: "keyboard.chevron.compact.down").frame(width: 44, height: 44)
                     }.accessibilityLabel("Hide system keyboard")

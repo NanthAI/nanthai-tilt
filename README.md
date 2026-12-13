@@ -2,7 +2,7 @@
 
 Tilt turns an iPhone Duo into a remote screen, keyboard and trackpad for your Mac. It mirrors your existing desktop or a window, with controls below the fold. Pair on your local network and use an existing Tailscale network for remote access.
 
-**0.2.4 · Private development build.** Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
+**0.2.5 · Private development build.** Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
 
 ## First run
 
@@ -16,9 +16,9 @@ Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.h
 | --- | --- |
 | Mac companion | Built for Apple silicon with the command-line SDK. Local ad-hoc signature verified. |
 | Duo client | Xcode 27.2 built the unsigned iPhone and Simulator targets. The earlier 0.2.2 build also ran on the iPhone Duo simulator. |
-| Automated suite | 300 checks passed, including keyboard and gesture coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
+| Automated suite | 308 checks passed, including keyboard, gesture and per-Mac draft coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
 | Project | Both schemes, build file references, source membership and property lists checked. Xcode also built the unsigned Mac target. |
-| Live environment | The 0.2.2 build paired a physical Duo with a Mac mini and streamed the main display. Signed 0.2.4 builds installed on both devices. The Mac retained its pairing. Gestures and automatic keyboard presentation still need hands-on testing. |
+| Live environment | The 0.2.2 build paired a physical Duo with a Mac mini and streamed the main display. Signed 0.2.4 builds installed on both devices. The Mac retained its pairing. 0.2.5 needs hands-on testing, including keyboard switching and Scribe handoff. |
 
 The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the provisional prefix `tech.nanthai.tilt`. Signing team and artwork are intentionally unset.
 
@@ -52,8 +52,16 @@ In Device Hub the closed display showed the Mac list, and opening revealed the p
 - **Three fingers** swipe left or right for Spaces, up for Mission Control and down for app windows. These send the default macOS Control–arrow shortcuts. Custom Mac settings and focus can change the result.
 - **System keyboard** opens in full-screen landscape when a tap focuses a supported editable Mac field. Tap elsewhere or use the keyboard down button to dismiss. In **View options**, use **Show system keyboard** for unsupported editors or turn off **Open on text fields**. Tilt skips recognised secure fields. Laptop and portrait layouts keep their existing controls.
 - **Keyboard** accepts overlapping taps and lets you slide to another letter before lifting. Double-tap Shift to lock capitals, hold Delete to repeat, or hold Space and slide to move the insertion point. Choose 123 then #+= for symbols. Slide on the narrow pad to move the pointer. A tap expands it without clicking. A subsequent tap clicks. The Keyboard button restores the keys. **Keys** provides one-shot Mac modifiers, navigation and Return. The physical key mapping assumes a US-style Mac keyboard.
+- **Globe** opens the selected iOS keyboard for direct typing in the focused Mac field. Hold the system globe to pick an enabled keyboard, including Scribe. Committed text goes straight to your Mac. Use **Write** for suggestions, rewriting and voice input with review.
+- **Mic** opens a local draft. Select Scribe and tap **Talk**, or use Apple Dictation. The mic button itself starts no recording. These options are also available in the view menu.
 - **Write** lets the system keyboard handle composition and dictation. Tap Done to review, then Insert. Replace line breaks and tabs explicitly before insertion. Inspect the Mac before pressing Return. Insertion is a request, with no automatic retry or guarantee that an app accepted the text. Avoid passwords and destructive commands during the trial.
 - **Listen** starts muted. Allow audio on the Mac first, then use the speaker icon. All captured apps can be audible, including in Window mode. The Mac speakers are unchanged. Switching machines or displays resets listening. The phone microphone is not routed into macOS.
+
+### Dictating with Scribe
+
+Enable the Scribe keyboard and finish microphone setup in Scribe. In the updated Scribe app, choose **Settings → Return to → Tilt** if you want to return here after activating the microphone. That choice also applies when starting Scribe from other apps. The `nanthaitilt://` link only brings Tilt forward.
+
+Switching apps pauses the remote session. Your draft stays in memory on Duo for that Mac while Tilt remains running. Finish the draft, tap **Done**, reconnect to the same Mac and check the focused field before tapping **Insert** in **Write**. Return remains a separate key. Force quitting Tilt or forgetting the Mac discards its draft.
 
 ## Remote access checklist
 
