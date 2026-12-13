@@ -141,9 +141,9 @@ final class MacInput {
                 }
                 batch.removeAll(keepingCapacity: true)
             }
-            for scalar in s.unicodeScalars {
-                if batch.count + scalar.utf16.count > 20 { flush() }
-                batch.append(contentsOf: scalar.utf16)
+            for character in s {
+                if batch.count + character.utf16.count > 20 { flush() }
+                batch.append(contentsOf: character.utf16)
             }
             flush()
         case .release: release()

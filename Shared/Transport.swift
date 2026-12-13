@@ -9,7 +9,7 @@ enum Transport {
         let tls = NWProtocolTLS.Options()
         let security = tls.securityProtocolOptions
         let secret = key.withUnsafeBytes { DispatchData(bytes: $0) }
-        let identity = Data("NanthAi.Tilt.1".utf8).withUnsafeBytes { DispatchData(bytes: $0) }
+        let identity = Data("NanthAi.Tilt.2".utf8).withUnsafeBytes { DispatchData(bytes: $0) }
         sec_protocol_options_add_pre_shared_key(
             security, secret as dispatch_data_t, identity as dispatch_data_t)
         sec_protocol_options_set_min_tls_protocol_version(security, .TLSv12)
@@ -22,6 +22,12 @@ enum Transport {
         let parameters = NWParameters(tls: tls, tcp: tcp)
         parameters.allowLocalEndpointReuse = true
         if localTest { parameters.requiredInterfaceType = .loopback }
+        #if os(macOS)
+        if !localTest {
+            // Tailscale uses a virtual interface (.other). Keep wired and Wi-Fi LAN routes.
+            parameters.prohibitedInterfaceTypes = [.cellular, .loopback]
+        }
+        #endif
         return parameters
     }
 }
@@ -36,7 +42,9 @@ final class Link {
     private(set) var closed = false
     private var pending = 0
     private let host: Bool
-    private var opened = false
+    private var negotiating = false
+    private(set) var channel: Channel?
+    private var opened: Bool { channel != nil }
     init(_ connection: NWConnection, host: Bool) {
         self.connection = connection
         self.host = host
@@ -46,7 +54,7 @@ final class Link {
             guard let self, !self.closed else { return }
             switch state {
             case .ready:
-                guard !self.opened else { return }
+                guard !self.negotiating else { return }
                 guard
                     let meta = self.connection.metadata(definition: NWProtocolTLS.definition)
                         as? NWProtocolTLS.Metadata,
@@ -56,9 +64,14 @@ final class Link {
                     self.finish("Pairing authentication failed.")
                     return
                 }
-                self.opened = true
-                self.ready?()
-                self.readHeader()
+                self.negotiating = true
+                let label = "EXPORTER-NanthAi-Tilt-v2"
+                guard let binding = sec_protocol_metadata_create_secret(meta.securityProtocolMetadata,
+                    label.utf8.count, label, 32) else {
+                    self.finish(TiltError.malformed.rawValue)
+                    return
+                }
+                self.exchange(Data(binding as DispatchData))
             case .waiting(.tls): self.finish("Authentication failed. Check your pairing.")
             case .failed(let error): self.finish(error.localizedDescription)
             case .cancelled: self.finish(TiltError.disconnected.rawValue)
@@ -71,17 +84,34 @@ final class Link {
             self.finish(TiltError.timeout.rawValue)
         }
     }
+    private func exchange(_ binding: Data) {
+        let handshake = Handshake()
+        connection.send(content: handshake.commitment, completion: .idempotent)
+        read(32) { [weak self] commitment in
+            guard let self else { return }
+            self.connection.send(content: handshake.reveal, completion: .idempotent)
+            self.read(32) { [weak self] reveal in
+                guard let self else { return }
+                do {
+                    self.channel = try handshake.complete(commitment: commitment, reveal: reveal,
+                        binding: binding, host: self.host)
+                    self.ready?()
+                    self.readHeader()
+                } catch { self.finish(TiltError.malformed.rawValue) }
+            }
+        }
+    }
     private func readHeader() {
         read(4) { [weak self] data in
-            guard let self, let n = try? data.readBE(0, UInt32.self), n > 0,
-                Int(n) <= (self.host ? Packet.controlLimit : Packet.maxBytes)
+            guard let self, let n = try? data.readBE(0, UInt32.self), n > Channel.overhead,
+                Int(n) - Channel.overhead <= (self.host ? Packet.controlLimit : Packet.maxBytes)
             else {
                 self?.finish(TiltError.malformed.rawValue)
                 return
             }
             self.read(Int(n)) { [weak self] bytes in
                 guard let self else { return }
-                guard !self.host || bytes.first == 1, let p = try? Packet.decode(bytes) else {
+                guard let bytes = try? self.channel?.open(bytes), !self.host || bytes.first == 1, let p = try? Packet.decode(bytes) else {
                     self.finish(TiltError.malformed.rawValue)
                     return
                 }
@@ -102,10 +132,10 @@ final class Link {
         }
     }
     func send(_ m: Message) { transmit(.message(m)) }
-    func transmit(_ packet: Packet) {
+    func transmit(_ packet: Packet, processed: (() -> Void)? = nil) {
         guard !closed else { return }
         if case .audio = packet, pending >= 7 { return }
-        guard opened, pending < 128, let bytes = try? packet.frame() else {
+        guard opened, pending < 128, let bytes = try? channel?.seal(packet.frame()) else {
             finish("Network is too slow. Reconnect to resume.")
             return
         }
@@ -116,9 +146,20 @@ final class Link {
                 guard let self else { return }
                 self.pending -= 1
                 if let error { self.finish(error.localizedDescription) }
+                else if !self.closed { processed?() }
             })
     }
+    func stopGracefully() {
+        guard !closed, opened else { close(); return }
+        ended = nil
+        receive = nil
+        send(.stop)
+        connection.send(content: nil, contentContext: .finalMessage, isComplete: true,
+            completion: .contentProcessed { _ in self.close() })
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.close() }
+    }
     func close() {
+        channel = nil
         closed = true
         ready = nil
         receive = nil

@@ -10,16 +10,20 @@ struct Vault {
         service = "tech.nanthai.tilt." + role
         self.memoryOnly = memoryOnly
     }
-    private var query: [String: Any] {
-        var q: [String: Any] = [
+    var query: [String: Any] {
+        let q: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service, kSecAttrAccount as String: "paired-v1",
+            kSecAttrService as String: service, kSecAttrAccount as String: "paired-v2",
+            kSecAttrSynchronizable as String: false,
+            kSecUseDataProtectionKeychain as String: true,
         ]
-        #if os(macOS)
-            // The traditional login keychain works with a locally signed Mac build.
-            q[kSecUseDataProtectionKeychain as String] = false
-        #endif
         return q
+    }
+    func insertion(_ bytes: Data) -> [String: Any] {
+        var attributes = query
+        attributes[kSecValueData as String] = bytes
+        attributes[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        return attributes
     }
     func read() throws -> [Invitation] {
         var data = scratch
@@ -51,12 +55,7 @@ struct Vault {
         let attrs = [kSecValueData as String: bytes]
         var status = SecItemUpdate(query as CFDictionary, attrs as CFDictionary)
         if status == errSecItemNotFound {
-            var q = query
-            q[kSecValueData as String] = bytes
-            #if os(iOS)
-                q[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-            #endif
-            status = SecItemAdd(q as CFDictionary, nil)
+            status = SecItemAdd(insertion(bytes) as CFDictionary, nil)
         }
         guard status == errSecSuccess else { throw TiltError.storage }
     }

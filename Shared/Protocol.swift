@@ -20,17 +20,23 @@ struct Invitation: Codable, Identifiable, Equatable {
     var port: UInt16
     var key: Data
     static let service = "_nanthaitilt._tcp"
+    static var discoveryEpoch: Int { Int(Date().timeIntervalSince1970 / 3600) }
+    func serviceName(_ epoch: Int) -> String {
+        let payload = Data("Tilt v2 discovery \(id.uuidString) \(epoch)".utf8)
+        let mac = HMAC<SHA256>.authenticationCode(for: payload, using: SymmetricKey(data: key))
+        return mac.prefix(16).map { String(format: "%02x", $0) }.joined()
+    }
     static func newKey() -> Data {
         SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
     }
     var text: String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        return "tilt1:" + ((try? encoder.encode(self)) ?? Data()).base64EncodedString()
+        return "tilt2:" + ((try? encoder.encode(self)) ?? Data()).base64EncodedString()
     }
     static func parse(_ raw: String) throws -> Self {
         let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard s.hasPrefix("tilt1:"), s.utf8.count <= 4096,
+        guard s.hasPrefix("tilt2:"), s.utf8.count <= 4096,
             let d = Data(base64Encoded: String(s.dropFirst(6))),
             let v = try? JSONDecoder().decode(Self.self, from: d),
             v.key.count == 32, v.port > 1023, v.name.count <= 80,
@@ -110,7 +116,7 @@ enum Input: Codable, Equatable {
         case .point(let x, let y, _): return (0...1).contains(x) && (0...1).contains(y)
         case .key(let k, _): return (1...24).contains(k.utf8.count)
         case .insert(let s):
-            return !s.isEmpty && s.utf8.count <= 8192
+            return !s.isEmpty && s.utf8.count <= 8192 && s.allSatisfy { $0.utf16.count <= 20 }
                 && !s.unicodeScalars.contains {
                     $0.properties.generalCategory == .control || $0.value == 0x2028 || $0.value == 0x2029
                 }
@@ -122,8 +128,8 @@ enum Input: Codable, Equatable {
     }
 }
 enum Message: Codable, Equatable {
-    case hello(Int, UUID, String)
-    case paired(UUID, Data)
+    case hello(Int, UUID)
+    case paired(UUID)
     case accepted
     case catalog([Source], Bool)
     case refresh, wakeDisplay

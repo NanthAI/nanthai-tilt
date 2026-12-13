@@ -71,17 +71,20 @@ struct ScreenProbe: UIViewRepresentable {
 }
 @MainActor
 private final class DeviceAuthentication: ObservableObject {
+    private var token = UUID()
     @Published private(set) var attempt: LAContext?
     @Published private(set) var failed = false
 
     func check(_ reason: String, onSuccess: @escaping () -> Void) {
         guard attempt == nil else { return }
         let context = LAContext()
+        let token = UUID()
+        self.token = token
         attempt = context
         failed = false
         context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { [weak self] success, _ in
             DispatchQueue.main.async {
-                guard let self, self.attempt === context else { return }
+                guard let self, self.token == token, self.attempt != nil else { return }
                 self.attempt = nil
                 self.failed = !success
                 if success { onSuccess() }
@@ -89,6 +92,7 @@ private final class DeviceAuthentication: ObservableObject {
         }
     }
     func cancel() {
+        token = UUID()
         attempt?.invalidate()
         attempt = nil
     }

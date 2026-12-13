@@ -17,7 +17,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.2.5</string>
+	<string>0.3.0</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -30,13 +30,15 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>7</string>
+	<string>8</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_nanthaitilt._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan the one-time pairing code shown by Tilt on your Mac.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Confirm your identity before connecting to a paired Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Tilt connects your Duo and your paired Macs over your local network.</string>
 	<key>UIApplicationSceneManifest</key>

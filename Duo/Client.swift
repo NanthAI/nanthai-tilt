@@ -67,6 +67,8 @@ final class Client: ObservableObject {
     @Published var view = Viewport()
     @Published var controls = false
     @Published private(set) var typingID: UUID?
+    private(set) var secureKeyboard = true
+    private var storageReady = true
     private var focusRequest: (id: UUID, expires: UInt64)?
     var automaticKeyboard: Bool {
         get { !prefs.bool(forKey: "disableAutomaticKeyboard") }
@@ -119,10 +121,24 @@ final class Client: ObservableObject {
     init(vault: Vault = Vault("duo"), loopbackOnly: Bool = false) {
         self.vault = vault
         self.loopbackOnly = loopbackOnly
-        do { macs = try vault.read() } catch { status = error.localizedDescription }
+        do { macs = try vault.read() } catch { storageReady = false; status = error.localizedDescription }
         let heartbeat = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
         timer = heartbeat
         RunLoop.main.add(heartbeat, forMode: .common)
+    }
+    private func resolve(_ results: Set<NWBrowser.Result>) {
+        let epoch = Invitation.discoveryEpoch
+        var names = [String: UUID]()
+        for record in macs + (pairing ? [current].compactMap { $0 } : []) {
+            for bucket in (epoch - 1)...(epoch + 1) { names[record.serviceName(bucket)] = record.id }
+        }
+        endpoints.removeAll()
+        for result in results {
+            if case .service(let name, _, _, _) = result.endpoint, let id = names[name] {
+                endpoints[id] = result.endpoint
+            }
+        }
+        near = Set(endpoints.keys)
     }
     func discover() {
         guard browser == nil, !loopbackOnly else { return }
@@ -131,13 +147,7 @@ final class Client: ObservableObject {
         self.browser = browser
         browser.browseResultsChangedHandler = { [weak self] results, _ in
             guard let self else { return }
-            self.endpoints.removeAll()
-            for result in results {
-                if case .service(let name, _, _, _) = result.endpoint, let id = UUID(uuidString: name) {
-                    self.endpoints[id] = result.endpoint
-                }
-            }
-            self.near = Set(self.endpoints.keys)
+            self.resolve(results)
         }
         browser.stateUpdateHandler = { [weak self, weak browser] state in
             guard let self, let browser, self.browser === browser else { return }
@@ -191,6 +201,11 @@ final class Client: ObservableObject {
         } catch { status = error.localizedDescription }
     }
     func connect(_ mac: Invitation, pair: Bool = false, away: Bool = false) {
+        guard storageReady else { status = TiltError.storage.rawValue; return }
+        if pair && macs.contains(where: { $0.id == mac.id }) {
+            status = "Already paired. Forget this Mac before pairing it again."
+            return
+        }
         writingFor = nil
         leave()
         current = mac
@@ -207,6 +222,7 @@ final class Client: ObservableObject {
         quality = Quality(rawValue: prefs.string(forKey: prefix + "quality") ?? "") ?? .balanced
         status = "Finding " + mac.name + "…"
         var paths = [(NWEndpoint, String)]()
+        if let browser { resolve(browser.browseResults) }
         if let endpoint = endpoints[mac.id], !away { paths.append((endpoint, "Nearby")) }
         for host in mac.addresses {
             let tail = Invitation.tailAddress(host) || host.lowercased().hasSuffix(".ts.net")
@@ -241,11 +257,11 @@ final class Client: ObservableObject {
                 self.attempts = []
                 self.route = path.1
                 if away { self.checks[mac.id]?.reachable = true }
-                let check = String(Int.random(in: 100000...999999))
+                guard let check = candidate.channel?.code(mac.id) else { self.leave(TiltError.malformed.rawValue); return }
                 if pair { self.approvalCode = check }
                 self.status =
                     pair ? "Match " + check + " and approve on " + mac.name : "Opening " + mac.name + "…"
-                candidate.send(.hello(1, mac.id, check))
+                candidate.send(.hello(2, mac.id))
             }
             candidate.receive = { [weak self, weak candidate] packet in
                 guard let self, let candidate, self.link === candidate else { return }
@@ -255,6 +271,10 @@ final class Client: ObservableObject {
                 guard let self, let candidate, self.epoch == cycle else { return }
                 self.attempts.removeAll { $0 === candidate }
                 if self.link === candidate || (self.link == nil && self.attempts.isEmpty) {
+                    if self.savingPair {
+                        self.leave("Pairing interrupted. Check the Mac and retry. If it’s unpaired, forget this Mac here and scan again.")
+                        return
+                    }
                     self.leave(
                         pair
                             ? "Pairing ended. Check the Mac and try a fresh code."
@@ -270,13 +290,14 @@ final class Client: ObservableObject {
         switch packet {
         case .message(let msg):
             switch msg {
-            case .paired(let id, let key):
-                guard pairing, var mac = current, mac.id == id, key.count == 32 else {
+            case .paired(let id):
+                guard pairing, !savingPair, var mac = current, mac.id == id, let channel = link?.channel,
+                      approvalCode == channel.code(id), !macs.contains(where: { $0.id == id }) else {
                     leave(TiltError.malformed.rawValue)
                     return
                 }
-                mac.key = key
-                let records = macs.filter { $0.id != id } + [mac]
+                mac.key = channel.pairingKey(id)
+                let records = macs + [mac]
                 do {
                     try vault.write(records)
                     macs = records
@@ -284,10 +305,17 @@ final class Client: ObservableObject {
                     leave(error.localizedDescription)
                     return
                 }
-                lastSetup = mac.id
                 approvalCode = nil
                 savingPair = true
+                handshake = millis()
+                status = "Waiting for the Mac to save the pairing…"
                 link?.send(.accepted)
+            case .accepted where pairing && savingPair:
+                guard let mac = macs.first(where: { $0.id == current?.id }) else {
+                    leave(TiltError.storage.rawValue)
+                    return
+                }
+                lastSetup = mac.id
                 link?.ended = nil
                 let cycle = epoch
                 status = "Paired. Starting a private session…"
@@ -334,7 +362,7 @@ final class Client: ObservableObject {
                 guard stream == token, let pending = focusRequest, pending.id == request else { return }
                 focusRequest = nil
                 guard pending.expires >= millis(), canInput, !controls, automaticKeyboard else { return }
-                if editable { showKeyboard() } else { dismissKeyboard() }
+                if editable { showKeyboard(secure: false) } else { dismissKeyboard() }
             case .notice(let value): notice = value
             case .problem(let reason):
                 saveFrame()
@@ -432,10 +460,11 @@ final class Client: ObservableObject {
             drafts[id] = value
         }
     }
-    func showKeyboard() {
+    func showKeyboard(secure: Bool = true) {
         guard canInput, !controls else { return }
         focusRequest = nil
-        if typingID == nil { typingID = UUID() }
+        secureKeyboard = secure
+        typingID = UUID()
     }
     func dismissKeyboard() {
         focusRequest = nil
@@ -443,10 +472,20 @@ final class Client: ObservableObject {
     }
     func type(_ input: Input, session: UUID) {
         guard typingID == session, !controls else { return }
+        if case .insert(let text) = input, !text.isEmpty, !input.valid || !inputReady {
+            draft.append(text)
+            change(.write)
+            controls = true
+            notice = "Text kept in Write on this device. Review before inserting a single line."
+            return
+        }
         send(input)
     }
+    private var inputReady: Bool {
+        canInput && pulse > 0 && millis() < received + 1600 && link?.closed == false
+    }
     func send(_ input: Input, checkField: Bool = false) {
-        guard canInput, pulse > 0, millis() < received + 1600, input.valid else {
+        guard inputReady, input.valid else {
             if case .insert = input { notice = "Input paused. Confirm the active Mac and try again." }
             return
         }
@@ -457,8 +496,8 @@ final class Client: ObservableObject {
             }
         }
         var request: UUID?
+        if case .point = input { dismissKeyboard() }
         if case .point(_, _, false) = input {
-            focusRequest = nil
             if checkField && !controls && automaticKeyboard {
                 let id = UUID()
                 focusRequest = (id, millis() + 1400)
@@ -520,7 +559,7 @@ final class Client: ObservableObject {
         resetStream()
         for candidate in attempts { candidate.close() }
         attempts = []
-        link?.close()
+        if connected { link?.stopGracefully() } else { link?.close() }
         link = nil
         pulse = 0
         received = 0
@@ -550,6 +589,8 @@ final class Client: ObservableObject {
             if now > received + 8000 || (loading > 0 && now > loading + 15000) {
                 leave(TiltError.timeout.rawValue)
             }
+        } else if savingPair && now > handshake + 10000 {
+            leave("Pairing interrupted. Check both devices and remove an incomplete pairing before trying again.")
         } else if busy && now > handshake + (pairing ? 125000 : 12000) {
             leave(TiltError.timeout.rawValue)
         }

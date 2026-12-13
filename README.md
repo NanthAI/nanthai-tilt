@@ -2,7 +2,9 @@
 
 Tilt turns an iPhone Duo into a remote screen, keyboard and trackpad for your Mac. It mirrors your existing desktop or a window, with controls below the fold. Pair on your local network and use an existing Tailscale network for remote access.
 
-**0.2.5 · Private development build.** Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
+**0.3.0 · Private development build.** Install both signed apps together when you have physical access to the Mac. Version 0.3 uses a new protocol and a separate Keychain account. Older invitations and pairings are ignored. For a clean upgrade, revoke the old pairing from both old apps before replacing them, then pair again. Leave the old builds in place if you need remote access while away.
+
+Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
 
 ## First run
 
@@ -14,11 +16,11 @@ Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.h
 
 | Check | Result |
 | --- | --- |
-| Mac companion | Built for Apple silicon with the command-line SDK. Local ad-hoc signature verified. |
-| Duo client | Xcode 27.2 built the unsigned iPhone and Simulator targets. The earlier 0.2.2 build also ran on the iPhone Duo simulator. |
-| Automated suite | 308 checks passed, including keyboard, gesture and per-Mac draft coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
+| Mac companion | Built and verified with Apple Development signing. An isolated signed test exercised Keychain creation, readback and removal. |
+| Duo client | Xcode 27.2 built the signed iPhone target. The earlier 0.2.2 build also ran on the iPhone Duo simulator. |
+| Automated suite | 377 checks passed, including keyboard, gesture and per-Mac draft coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
 | Project | Both schemes, build file references, source membership and property lists checked. Xcode also built the unsigned Mac target. |
-| Live environment | The 0.2.2 build paired a physical Duo with a Mac mini and streamed the main display. Signed 0.2.4 builds installed on both devices. The Mac retained its pairing. 0.2.5 needs hands-on testing, including keyboard switching and Scribe handoff. |
+| Live environment | The 0.2.2 build paired a physical Duo with a Mac mini and streamed the main display. Signed 0.2.4 builds installed on both devices. The Mac retained its pairing. 0.3.0 needs hands-on testing, including keyboard switching and Scribe handoff. |
 
 The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the provisional prefix `tech.nanthai.tilt`. Signing team and artwork are intentionally unset.
 
@@ -33,14 +35,16 @@ In Device Hub the closed display showed the Mac list, and opening revealed the p
 1. Use Xcode with iOS 27.1 or newer. The last verification used Xcode 27.2.
 2. To reproduce the unsigned builds from this directory run `Scripts/check-xcode.sh`. It lists schemes and builds the iOS device, Mac and iOS simulator targets without signing.
 3. Open [Tilt.xcodeproj](Tilt.xcodeproj). In Signing & Capabilities choose the development team for both targets. If an App ID is unavailable, change that target's bundle identifier before granting permissions. Select the **Tilt** scheme and the physical Duo. Use Xcode's normal device trust and development signing flow.
-4. Choose a stable Mac build before granting permissions. For a local ad-hoc build, run `Scripts/build-mac.sh`. For repeated use prefer the signed **Tilt Mac** scheme. Replacing an ad-hoc build may trigger additional permission or Keychain prompts. Use a single copy at a time.
+4. Build the **Tilt Mac** scheme with the same signing team on each Mac. Use a registered Mac and a matching provisioning profile for the protected Keychain. The ad-hoc verification bundle from `Scripts/build-mac.sh` is for compilation checks only.
 5. Launch Tilt Mac. Grant Screen & System Audio Recording for video and Accessibility for input. In the Accessibility pane use the add button if Tilt Mac is absent. Reopen the Mac app if macOS asks. Use **Check access**. Keep standard screen lock enabled.
 
 ## Pair and connect
 
+Enable **Lock Tilt** on Duo to require device authentication on launch and after returning from another app. If enrollment is interrupted, check whether the Mac shows a saved Duo. Retry connecting if both sides saved. If only one did, use Forget there and create a new invitation.
+
 1. Start Tailscale on the Duo and mini using your existing network. Leave the Mac awake. Allow local network access on both devices. Ensure Tailscale policies and the Mac firewall allow the selected port between them.
-2. On the mini choose **Pair Duo**. On the open phone choose **I have a pairing code → Open camera**, or **I can see the code → Open camera** in guided setup. Compare the six digits and approve only a match on the Mac. The private QR expires after two minutes. The copy and paste option transfers the same secret. Keep it out of chat and screenshots.
-3. The phone reconnects with a new credential and opens the main display. Choose a monitor or window from the display menu. To type in a window, bring it to the front in Mirror first. After moving or resizing a window, select it again. Use Mirror for dialogs or menus.
+2. On the mini choose **Pair Duo**. Scan the QR with Tilt on the open Duo, then confirm the named Mac. Compare the six digits on both screens and approve on the Mac only if they match. Cancel and start again if they differ. The QR expires after two minutes. Copy invitation uses the Mac’s local clipboard, so it won’t transfer through Universal Clipboard. Keep the invitation out of chat and screenshots.
+3. The phone reconnects and opens a display. New pairings start view-only. Enable **Allow remote control** on the Mac and grant Accessibility to use the pointer, keyboard or display wake. That choice persists per pairing. Window selection and audio each require separate permission. Enabling windows reveals window titles. Window mode changes the picture only. Shortcuts and audio can still cross apps.
 4. Repeat on the MacBook. The phone keeps several Macs. Each Mac accepts one paired phone. Switch from the Mac name menu. Each Mac has its own draft, monitor, zoom and control choice. Drafts stay in memory and disappear when the phone app terminates.
 5. **Stop sharing** on the Mac closes the listener. Pairing survives. Relaunching the Mac app requires **Start sharing**. **Forget Duo** on the Mac revokes access. To re-pair, also remove the old record from the phone. If saving a pairing is interrupted, forget on both sides before starting again.
 
@@ -52,7 +56,7 @@ In Device Hub the closed display showed the Mac list, and opening revealed the p
 - **Three fingers** swipe left or right for Spaces, up for Mission Control and down for app windows. These send the default macOS Control–arrow shortcuts. Custom Mac settings and focus can change the result.
 - **System keyboard** opens in full-screen landscape when a tap focuses a supported editable Mac field. Tap elsewhere or use the keyboard down button to dismiss. In **View options**, use **Show system keyboard** for unsupported editors or turn off **Open on text fields**. Tilt skips recognised secure fields. Laptop and portrait layouts keep their existing controls.
 - **Keyboard** accepts overlapping taps and lets you slide to another letter before lifting. Double-tap Shift to lock capitals, hold Delete to repeat, or hold Space and slide to move the insertion point. Choose 123 then #+= for symbols. Slide on the narrow pad to move the pointer. A tap expands it without clicking. A subsequent tap clicks. The Keyboard button restores the keys. **Keys** provides one-shot Mac modifiers, navigation and Return. The physical key mapping assumes a US-style Mac keyboard.
-- **Globe** opens the selected iOS keyboard for direct typing in the focused Mac field. Hold the system globe to pick an enabled keyboard, including Scribe. Committed text goes straight to your Mac. Use **Write** for suggestions, rewriting and voice input with review.
+- **Globe** opens Apple’s secure keyboard for manual input. Automatic opening on an editable Mac field can use a third-party keyboard. Each new tap invalidates the old typing session. Confirm a lone Return before sending it. Unsupported or oversized commits move to this Mac’s local Write draft for review. Never enter passwords or tokens through a remote keyboard during testing.
 - **Mic** opens a local draft. Select Scribe and tap **Talk**, or use Apple Dictation. The mic button itself starts no recording. These options are also available in the view menu.
 - **Write** lets the system keyboard handle composition and dictation. Tap Done to review, then Insert. Replace line breaks and tabs explicitly before insertion. Inspect the Mac before pressing Return. Insertion is a request, with no automatic retry or guarantee that an app accepted the text. Avoid passwords and destructive commands during the trial.
 - **Listen** starts muted. Allow audio on the Mac first, then use the speaker icon. All captured apps can be audible, including in Window mode. The Mac speakers are unchanged. Switching machines or displays resets listening. The phone microphone is not routed into macOS.

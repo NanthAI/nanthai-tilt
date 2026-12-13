@@ -5,6 +5,12 @@
 	};
 	objectVersion = 56;
 	objects = {
+		DBB2CDCA09B6379118A0426F = {
+			isa = "PBXFileReference";
+			path = "Channel.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
 		CE9F6DC9D47289E8EE033727 = {
 			isa = "PBXFileReference";
 			path = "Design.swift";
@@ -50,6 +56,7 @@
 		E3C4B39D6D5013477C98CD58 = {
 			isa = "PBXGroup";
 			children = (
+				"DBB2CDCA09B6379118A0426F",
 				"CE9F6DC9D47289E8EE033727",
 				"041DFE23AAB35DB11BE0EF79",
 				"65D807E16F3566A5AAF10660",
@@ -215,6 +222,10 @@
 			path = "Config";
 			sourceTree = "<group>";
 		};
+		F42E6580A258AC8F20779F2A = {
+			isa = "PBXBuildFile";
+			fileRef = "DBB2CDCA09B6379118A0426F";
+		};
 		26C6D62FFC848CDE07A388A9 = {
 			isa = "PBXBuildFile";
 			fileRef = "CE9F6DC9D47289E8EE033727";
@@ -275,6 +286,7 @@
 			isa = "PBXSourcesBuildPhase";
 			buildActionMask = 2147483647;
 			files = (
+				"F42E6580A258AC8F20779F2A",
 				"26C6D62FFC848CDE07A388A9",
 				"32E53408F1CBA4DC81777878",
 				"20E0084604460F0AAD05F53F",
@@ -324,9 +336,10 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "macosx";
-				CURRENT_PROJECT_VERSION = "7";
-				MARKETING_VERSION = "0.2.5";
+				CURRENT_PROJECT_VERSION = "8";
+				MARKETING_VERSION = "0.3.0";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/Mac.entitlements";
 				MACOSX_DEPLOYMENT_TARGET = "15.0";
 				ENABLE_HARDENED_RUNTIME = "YES";
 				ENABLE_APP_SANDBOX = "NO";
@@ -345,9 +358,10 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "macosx";
-				CURRENT_PROJECT_VERSION = "7";
-				MARKETING_VERSION = "0.2.5";
+				CURRENT_PROJECT_VERSION = "8";
+				MARKETING_VERSION = "0.3.0";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/Mac.entitlements";
 				MACOSX_DEPLOYMENT_TARGET = "15.0";
 				ENABLE_HARDENED_RUNTIME = "YES";
 				ENABLE_APP_SANDBOX = "NO";
@@ -380,6 +394,10 @@
 			dependencies = (
 			);
 			productType = "com.apple.product-type.application";
+		};
+		3DB41893C4C4D1A7F9861CD4 = {
+			isa = "PBXBuildFile";
+			fileRef = "DBB2CDCA09B6379118A0426F";
 		};
 		62F74ACEB74655ED8243BB1D = {
 			isa = "PBXBuildFile";
@@ -453,6 +471,7 @@
 			isa = "PBXSourcesBuildPhase";
 			buildActionMask = 2147483647;
 			files = (
+				"3DB41893C4C4D1A7F9861CD4",
 				"62F74ACEB74655ED8243BB1D",
 				"68BC4750096D88C6CAD6E61A",
 				"8B87827CA898A5D2457AF79A",
@@ -505,8 +524,8 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "iphoneos";
-				CURRENT_PROJECT_VERSION = "7";
-				MARKETING_VERSION = "0.2.5";
+				CURRENT_PROJECT_VERSION = "8";
+				MARKETING_VERSION = "0.3.0";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
 				IPHONEOS_DEPLOYMENT_TARGET = "27.1";
 				TARGETED_DEVICE_FAMILY = "1";
@@ -527,8 +546,8 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "iphoneos";
-				CURRENT_PROJECT_VERSION = "7";
-				MARKETING_VERSION = "0.2.5";
+				CURRENT_PROJECT_VERSION = "8";
+				MARKETING_VERSION = "0.3.0";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
 				IPHONEOS_DEPLOYMENT_TARGET = "27.1";
 				TARGETED_DEVICE_FAMILY = "1";

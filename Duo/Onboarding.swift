@@ -60,6 +60,7 @@ struct Macs: View {
     @Local private var localHelp = false
     @Local private var selected: UUID?
     @Local private var editing: Invitation?
+    @Local private var pairingChoice: Invitation?
     @Local private var confirm: Invitation?
     @Local private var address = ""
     @Environment(\.openURL) private var openURL
@@ -107,6 +108,17 @@ struct Macs: View {
             } message: { _ in
                 Text("Find the address in Tailscale on the Mac. Your pairing stays the same.")
             }
+            .alert(
+                "Pair with this Mac?",
+                isPresented: Binding(get: { pairingChoice != nil }, set: { if !$0 { pairingChoice = nil } }),
+                presenting: pairingChoice
+            ) { invitation in
+                Button("Pair") { if !cover { c.pair(invitation.text) } }
+                Button("Cancel", role: .cancel) {}
+            } message: { invitation in
+                Text("Only continue if you requested a code on " + invitation.name
+                    + ". Compare the six digits on both screens before approving on the Mac.")
+            }
             .confirmationDialog(
                 "Forget this Mac?",
                 isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
@@ -118,6 +130,7 @@ struct Macs: View {
             }
     }
     private func clearEntry() {
+        pairingChoice = nil
         scanning = false
         paste = false
         pasted = ""
@@ -129,7 +142,8 @@ struct Macs: View {
             c.status = "Update Tilt on both devices and create a new invitation on your Mac."
             return
         }
-        c.pair(code)
+        do { pairingChoice = try Invitation.parse(code) }
+        catch { c.status = error.localizedDescription }
     }
     private func go(_ next: SetupStep) {
         clearEntry()
@@ -170,7 +184,7 @@ struct Macs: View {
                 Button("I can see the code") { go(.scan) }.buttonStyle(TiltAction())
                 DisclosureGroup("Where do I get Tilt Mac?", isExpanded: $localHelp) {
                     Text(
-                        "For this preview, open Build → Tilt Mac in the TiltApp folder on your Mac. The app stays in the menu bar when you close its window."
+                        "Open the signed Tilt Mac app on your Mac. The app stays in the menu bar when you close its window."
                     ).padding(.top, 6)
                 }.font(.subheadline).foregroundStyle(TiltInk.note)
                 Button(returning ? "Back to Macs" : "Back") { go(.welcome) }.tiltLink()
@@ -242,7 +256,7 @@ struct Macs: View {
                     CheckCode(code: code, mac: c.current?.name ?? "your Mac")
                 } else {
                     ProgressView().controlSize(.large)
-                    TiltHeading(c.savingPair ? "Paired" : "Connecting", c.status)
+                    TiltHeading(c.savingPair ? "Finishing setup" : "Connecting", c.status)
                 }
             }
         } actions: {

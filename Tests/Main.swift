@@ -194,7 +194,7 @@ func network(_ frame: Data) throws {
         host.receive = { [weak host] packet in
             guard case .message(let msg) = packet else { return }
             switch msg {
-            case .hello(1, id, _):
+            case .hello(2, id):
                 host?.send(.accepted)
                 host?.send(.pulse(millis()))
                 host?.send(.catalog([item], true))
@@ -266,6 +266,7 @@ func network(_ frame: Data) throws {
     waitFor("editable click") { queries.count == 3 }
     reply(2, true)
     waitFor("keyboard opens") { client.typingID != nil }
+    expect(!client.secureKeyboard, "verified editable field can use third-party keyboards")
     let editing = client.typingID!
     client.type(.insert("é"), session: editing)
     waitFor("direct system keyboard input") { inputs.contains(.insert("é")) }
@@ -276,6 +277,14 @@ func network(_ frame: Data) throws {
     client.showKeyboard()
     client.type(.insert("stale"), session: editing)
     expect(client.typingID != nil && client.typingID != editing, "manual keyboard gets a fresh session")
+    expect(client.secureKeyboard, "manual input defaults to secure entry")
+    let paste = "first\nsecond\t" + String(repeating: "🤝", count: 2100)
+    client.draft = "existing "
+    client.type(.insert(paste), session: client.typingID!)
+    expect(client.draft == "existing " + paste && client.deck == .write && client.controls,
+           "retain rejected commit after existing draft")
+    expect(client.typingID == nil && !inputs.contains(.insert(paste)), "no remote submission or replay")
+    client.controls = false
     client.dismissKeyboard()
     client.send(tap, checkField: true)
     waitFor("query before fold") { queries.count == 5 }
@@ -335,6 +344,7 @@ func enrollment() throws {
         client.leave()
         host.stop()
     }
+    expect(!host.control && !host.allowWindows && !host.allowAudio, "new host starts private")
     host.start()
     waitFor("host invitation") { host.invitation != nil }
     let qr = host.invitation!
@@ -354,12 +364,24 @@ func enrollment() throws {
     expect(client.status.contains(host.approval!) && host.approval!.count == 6, "pairing code agreement")
     expect(!host.live && !client.connected && client.macs.isEmpty, "no preapproval stream")
     expect(client.approvalCode == host.approval, "same digits on each surface")
+    let other = Client(vault: Vault("other", memoryOnly: true), loopbackOnly: true)
+    other.pair(approved.text)
+    waitFor("second contender declined") { !other.busy }
+    expect(client.approvalCode == host.approval && host.approval != nil, "second request preserves approval")
     host.approve()
+    expect(host.saved == nil && host.committing, "approval alone never persists a key")
     waitFor("reconnect with rotated secret", seconds: 8) { host.live && client.connected }
     expect(
         host.saved?.key != approved.key && host.saved?.key == client.macs.first?.key,
         "fresh retained credentials")
     expect(client.approvalCode == nil && !client.savingPair, "matching code hidden in session")
+    let previous = client.macs
+    client.pair(approved.text)
+    expect(client.macs == previous && client.connected && client.status.contains("Already paired"),
+           "duplicate invitation cannot displace a saved Mac")
+    other.connect(approved)
+    waitFor("invitation retired") { !other.busy }
+    expect(!other.connected && host.live, "expired PSK cannot interrupt active session")
     let second = Host(vault: Vault("host-test-B", memoryOnly: true), loopbackOnly: true, targets: { [] })
     defer { second.stop() }
     second.start()
@@ -396,6 +418,8 @@ func enrollment() throws {
 }
 @main struct Smoke {
     static func main() throws {
+        testClipboard()
+        try securityChecks()
         try units()
         try network(video())
         try enrollment()
