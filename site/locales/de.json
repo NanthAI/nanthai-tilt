@@ -17,7 +17,7 @@
   "explore": "Bedienung ansehen",
   "scroll": "Zum Öffnen scrollen",
   "setup": "Einrichten",
-  "soon": "Bald für iPhone Duo und Mac",
+  "soon": "Bald im App Store",
   "play": "Aufklappen abspielen",
   "socialAlt": "Tilt auf dem angewinkelten iPhone Duo mit dem Mac über dem Trackpad",
   "heroAlt": "Mac-Schreibtisch auf der oberen Hälfte des iPhone Duo und das Trackpad von Tilt unter dem Scharnier",
@@ -145,7 +145,7 @@
   "faq": [
     [
       "Was brauche ich für Tilt?",
-      "Tilt erscheint für das iPhone Duo ab iOS 27.1 und Macs ab macOS 15. Dein Mac muss wach, entsperrt und für die Freigabe eingerichtet sein. Verbinde zum Einstieg beide Geräte mit demselben lokalen Netzwerk."
+      "Tilt Mac benötigt macOS 15 oder neuer. Für Tilt auf dem iPhone Duo brauchst du iOS 27.1 oder neuer. Der freigegebene Mac muss wach und entsperrt bleiben."
     ],
     [
       "Wie verbinde ich den Mac?",
@@ -173,7 +173,7 @@
     ],
     [
       "Kann ich mehrere Macs verbinden?",
-      "Kopple jeden Mac einmal. Über den Namen oberhalb des Bildes wechselst du den Computer. Das Duo zeigt jeweils einen Mac. Am Zugriff von Mac zu Mac arbeiten wir bereits."
+      "Kopple jeden Mac einmal. Über den Namen oberhalb des Bildes wechselst du den Computer. Das Duo zeigt jeweils einen Mac. Du kannst auch einen zweiten Mac verwenden. Installiere Tilt auf beiden Macs. Wähle auf dem Mac, den du sehen möchtest, „Diesen Mac teilen“ → „Gerät koppeln“ → „Einladung kopieren“. Wähle auf dem zweiten Mac „Meine Macs“ → „Mac koppeln“. Übertrage die Einladung innerhalb von zwei Minuten vertraulich und vergleiche vor der Bestätigung die sechs Ziffern."
     ],
     [
       "Wer kann sich verbinden?",
@@ -182,7 +182,7 @@
   ],
   "guidesTitle": "Tilt-Anleitungen für iPhone Duo und Mac · NanthAi",
   "guidesDesc": "Kopple deinen Mac, verbinde dich über Tailscale und steuere Mac mini, MacBook oder iMac vom iPhone Duo aus.",
-  "preview": "Tilt · Bald verfügbar",
+  "preview": "Tilt Mac 1.0 · macOS 15+",
   "categories": [
     "Erste Schritte",
     "Bedienung",
@@ -200,7 +200,7 @@
   "related": "Weitere Anleitungen",
   "privacy": {
     "description": "So geht Tilt mit dem Mac-Bildschirm, Tastatureingaben, Ton und Kopplungsdaten um.",
-    "preview": "Vorschau · Dezember 2026",
+    "preview": "Dezember 2026",
     "title": "Datenschutz in Tilt",
     "intro": "Dein Mac sendet sein Bild und auf Wunsch den Ton an das gekoppelte Gerät. NanthAi betreibt keinen Weiterleitungsserver und speichert deine Sitzungen nicht.",
     "sections": [
@@ -223,6 +223,9 @@
   },
   "missing": "Seite nicht gefunden",
   "back": "Zurück zu Tilt",
-  "limits": "Der Mac muss wach und entsperrt sein. Die Steuerung von Mac zu Mac ist in Entwicklung.",
-  "pages": "Seiten"
+  "limits": "Der freigegebene Mac muss wach und entsperrt bleiben.",
+  "pages": "Seiten",
+  "mac": "Für Mac laden",
+  "badge": "Im App Store laden",
+  "install": "Öffne die DMG-Datei, ziehe Tilt Mac in den Ordner „Programme“ und öffne die App dort."
 }

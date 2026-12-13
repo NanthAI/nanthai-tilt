@@ -17,7 +17,7 @@
   "explore": "Les commandes",
   "scroll": "Défiler pour ouvrir",
   "setup": "Installation",
-  "soon": "Bientôt sur iPhone Duo et Mac",
+  "soon": "Bientôt sur l’App Store",
   "play": "Voir l’animation d’ouverture",
   "socialAlt": "Tilt sur l’iPhone Duo plié, avec le Mac au-dessus du trackpad",
   "heroAlt": "Le bureau du Mac en haut de l’iPhone Duo et le trackpad de Tilt sous la pliure",
@@ -145,7 +145,7 @@
   "faq": [
     [
       "De quoi ai-je besoin pour utiliser Tilt ?",
-      "Tilt sera disponible sur iPhone Duo avec iOS 27.1 ou version ultérieure et sur Mac avec macOS 15 ou version ultérieure. Le Mac doit être actif, déverrouillé et en cours de partage. Pour commencer, connectez les deux appareils au même réseau local."
+      "Tilt Mac nécessite macOS 15 ou une version ultérieure. Tilt pour iPhone Duo nécessite iOS 27.1 ou une version ultérieure. Le Mac partagé doit rester actif et déverrouillé."
     ],
     [
       "Comment connecter mon Mac ?",
@@ -173,7 +173,7 @@
     ],
     [
       "Puis-je connecter plusieurs Mac ?",
-      "Jumelez chaque Mac une fois, puis touchez le nom au-dessus de l’image pour changer d’ordinateur. Le Duo affiche un Mac à la fois. Nous travaillons aussi à l’accès d’un Mac à l’autre."
+      "Jumelez chaque Mac une fois, puis touchez le nom au-dessus de l’image pour changer d’ordinateur. Le Duo affiche un Mac à la fois. Vous pouvez aussi vous connecter depuis un autre Mac. Installez Tilt sur les deux Mac. Sur le Mac à contrôler, choisissez Partager ce Mac → Jumeler un appareil → Copier l’invitation. Sur le second Mac, choisissez Mes Mac → Jumeler un Mac. Transmettez l’invitation en privé dans les deux minutes et comparez les six chiffres avant de confirmer."
     ],
     [
       "Qui peut se connecter ?",
@@ -182,7 +182,7 @@
   ],
   "guidesTitle": "Guides de Tilt pour iPhone Duo et Mac · NanthAi",
   "guidesDesc": "Jumelez votre Mac, connectez-vous via Tailscale et apprenez à piloter un Mac mini, un MacBook ou un iMac depuis l’iPhone Duo.",
-  "preview": "Tilt · Bientôt disponible",
+  "preview": "Tilt Mac 1.0 · macOS 15+",
   "categories": [
     "Premiers pas",
     "Commandes",
@@ -200,7 +200,7 @@
   "related": "Guides associés",
   "privacy": {
     "description": "Comment Tilt traite l’image du Mac, la saisie au clavier, le son et les données de jumelage.",
-    "preview": "Aperçu · Décembre 2026",
+    "preview": "Décembre 2026",
     "title": "Confidentialité dans Tilt",
     "intro": "Le Mac envoie l’image et, si vous le souhaitez, le son à l’appareil jumelé. NanthAi n’exploite aucun relais et ne conserve pas vos sessions.",
     "sections": [
@@ -223,6 +223,9 @@
   },
   "missing": "Page introuvable",
   "back": "Retour à Tilt",
-  "limits": "Le Mac doit être actif et déverrouillé. Le contrôle d’un Mac depuis un autre Mac est en développement.",
-  "pages": "Pages"
+  "limits": "Le Mac partagé doit rester actif et déverrouillé.",
+  "pages": "Pages",
+  "mac": "Télécharger pour Mac",
+  "badge": "Télécharger dans l’App Store",
+  "install": "Ouvrez le fichier DMG, faites glisser Tilt Mac dans le dossier Applications et ouvrez l’app depuis ce dossier."
 }

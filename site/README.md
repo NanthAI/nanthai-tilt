@@ -1,4 +1,4 @@
-# Tilt coming-soon site
+# Tilt product site
 
 Run from this directory with Node 24. The static build uses local copies of the fonts, renders the social card with Chromium and writes the site to `dist/`. No application screens or wire credentials belong in Git.
 
@@ -24,4 +24,8 @@ For each translation, put the six ordered PNGs in `Website/<code>/` and the 80 W
 
 Check every page with `npm test` before deploying. From an authenticated Cloudflare account, run `npx wrangler@4.173.1 pages deploy dist --project-name nanthai-tilt --branch main --commit-dirty=true`. Verify the production URL at https://tilt.nanthai.tech/, the canonical URLs in /sitemap.xml and the sitemap line in /robots.txt. Preview hostnames should carry the noindex header. Search Console already has this sitemap under the nanthai.tech domain property.
 
-Keep the coming-soon copy until public downloads are available. Update the homepage, guide navigation, privacy page, FAQ, social card, llms.txt and structured data together before announcing release. Add Mac-to-Mac instructions when the two-host flow has passed hardware checks.
+## Downloads
+
+Place the notarised Mac disk image in `~/Desktop/NanthAI/Tilt/Release` or set `TILT_RELEASE` to its directory. Check Gatekeeper and the stapled ticket before updating the filename and SHA-256 in `release.mjs`. The build copies that one file and fails on a checksum mismatch. Keep release binaries outside Git. The permanent link `https://tilt.nanthai.tech/download/mac` redirects to the current versioned image.
+
+The iPhone release defaults to coming soon. Once the public listing at <https://apps.apple.com/app/id6846857047> works, run `TILT_APP_STORE_LIVE=1 npm test` and deploy that output. Keep the flag enabled on subsequent builds. The original badges in `assets/app-store/` come from [Apple Marketing Tools](https://toolbox.marketingtools.apple.com/) in en-us (US/UK), it-it, fr-fr, de-de and ja-jp. Use the black download badge only when the app is available.

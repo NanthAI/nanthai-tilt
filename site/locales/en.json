@@ -17,7 +17,7 @@
   "explore": "Explore controls",
   "scroll": "Scroll to unfold",
   "setup": "Setup guide",
-  "soon": "Coming soon for iPhone Duo and Mac",
+  "soon": "Coming soon on the App Store",
   "play": "Play unfolding animation",
   "socialAlt": "Tilt on a folded iPhone Duo with a Mac above the trackpad",
   "heroAlt": "A Mac desktop on the upper half of iPhone Duo with Tilt’s trackpad below the fold",
@@ -145,7 +145,7 @@
   "faq": [
     [
       "What do I need to use Tilt?",
-      "Tilt is coming to iPhone Duo with iOS 27.1 or later and Macs running macOS 15 or later. The Mac needs to be awake, unlocked and sharing. Start with both devices on the same local network."
+      "Tilt Mac requires macOS 15 or later. Tilt for iPhone Duo requires iOS 27.1 or later. Keep the shared Mac awake and unlocked."
     ],
     [
       "How do I connect my Mac?",
@@ -173,7 +173,7 @@
     ],
     [
       "Can I connect to more than one Mac?",
-      "Pair each Mac once, then switch computers from the name above the picture. The Duo shows one Mac at a time. We’re also developing Mac-to-Mac access."
+      "Pair each Mac once, then switch computers from the name above the picture. The Duo shows one Mac at a time. You can also connect from another Mac. Install Tilt on both Macs. On the Mac you want to see, choose Share this Mac → Pair a device → Copy invitation. On the second Mac, choose My Macs → Pair a Mac. Transfer the invitation privately within two minutes and compare the six digits before approving."
     ],
     [
       "Who can connect?",
@@ -182,7 +182,7 @@
   ],
   "guidesTitle": "Tilt guides for iPhone Duo and Mac · NanthAi",
   "guidesDesc": "Pair your Mac, connect over Tailscale and learn how to control a Mac mini, MacBook or iMac from iPhone Duo.",
-  "preview": "Tilt · Coming soon",
+  "preview": "Tilt Mac 1.0 · macOS 15+",
   "categories": [
     "Getting started",
     "Controls",
@@ -200,7 +200,7 @@
   "related": "Related guides",
   "privacy": {
     "description": "How Tilt handles your Mac screen, keyboard input, audio and pairing information.",
-    "preview": "Preview · December 2026",
+    "preview": "December 2026",
     "title": "Privacy in Tilt",
     "intro": "Your Mac sends its picture and optional audio to the device you paired. NanthAi doesn’t operate a relay or store your sessions.",
     "sections": [
@@ -223,6 +223,9 @@
   },
   "missing": "Page not found",
   "back": "Return to Tilt",
-  "limits": "The Mac must be awake and unlocked. Mac-to-Mac control is in development.",
-  "pages": "Pages"
+  "limits": "Keep the shared Mac awake and unlocked.",
+  "pages": "Pages",
+  "mac": "Download for Mac",
+  "badge": "Download on the App Store",
+  "install": "Open the disk image, drag Tilt Mac to Applications and open it from there."
 }

@@ -17,7 +17,7 @@
   "explore": "Esplora i comandi",
   "scroll": "Scorri per aprire",
   "setup": "Primi passi",
-  "soon": "In arrivo su iPhone Duo e Mac",
+  "soon": "In arrivo su App Store",
   "play": "Riproduci l’animazione di apertura",
   "socialAlt": "Tilt su iPhone Duo piegato con il Mac sopra il trackpad",
   "heroAlt": "La scrivania del Mac nella metà superiore di iPhone Duo e il trackpad di Tilt sotto la piega",
@@ -145,7 +145,7 @@
   "faq": [
     [
       "Cosa serve per usare Tilt?",
-      "Tilt sarà disponibile su iPhone Duo con iOS 27.1 o successivo e Mac con macOS 15 o successivo. Il Mac deve essere attivo, sbloccato e con la condivisione avviata. Per iniziare collega entrambi i dispositivi alla stessa rete locale."
+      "Tilt Mac richiede macOS 15 o versioni successive. Tilt per iPhone Duo richiede iOS 27.1 o versioni successive. Tieni il Mac condiviso attivo e sbloccato."
     ],
     [
       "Come collego il Mac?",
@@ -173,7 +173,7 @@
     ],
     [
       "Posso collegarmi a più Mac?",
-      "Abbina ciascun Mac una volta e tocca il nome sopra l’immagine per passare da uno all’altro. Duo mostra un Mac alla volta. Stiamo lavorando anche all’accesso da Mac a Mac."
+      "Abbina ciascun Mac una volta e tocca il nome sopra l’immagine per passare da uno all’altro. Duo mostra un Mac alla volta. Puoi anche collegarti da un altro Mac. Installa Tilt su entrambi i Mac. Sul Mac da controllare scegli Condividi questo Mac → Abbina dispositivo → Copia invito. Sul secondo Mac scegli I miei Mac → Abbina un Mac. Trasferisci l’invito in modo privato entro due minuti e confronta le sei cifre prima di approvare."
     ],
     [
       "Chi può connettersi?",
@@ -182,7 +182,7 @@
   ],
   "guidesTitle": "Guide di Tilt per iPhone Duo e Mac · NanthAi",
   "guidesDesc": "Abbina il Mac, collegati con Tailscale e scopri come controllare Mac mini, MacBook o iMac da iPhone Duo.",
-  "preview": "Tilt · In arrivo",
+  "preview": "Tilt Mac 1.0 · macOS 15+",
   "categories": [
     "Primi passi",
     "Comandi",
@@ -200,7 +200,7 @@
   "related": "Guide correlate",
   "privacy": {
     "description": "Come Tilt gestisce lo schermo del Mac, il testo digitato, l’audio e i dati di abbinamento.",
-    "preview": "Anteprima · Dicembre 2026",
+    "preview": "Dicembre 2026",
     "title": "La privacy in Tilt",
     "intro": "Il Mac invia le immagini e, se lo consenti, l’audio al dispositivo abbinato. NanthAi non gestisce server di inoltro e non conserva le sessioni.",
     "sections": [
@@ -223,6 +223,9 @@
   },
   "missing": "Pagina non trovata",
   "back": "Torna a Tilt",
-  "limits": "Il Mac deve essere attivo e sbloccato. Il controllo da Mac a Mac è in fase di sviluppo.",
-  "pages": "Pagine"
+  "limits": "Tieni il Mac condiviso attivo e sbloccato.",
+  "pages": "Pagine",
+  "mac": "Scarica per Mac",
+  "badge": "Scarica su App Store",
+  "install": "Apri il file DMG, trascina Tilt Mac nella cartella Applicazioni e aprilo da lì."
 }

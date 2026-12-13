@@ -3,6 +3,11 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import sharp from 'sharp'
 import {languages,codes,local,pageFile} from './languages.mjs'
+import { macFile, macHash, macPath, storeLive, storeUrl, storeButton } from './release.mjs'
+import {createHash} from 'node:crypto'
+assert.equal(createHash('sha256').update(fs.readFileSync('dist'+macPath)).digest('hex'),macHash)
+assert.deepEqual(fs.readdirSync('dist/downloads'),[macFile])
+assert(fs.readFileSync('dist/_headers','utf8').includes('Content-Disposition: attachment; filename="'+macFile+'"'))
 const origin='https://tilt.nanthai.tech'
 const read=f=>fs.readFileSync('dist/'+f,'utf8')
 const sitemap=read('sitemap.xml')
@@ -23,6 +28,11 @@ for(const code of codes){
  const motion=fs.existsSync('dist'+home+'motion/')?home+'motion/':'/motion/'
  const images=fs.existsSync('dist'+home+'pad.webp')?home:'/'
  const story=read(pageFile(home))
+ assert(story.includes('href="'+macPath+'" download="'+macFile+'"'))
+ assert(story.includes(storeButton(code,copy(code))))
+ assert.equal(story.includes(storeUrl),storeLive)
+ assert(storeButton(code,copy(code),true).includes('href="'+storeUrl+'"'))
+ assert(fs.readFileSync('assets/app-store/'+code+'.svg','utf8').includes('Download_on_the_App_Store_Badge'))
  assert(story.includes('data-path="'+motion+'"'))
  for(const id of [0,40,76,'type','keys','write']) assert(story.includes('src="'+motion+id+'.webp?'))
  assert(read(pageFile(home+'guides/iphone-duo-trackpad-gestures')).includes('src="'+images+'pad.webp"'))
@@ -76,8 +86,13 @@ try {
      if(base!=='/')assert.equal(second.itemListElement[1].item,origin+home+'guides')
    }
    if(base==='/guides')assert.equal(await p.locator('.index .row').count(),routes.length-3)
+   if(base==='/'||base==='/guides/pair-iphone-duo-with-mac'){
+     assert.equal(await p.locator('.downloads .download').getAttribute('href'),macPath)
+     assert.equal(await p.locator('.downloads .app-store').count(),Number(storeLive))
+     if(storeLive) await p.locator('.app-store img').evaluate(el=>el.decode())
+   }
    const internal=await p.locator('a[href^="/"]:not([hreflang])').evaluateAll(ns=>ns.map(a=>a.pathname))
-   for(const link of internal)assert(routes.some(base=>local(code,base)===link),route+' to '+link)
+   for(const link of internal)assert(link===macPath||routes.some(base=>local(code,base)===link),route+' to '+link)
    assert(!/undefined|\{(mode|count)\}/.test(await p.content()),route)
    const links=await p.locator('a,img,link[href]').evaluateAll(ns=>ns.map(x=>x.href||x.src))
    for(const url of links)if(url.startsWith(origin+'/'))assert(fs.existsSync(resolve(url)),url)

@@ -5,6 +5,7 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { chromium } from 'playwright'
 import { languages, codes, local, pageFile } from './languages.mjs'
+import { macFile, macPath, packageMac, storeButton, storeLive, storeUrl } from './release.mjs'
 const origin = 'https://tilt.nanthai.tech'
 const launch = process.env.TILT_ART || path.join(os.homedir(), 'Desktop/NanthAI/Tilt/Website')
 const read = p => fs.readFileSync(p, 'utf8')
@@ -38,6 +39,8 @@ const date = '2026-12-13'
 const publisher = {'@type':'Organization',name:'NanthAi',url:'https://nanthai.tech/'}
 fs.rmSync('dist',{recursive:true,force:true})
 fs.mkdirSync('dist/guides',{recursive:true})
+packageMac(launch)
+if (storeLive) fs.cpSync('assets/app-store','dist/app-store',{recursive:true})
 for (const [src,out] of Object.entries({'assets/tilt.svg':'tilt.svg','style.css':'style.css','controls.js':'controls.js','node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2':'sans.woff2','node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2':'mono.woff2','node_modules/geist/LICENSE.txt':'fonts-license.txt'})) fs.copyFileSync(src,'dist/'+out)
 // Use the exact App Store exports. Only remove the marketing copy above each device.
 const names = ['pad','type','keys','wide','write','macs']
@@ -101,7 +104,9 @@ for(const {code,t,guides} of settings) {
   const {images,motion,motionVersion} = code==='en' ? englishMotion : await artwork(code)
   const still = id => motion+id+'.webp?v='+motionVersion
   const logo = `<a class="logo" href="${home}"><img src="/tilt.svg" alt="" width="54" height="54">Tilt</a>`
-  const footer = `<footer>${logo}<span><a href="https://nanthai.tech/">${esc(t.by)}</a></span><nav><a href="${home}guides">${t.guides}</a><a href="${home}privacy">${t.privacyLink}</a><a href="mailto:support@nanthai.tech">${t.support}</a><a href="https://scribe.nanthai.tech/">Scribe ↗</a><a href="https://nanthai.tech/edge">Edge ↗</a></nav></footer>`
+  const download = `<a class="download" href="${macPath}" download="${macFile}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>${esc(t.mac)}</a>`
+  const downloads = `<div class="downloads">${storeLive?storeButton(code,t)+download:download+storeButton(code,t)}</div>`
+  const footer = `<footer>${logo}<span><a href="https://nanthai.tech/">${esc(t.by)}</a></span><nav><a href="${macPath}" download>${esc(t.mac)}</a><a href="${home}guides">${t.guides}</a><a href="${home}privacy">${t.privacyLink}</a><a href="mailto:support@nanthai.tech">${t.support}</a><a href="https://scribe.nanthai.tech/">Scribe ↗</a><a href="https://nanthai.tech/edge">Edge ↗</a></nav></footer>`
   function page(route,title,description,body,schema=[],index=true) {
     const url = urlFor(route)
     if(index)pages.push({code,route,url,title,description})
@@ -136,8 +141,9 @@ ${graph.length?`<script type="application/ld+json">${JSON.stringify(graph).repla
 <section class="hero">
   <div class="intro"><h1>${heading(t.headline)}</h1>
   <p>${esc(t.intro)}</p>
+  ${downloads}
   <div class="actions"><a class="primary" href="#controls" data-scroll="${esc(t.scroll)} ↓">${esc(t.explore)} ↓</a><a href="${home}guides/${setup}">${t.setup} ↗</a></div>
-  <small>${t.soon}</small><button class="play" hidden>${t.play} ↓</button></div>
+  <button class="play" hidden>${t.play} ↓</button></div>
   <img class="product" loading="lazy" src="${still(40)}" width="1280" height="1280" alt="${esc(t.heroAlt)}">
 </section>
 <div class="stage" hidden>
@@ -160,14 +166,14 @@ ${paragraphs(t.wideText)}
 <a class="row" href="${home}guides"><strong>${t.all}</strong><span>${esc(t.browse.replace('{count}',menu.length))}</span><span aria-hidden="true">↗</span></a></section>
 <section id="faq"><h2>${t.faqTitle}</h2>${t.faq.map(([q,a],i)=>`<details><summary>${esc(q)}</summary><p>${esc(a)} <a href="${home}guides/${faqLinks[i]}">${t.readGuide} ↗</a></p></details>`).join('')}</section>`,
   [{'@type':'WebSite',url:urlFor('/'),inLanguage:tag,name:'NanthAi Tilt',publisher},
-   {'@type':'SoftwareApplication',name:'NanthAi Tilt',description:t.description,url:urlFor('/'),inLanguage:tag,applicationCategory:'UtilitiesApplication',operatingSystem:'iOS 27.1+, macOS 15+',publisher}])
+   {'@type':'SoftwareApplication',name:'NanthAi Tilt',description:t.description,url:urlFor('/'),inLanguage:tag,applicationCategory:'UtilitiesApplication',operatingSystem:'macOS 15+',downloadUrl:origin+macPath,publisher}])
   page('/guides',t.guidesTitle,t.guidesDesc,`<div class="index"><small>${t.preview}</small><h1>${t.guides}</h1>${t.categories.map(category=>`<h2>${category}</h2>${rows(menu.filter(s=>guides[s].category===category))}`).join('')}</div>`)
   for (const [slug,g] of Object.entries(guides)) {
     const route = '/guides/'+slug
     const illustration = illustrations[slug]
     const caption = illustration && esc(t.captions[illustration])
     const body = g.sections.map(({heading,body,steps})=>`<h2>${esc(heading)}</h2>${paragraphs(body)}${steps?`<ol>${steps.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`:''}`).join('')
-    page(route,g.title+' · NanthAi Tilt',g.description,`<article><a class="more" href="${home}guides">← ${t.all}</a><small>${esc(g.category)} · ${t.previewLabel}</small><h1>${esc(g.title)}</h1><time datetime="${date}">${t.updated}</time><p class="lead">${esc(g.intro)}</p>${illustration?`<figure><img src="${images}${illustration}.webp" alt="${caption}"><figcaption>${caption}</figcaption></figure>`:''}${body}<h2>${t.related}</h2>${rows(g.related)}</article>`,
+    page(route,g.title+' · NanthAi Tilt',g.description,`<article><a class="more" href="${home}guides">← ${t.all}</a><small>${esc(g.category)} · ${t.previewLabel}</small><h1>${esc(g.title)}</h1><time datetime="${date}">${t.updated}</time><p class="lead">${esc(g.intro)}</p>${slug===setup?`<div class="install">${downloads}<p>${esc(t.install)}</p></div>`:''}${illustration?`<figure><img src="${images}${illustration}.webp" alt="${caption}"><figcaption>${caption}</figcaption></figure>`:''}${body}<h2>${t.related}</h2>${rows(g.related)}</article>`,
     [{'@type':'Article',inLanguage:tag,headline:g.title,description:g.description,datePublished:date,dateModified:date,mainEntityOfPage:urlFor(route),image:urlFor('/social.png'),author:publisher,publisher},
      {'@type':'BreadcrumbList',itemListElement:[['Tilt','/'],[t.guides,'/guides'],[g.title,route]].map(([name,p],i)=>({'@type':'ListItem',position:i+1,name,item:urlFor(p)}))}])
   }
@@ -177,7 +183,7 @@ ${paragraphs(t.wideText)}
 ${policy.sections.map(([heading,...lines])=>`<h2>${esc(heading)}</h2>${paragraphs(lines)}`).join('')}
 <p>${policy.questions} <a href="mailto:support@nanthai.tech">${policy.contact}</a></p></article>`)
   page('/404',t.missing+' · Tilt',t.back,`<article><small>404</small><h1>${t.missing}</h1><a class="more" href="${home}">${t.back} →</a></article>`,[],false)
-  write(home.slice(1)+'llms.txt',`# NanthAi Tilt\n\n> ${t.soon}${code==='ja'?'。':'. '}${t.description} ${t.limits}\n\n## ${t.pages}\n\n${pages.filter(p=>p.code===code).map(p=>`- [${p.title}](${p.url}) — ${p.description}`).join('\n')}\n\n## ${t.language}\n\n${codes.map(c=>`- [${languages[c].name}](${origin}${local(c,'/llms.txt')})`).join('\n')}\n`)
+  write(home.slice(1)+'llms.txt',`# NanthAi Tilt\n\n> ${t.description} ${t.limits}\n\n- [${t.mac}](${origin}${macPath}) · macOS 15+\n- iPhone Duo · ${storeLive?storeUrl:t.soon}\n\n## ${t.pages}\n\n${pages.filter(p=>p.code===code).map(p=>`- [${p.title}](${p.url}) — ${p.description}`).join('\n')}\n\n## ${t.language}\n\n${codes.map(c=>`- [${languages[c].name}](${origin}${local(c,'/llms.txt')})`).join('\n')}\n`)
 }
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
@@ -186,7 +192,7 @@ ${pages.map(({url,route})=>`<url><loc>${url}</loc><lastmod>${date}</lastmod>
 ${alternates(route).map(([lang,href])=>`<xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`).join('\n')}</url>`).join('\n')}
 </urlset>
 `)
-write('_headers',`https://nanthai-tilt.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:branch.nanthai-tilt.pages.dev/*\n  X-Robots-Tag: noindex\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n`)
+write('_headers',`${macPath}\n  Content-Type: application/x-apple-diskimage\n  Content-Disposition: attachment; filename="${macFile}"\n  X-Robots-Tag: noindex\nhttps://nanthai-tilt.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:branch.nanthai-tilt.pages.dev/*\n  X-Robots-Tag: noindex\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n`)
 const browser = await chromium.launch()
 try {
   const p=await browser.newPage({viewport:{width:1200,height:630},reducedMotion:'reduce'})
@@ -198,7 +204,7 @@ try {
     const home = local(code,'/')
     await p.goto(origin+home)
     await p.evaluate(()=>{document.querySelector('.product').loading='eager'})
-    await p.addStyleTag({content:'.actions,nav,#controls,.shortlist,#faq,footer,.stage,.wide,.play{display:none!important}header{height:84px;border:0}.hero{height:515px;min-height:0;border:0}.intro{padding:0}.product{width:49%;right:0}h1{font-size:73px}'})
+    await p.addStyleTag({content:'.actions,.downloads,nav,#controls,.shortlist,#faq,footer,.stage,.wide,.play{display:none!important}header{height:84px;border:0}.hero{height:515px;min-height:0;border:0}.intro{padding:0}.product{width:49%;right:0}h1{font-size:73px}'})
     await p.evaluate(()=>Promise.all([document.fonts.ready,document.querySelector('.product').decode()]))
     await p.screenshot({path:'dist'+home+'social.png'})
   }
