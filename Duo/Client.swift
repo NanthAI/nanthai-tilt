@@ -1,0 +1,481 @@
+import AVFAudio
+import CoreImage
+import Network
+import SwiftUI
+
+struct AwayCheck {
+    var reachable = false
+    var paired = false
+    var picture = false
+    var typed = false
+    var confirmed = false
+    var summary: String {
+        if confirmed { return "Input confirmed" }
+        if typed { return "Confirm typing on the Mac" }
+        if picture { return "Picture received · test typing" }
+        if paired { return "Paired · check screen access" }
+        if reachable { return "Connected · check pairing" }
+        return "No connection · check Tailscale, lock and sharing"
+    }
+}
+
+final class Picture: ObservableObject {
+    @Published var image: CGImage?
+}
+final class Client: ObservableObject {
+    @Published private(set) var macs = [Invitation]()
+    @Published private(set) var current: Invitation?
+    @Published private(set) var connected = false
+    @Published private(set) var busy = false
+    @Published var status = ""
+    @Published var notice = ""
+    @Published private(set) var approvalCode: String?
+    @Published private(set) var savingPair = false
+    @Published private(set) var discoveryIssue = false
+    @Published private(set) var retryMac: Invitation?
+    private var retryAway = false
+    private var lastSetup: UUID?
+    @Published var showTips = false
+    func retry() {
+        guard let mac = retryMac else { return }
+        connect(mac, away: retryAway)
+    }
+    func finishTips() {
+        showTips = false
+        if let current { prefs.set(true, forKey: "tilt." + current.id.uuidString + ".tips") }
+    }
+    @Published private(set) var sources = [Source]()
+    @Published private(set) var source: Source?
+    @Published private(set) var interactive = false
+    @Published private(set) var listening = false
+    @Published private(set) var pictureReady = false
+    @Published private(set) var route = ""
+    @Published private(set) var near = Set<UUID>()
+    @Published var deck: Deck = .pad
+    @Published var expanded = false
+    @Published var shortcuts = false
+    @Published var mods = Set<Modifier>()
+    @Published var draft = ""
+    @Published var drag = false
+    @Published var quality: Quality = .balanced
+    @Published var view = Viewport()
+    @Published var controls = false
+    @Published var gestures = UUID()
+    @Published var checks = [UUID: AwayCheck]()
+    @Published private(set) var awayTest = false
+    @Published var lagging = false
+    var activeCheck: AwayCheck? {
+        guard awayTest, let current else { return nil }
+        return checks[current.id]
+    }
+    func confirmTyping() {
+        guard let id = current?.id, activeCheck?.typed == true, canInput else { return }
+        checks[id]?.confirmed = true
+    }
+    let picture = Picture()
+    private var vault: Vault
+    private let loopbackOnly: Bool
+    private var browser: NWBrowser?
+    private var endpoints = [UUID: NWEndpoint]()
+    private var link: Link?
+    private var attempts = [Link]()
+    private var epoch = UUID()
+    private var token = UUID()
+    private var pairing = false
+    private var handshake: UInt64 = 0
+    private var pulse: UInt64 = 0
+    private var received: UInt64 = 0
+    private var timer: Timer?
+    private var player = Sound()
+    private var decoder = VideoDecoder()
+    private let queue = DispatchQueue(label: "tech.nanthai.tilt.decode", qos: .userInteractive)
+    private let context = CIContext(options: [.cacheIntermediates: false])
+    private var decoding = 0
+    private var sequence: UInt64 = 0
+    private var loading: UInt64 = 0
+    private var firstCatalog = false
+    private var drafts = [UUID: String]()
+    private var prefs: UserDefaults { .standard }
+    private var prefix: String { "tilt." + (current?.id.uuidString ?? "") + "." }
+    private var frameKey: String { prefix + (source?.id ?? "") + ".view" }
+    var canInput: Bool { connected && pictureReady && interactive && !lagging }
+    init(vault: Vault = Vault("duo"), loopbackOnly: Bool = false) {
+        self.vault = vault
+        self.loopbackOnly = loopbackOnly
+        do { macs = try vault.read() } catch { status = error.localizedDescription }
+        let heartbeat = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
+        timer = heartbeat
+        RunLoop.main.add(heartbeat, forMode: .common)
+    }
+    func discover() {
+        guard browser == nil, !loopbackOnly else { return }
+        discoveryIssue = false
+        let browser = NWBrowser(for: .bonjour(type: Invitation.service, domain: nil), using: .tcp)
+        self.browser = browser
+        browser.browseResultsChangedHandler = { [weak self] results, _ in
+            guard let self else { return }
+            self.endpoints.removeAll()
+            for result in results {
+                if case .service(let name, _, _, _) = result.endpoint, let id = UUID(uuidString: name) {
+                    self.endpoints[id] = result.endpoint
+                }
+            }
+            self.near = Set(self.endpoints.keys)
+        }
+        browser.stateUpdateHandler = { [weak self, weak browser] state in
+            guard let self, let browser, self.browser === browser else { return }
+            switch state {
+            case .failed:
+                self.discoveryIssue = true
+                self.browser = nil
+                self.near = []
+                self.endpoints = [:]
+            case .waiting: self.discoveryIssue = true
+            case .ready: self.discoveryIssue = false
+            default: break
+            }
+        }
+        browser.start(queue: .main)
+    }
+    func forget(_ mac: Invitation) {
+        let remaining = macs.filter { $0.id != mac.id }
+        do {
+            try vault.write(remaining)
+            macs = remaining
+            if retryMac?.id == mac.id { retryMac = nil }
+            drafts[mac.id] = nil
+            checks[mac.id] = nil
+            for key in prefs.dictionaryRepresentation().keys
+            where key.hasPrefix("tilt." + mac.id.uuidString + ".") { prefs.removeObject(forKey: key) }
+            status = "Removed here. Use Forget Duo on the Mac to revoke access."
+        } catch { status = error.localizedDescription }
+    }
+    func addRoute(_ raw: String, for mac: Invitation) {
+        let address = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard Invitation.validAddress(address), let i = macs.firstIndex(where: { $0.id == mac.id }) else {
+            status = "Enter a Tailscale IP address or DNS name."
+            return
+        }
+        var records = macs
+        records[i].addresses = Array(([address] + records[i].addresses.filter { $0 != address }).prefix(12))
+        do {
+            try vault.write(records)
+            macs = records
+            if retryMac?.id == mac.id { retryMac = records[i] }
+            status = "Saved address for " + mac.name
+        } catch { status = error.localizedDescription }
+    }
+    func pair(_ code: String) {
+        do {
+            let invitation = try Invitation.parse(code)
+            discover()
+            connect(invitation, pair: true)
+        } catch { status = error.localizedDescription }
+    }
+    func connect(_ mac: Invitation, pair: Bool = false, away: Bool = false) {
+        leave()
+        current = mac
+        if !pair { discover() }
+        retryMac = nil
+        pairing = pair
+        busy = true
+        handshake = millis()
+        awayTest = away
+        if away { checks[mac.id] = AwayCheck() }
+        draft = drafts[mac.id] ?? ""
+        deck = Deck(rawValue: prefs.string(forKey: prefix + "deck") ?? "") ?? .pad
+        quality = Quality(rawValue: prefs.string(forKey: prefix + "quality") ?? "") ?? .balanced
+        status = "Finding " + mac.name + "…"
+        var paths = [(NWEndpoint, String)]()
+        if let endpoint = endpoints[mac.id], !away { paths.append((endpoint, "Nearby")) }
+        for host in mac.addresses {
+            let tail = Invitation.tailAddress(host) || host.lowercased().hasSuffix(".ts.net")
+            if !away || tail {
+                paths.append(
+                    (
+                        .hostPort(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: mac.port)!),
+                        tail ? "Tailnet" : "Direct"
+                    ))
+            }
+        }
+        guard !paths.isEmpty else {
+            leave(
+                away
+                    ? "Add this Mac’s Tailscale IPv4 address first."
+                    : "No address. Check the Mac and pair again.")
+            return
+        }
+        let cycle = epoch
+        for (index, path) in paths.enumerated() {
+            let candidate = Link(
+                NWConnection(to: path.0, using: Transport.parameters(mac.key, localTest: loopbackOnly)),
+                host: false)
+            attempts.append(candidate)
+            candidate.ready = { [weak self, weak candidate] in
+                guard let self, let candidate, self.epoch == cycle, self.link == nil else {
+                    candidate?.close()
+                    return
+                }
+                self.link = candidate
+                for other in self.attempts where other !== candidate { other.close() }
+                self.attempts = []
+                self.route = path.1
+                if away { self.checks[mac.id]?.reachable = true }
+                let check = String(Int.random(in: 100000...999999))
+                if pair { self.approvalCode = check }
+                self.status =
+                    pair ? "Match " + check + " and approve on " + mac.name : "Opening " + mac.name + "…"
+                candidate.send(.hello(1, mac.id, check))
+            }
+            candidate.receive = { [weak self, weak candidate] packet in
+                guard let self, let candidate, self.link === candidate else { return }
+                self.receive(packet)
+            }
+            candidate.ended = { [weak self, weak candidate] reason in
+                guard let self, let candidate, self.epoch == cycle else { return }
+                self.attempts.removeAll { $0 === candidate }
+                if self.link === candidate || (self.link == nil && self.attempts.isEmpty) {
+                    self.leave(
+                        pair
+                            ? "Pairing ended. Check the Mac and try a fresh code."
+                            : reason + " Check sharing, Mac lock and Tailscale.")
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.28) { [weak candidate] in
+                if let candidate, !candidate.closed { candidate.start() }
+            }
+        }
+    }
+    private func receive(_ packet: Packet) {
+        switch packet {
+        case .message(let msg):
+            switch msg {
+            case .paired(let id, let key):
+                guard pairing, var mac = current, mac.id == id, key.count == 32 else {
+                    leave(TiltError.malformed.rawValue)
+                    return
+                }
+                mac.key = key
+                let records = macs.filter { $0.id != id } + [mac]
+                do {
+                    try vault.write(records)
+                    macs = records
+                } catch {
+                    leave(error.localizedDescription)
+                    return
+                }
+                lastSetup = mac.id
+                approvalCode = nil
+                savingPair = true
+                link?.send(.accepted)
+                link?.ended = nil
+                let cycle = epoch
+                status = "Paired. Starting a private session…"
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                    if self?.epoch == cycle { self?.connect(mac) }
+                }
+            case .accepted where !pairing:
+                connected = true
+                busy = false
+                status = "Reading displays…"
+                received = millis()
+                if awayTest, let id = current?.id { checks[id]?.paired = true }
+            case .pulse(let time) where connected:
+                received = millis()
+                pulse = time
+                if lagging { lagging = false }
+                link?.send(.reply(time))
+            case .catalog(let items, let canControl) where connected:
+                sources = items
+                interactive = canControl
+                if !firstCatalog {
+                    firstCatalog = true
+                    let saved = prefs.string(forKey: prefix + "monitor")
+                    if let found = items.first(where: { !$0.window && (saved == nil || $0.id == saved) }) {
+                        choose(found)
+                    } else {
+                        status = "Choose a display to continue."
+                    }
+                }
+            case .streaming(let id, let item, let sound) where connected:
+                guard token == id else { return }
+                source = item
+                if sound {
+                    do {
+                        try player.start()
+                        listening = true
+                    } catch {
+                        choose(item)
+                        notice = "Playback could not start."
+                    }
+                }
+            case .notice(let value): notice = value
+            case .problem(let reason):
+                saveFrame()
+                resetStream()
+                status = reason
+                firstCatalog = true
+            default: leave(TiltError.malformed.rawValue)
+            }
+        case .audio(let id, let data):
+            if token == id && listening { player.enqueue(data) }
+        case .video(let id, let n, let data):
+            guard connected, id == token, source != nil else { return }
+            guard n == sequence + 1, decoding < Int(StreamGate.limit) else {
+                leave(TiltError.video.rawValue)
+                return
+            }
+            sequence = n
+            decoding += 1
+            queue.async { [weak self, decoder, context] in
+                let result: CGImage? = autoreleasepool {
+                    guard let buffer = try? decoder.decode(data) else { return nil }
+                    let image = CIImage(cvPixelBuffer: buffer)
+                    return context.createCGImage(image, from: image.extent)
+                }
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, self.token == id else { return }
+                    guard let result else {
+                        self.leave(TiltError.video.rawValue)
+                        return
+                    }
+                    self.decoding -= 1
+                    self.picture.image = result
+                    if !self.pictureReady {
+                        self.pictureReady = true
+                        if let id = self.current?.id,
+                            self.lastSetup == id || !self.prefs.bool(forKey: self.prefix + "tips")
+                        {
+                            self.showTips = !self.awayTest
+                            self.lastSetup = nil
+                        }
+                        self.status = ""
+                        self.loading = 0
+                        if self.awayTest, let mac = self.current { self.checks[mac.id]?.picture = true }
+                    }
+                    self.link?.send(.viewed(id, n))
+                }
+            }
+        }
+    }
+    private func saveFrame() {
+        if let source, !source.window { prefs.set(try? JSONEncoder().encode(view), forKey: frameKey) }
+    }
+    func choose(_ item: Source, sound: Bool = false) {
+        guard connected else { return }
+        saveFrame()
+        let previous = source?.id == item.id ? view : nil
+        resetStream()
+        source = item
+        view =
+            previous ?? prefs.data(forKey: frameKey).flatMap {
+                try? JSONDecoder().decode(Viewport.self, from: $0)
+            } ?? Viewport()
+        if !item.window { prefs.set(item.id, forKey: prefix + "monitor") }
+        prefs.set(quality.rawValue, forKey: prefix + "quality")
+        status = "Opening " + item.title + "…"
+        loading = millis()
+        link?.send(.select(item.id, quality, sound, token))
+    }
+    func wakeDisplay() { link?.send(.wakeDisplay) }
+    func refresh() { link?.send(.refresh) }
+    func send(_ input: Input) {
+        guard canInput, pulse > 0, millis() < received + 1600, input.valid else {
+            if case .insert = input { notice = "Input paused. Confirm the active Mac and try again." }
+            return
+        }
+        if awayTest, let mac = current, activeCheck?.typed == false {
+            switch input {
+            case .key, .insert: checks[mac.id]?.typed = true
+            default: break
+            }
+        }
+        link?.send(.input(token, pulse, input))
+    }
+    func press(_ name: String) {
+        send(.key(name, mods))
+        mods = []
+    }
+    func insert() {
+        guard canInput, Input.insert(draft).valid else { return }
+        notice = "Insert requested. Check the Mac before pressing Return."
+        send(.insert(draft))
+    }
+    func cancelGesture() {
+        if connected { link?.send(.input(token, pulse, .release)) }
+        drag = false
+        mods = []
+        gestures = UUID()
+    }
+    func change(_ to: Deck) {
+        cancelGesture()
+        deck = to
+        expanded = false
+        shortcuts = false
+    }
+    private func resetStream() {
+        cancelGesture()
+        token = UUID()
+        picture.image = nil
+        pictureReady = false
+        source = nil
+        decoder = VideoDecoder()
+        sequence = 0
+        decoding = 0
+        loading = 0
+        player.stop()
+        listening = false
+    }
+    func leave(_ message: String = "") {
+        if !message.isEmpty, let current, !pairing {
+            retryMac = current
+            retryAway = awayTest
+        }
+        if message.isEmpty { retryMac = nil }
+        approvalCode = nil
+        savingPair = false
+        showTips = false
+        if let mac = current, !pairing {
+            drafts[mac.id] = draft
+            prefs.set(deck.rawValue, forKey: prefix + "deck")
+            saveFrame()
+        }
+        epoch = UUID()
+        resetStream()
+        for candidate in attempts { candidate.close() }
+        attempts = []
+        link?.close()
+        link = nil
+        pulse = 0
+        received = 0
+        firstCatalog = false
+        sources = []
+        interactive = false
+        draft = ""
+        connected = false
+        busy = false
+        pairing = false
+        current = nil
+        notice = ""
+        status = message
+        controls = false
+        expanded = false
+        shortcuts = false
+        awayTest = false
+        lagging = false
+    }
+    private func tick() {
+        let now = millis()
+        if connected {
+            if now > received + 1600 && !lagging {
+                lagging = true
+                cancelGesture()
+            }
+            if now > received + 8000 || (loading > 0 && now > loading + 15000) {
+                leave(TiltError.timeout.rawValue)
+            }
+        } else if busy && now > handshake + (pairing ? 125000 : 12000) {
+            leave(TiltError.timeout.rawValue)
+        }
+    }
+}

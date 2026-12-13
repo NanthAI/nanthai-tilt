@@ -1,0 +1,64 @@
+# Tilt
+
+Tilt turns an iPhone Duo into a remote screen, keyboard and trackpad for your Mac. It mirrors your existing desktop or a window, with controls below the fold. Pair on your local network and use an existing Tailscale network for remote access.
+
+**0.2.2 · Private development build.** Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
+
+## First run
+
+The new welcome screen lets you practise moving the pointer and clicking entirely on your Duo. It requests no camera access and starts no connection. Choose **Set up my Mac** for guided setup, or **I have a pairing code** to go straight to the scanner. A Mac already paired with this phone opens in **Your Macs** next time. The question mark reopens practice and the controls guide.
+
+Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.html). The images are generated locally.
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| Mac companion | Built for Apple silicon with the command-line SDK. Local ad-hoc signature verified. |
+| Duo client | Xcode 27.2 built the unsigned iPhone and Simulator targets. No Simulator runtime was available for a live device preview. |
+| Automated suite | 176 checks passed, including 33 palette checks. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
+| Project | Both schemes, build file references, source membership and property lists checked. Xcode also built the unsigned Mac target. |
+| Live environment | No real desktop capture, input injection, mic use, production pairing, network exposure or changes to system permissions were required. |
+
+The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the provisional prefix `tech.nanthai.tilt`. Signing team and artwork are intentionally unset.
+
+## Run on your own devices
+
+1. Use Xcode with iOS 27.1 or newer. The last verification used Xcode 27.2.
+2. To reproduce the unsigned builds from this directory run `Scripts/check-xcode.sh`. It lists schemes and builds the iOS device, Mac and iOS simulator targets without signing.
+3. Open [Tilt.xcodeproj](Tilt.xcodeproj). In Signing & Capabilities choose the development team for both targets. If an App ID is unavailable, change that target's bundle identifier before granting permissions. Select the **Tilt** scheme and the physical Duo. Use Xcode's normal device trust and development signing flow.
+4. Choose a stable Mac build before granting permissions. For a local ad-hoc build, run `Scripts/build-mac.sh`. For repeated use prefer the signed **Tilt Mac** scheme. Replacing an ad-hoc build may trigger additional permission or Keychain prompts. Use a single copy at a time.
+5. Launch Tilt Mac. Grant Screen & System Audio Recording for video and Accessibility for input. In the Accessibility pane use the add button if Tilt Mac is absent. Reopen the Mac app if macOS asks. Use **Check access**. Keep standard screen lock enabled.
+
+## Pair and connect
+
+1. Start Tailscale on the Duo and mini using your existing network. Leave the Mac awake. Allow local network access on both devices. Ensure Tailscale policies and the Mac firewall allow the selected port between them.
+2. On the mini choose **Pair Duo**. On the open phone choose **I have a pairing code → Open camera**, or **I can see the code → Open camera** in guided setup. Compare the six digits and approve only a match on the Mac. The private QR expires after two minutes. The copy and paste option transfers the same secret. Keep it out of chat and screenshots.
+3. The phone reconnects with a new credential and opens the main display. Choose a monitor or window from the display menu. To type in a window, bring it to the front in Mirror first. After moving or resizing a window, select it again. Use Mirror for dialogs or menus.
+4. Repeat on the MacBook. The phone keeps several Macs. Each Mac accepts one paired phone. Switch from the Mac name menu. Each Mac has its own draft, monitor, zoom and control choice. Drafts stay in memory and disappear when the phone app terminates.
+5. **Stop sharing** on the Mac closes the listener. Pairing survives. Relaunching the Mac app requires **Start sharing**. **Forget Duo** on the Mac revokes access. To re-pair, also remove the old record from the phone. If saving a pairing is interrupted, forget on both sides before starting again.
+
+## First physical session
+
+- **Laptop** uses the horizontal fold. Fully open portrait keeps the desktop above the controls. Flat landscape gives the desktop the full area with a keyboard button. A vertical fold uses a basic side-by-side fallback. Closing the hinge should hide the desktop and require a new selection.
+- **Trackpad** moves the pointer. Tap to click, use a two-finger tap for secondary click and two fingers to scroll. Tap Drag, move, then lift to release. Pinch the picture to zoom, pan to reframe and tap a location to click. Fit resets framing.
+- **Keyboard** uses an iOS-style custom layout. Slide on the narrow pad to move the pointer. A tap expands it without clicking. A subsequent tap clicks. The Keyboard button restores the keys. **Keys** provides one-shot Mac modifiers, navigation and Return. The physical key mapping assumes a US-style Mac keyboard.
+- **Write** lets the system keyboard handle composition and dictation. Tap Done to review, then Insert. Replace line breaks and tabs explicitly before insertion. Inspect the Mac before pressing Return. Insertion is a request, with no automatic retry or guarantee that an app accepted the text. Avoid passwords and destructive commands during the trial.
+- **Listen** starts muted. Allow audio on the Mac first, then use the speaker icon. All captured apps can be audible, including in Window mode. The Mac speakers are unchanged. Switching machines or displays resets listening. The phone microphone is not routed into macOS.
+
+## Travel checklist
+
+Check each Mac separately. A listed Tailscale device is insufficient evidence of remote control. Use a separate fallback for the trip until a session survives the actual travel conditions.
+
+- [ ] No other keyboard or pointing activity on the Mac. Open a blank TextEdit document. Move, click, right-click, scroll, drag and release. Verify that Copy, Paste, Undo, arrows, Shift and Command work.
+- [ ] Enter a safe phrase with dictation. Check emoji, punctuation and multiple lines. Insert once and verify that no Return appears. Test the real agent field only after TextEdit.
+- [ ] Switch displays and focus a window. Move or close that window. Confirm input stops when the target is no longer valid. Change another monitor's resolution and repeat.
+- [ ] Expand the pad, arm Shift, start a drag and fold or rotate. Repeat with a draft and with the system keyboard. Expect no stray click, text, modifier or held mouse. Test portrait, flat landscape, a narrow split window, the cover and the inner camera region.
+- [ ] Switch ten times between the mini and MacBook. Check the name, picture, saved framing and draft before each input. Disconnect mid-drag and reconnect. Confirm no replay and no audio from the previous Mac.
+- [ ] Turn off Wi-Fi on the phone. In each Mac's menu choose **Test via Tailscale**. If needed, add the Mac's Tailscale IPv4 address or full `.ts.net` name. The test restricts destinations by address. It cannot certify the underlying VPN or mobile route. Confirm only after seeing the text on that Mac. Results are per Mac for the current app run.
+- [ ] Check listening with an agent reply, mute, headphones and a disconnect. Test dictation and Scribe separately. Test Travel quality in poor reception.
+- [ ] Try a display that has turned off while the Mac is still awake and unlocked. Use **Wake Mac display**. Repeat after ordinary lock, system sleep and the MacBook's intended lid/power arrangement. The optional keep-awake control only requests prevention of idle system sleep while sharing. It does not remove the normal lock, wake a sleeping computer, bypass FileVault or restart Tilt after a reboot.
+
+**Known limits.** A locked or sleeping host is the main travel blocker. Do not weaken the lock to work around it. Adaptive virtual displays, a virtual Mac microphone, remote unlock, full system wake, dedicated Scribe changes and final branding are out of this build. Window focus checks are conservative. Physical gestures, accessibility behaviour, camera permissions, actual Keychain storage, Tailscale reachability, audio quality and battery use still need hands-on testing.
+
+For engineering details see [Implementation and verification](ENGINEERING.md).

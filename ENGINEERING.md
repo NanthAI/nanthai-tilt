@@ -1,0 +1,57 @@
+# Implementation and verification
+
+## Reproduce locally
+
+Run these in the project directory on Apple silicon with the macOS 27.2 command-line SDK used here.
+
+| Command | Work |
+| --- | --- |
+| `Scripts/verify.sh` | Check references and plists, run the suite, link the Catalyst compatibility build and build the Mac bundle. |
+| `Scripts/test.sh` | Run the standalone Swift harness in a logged-in, unlocked Mac session. No screen capture or posting of keyboard and mouse events. |
+| `Scripts/build-mac.sh` | Build an ad-hoc signed app in Build. Quit a running copy before rebuilding. |
+| `Scripts/check-duo.sh` | Compile and link phone sources for arm64 Catalyst. The output is an SDK check. |
+| `Scripts/check-xcode.sh` | Run real unsigned iOS, Mac and simulator builds after Xcode is installed. |
+| `python3 Scripts/project.py` | Regenerate the checked-in project, Info files and schemes. Only needed when changing source membership. Update the generator first if retaining custom project settings. |
+
+The tests use synthetic pixels with known colours, an actual VideoToolbox encode and decode, QR generation and decoding, PCM conversion, a stub speaker, a simulated screen catalog and isolated loopback connections. One test uses the production Client against a scripted peer. Another enrols the production Client with two production Host instances using empty capture catalogs. The suite checks an incorrect TLS key, approval number agreement, credential rotation, a large stale packet, frame credits, stale control rejection, draft isolation, ten stream changes, ten host switches and revocation. Input is inspected as messages. The test cannot establish that macOS accepted an event or that a Duo rendered the picture.
+
+## Design and onboarding
+
+Both apps use [Edge’s NanthPrimary](https://github.com/thevarsek/nanthai-edge/blob/main/NanthAi-Edge/NanthAi-Edge/Assets.xcassets/NanthPrimary.colorset/Contents.json) (#FF6B3D) for primary fills on white and [Scribe’s compiled coral](https://github.com/thevarsek/nanthai-scribe/blob/main/Sources/ScribeUI/Brand.swift) (#FF7A59) on dark surfaces. Tilt chooses between them by appearance. Edge defaults to its orange in both appearances. [Scribe on iOS](https://github.com/thevarsek/nanthai-scribe/blob/main/iOS/App/ScribeApp.swift) and [Mac onboarding](https://github.com/thevarsek/nanthai-scribe/blob/main/Sources/ScribeMac/Onboarding.swift) use Brand.coral. Remote controls stay dark even when onboarding uses a light appearance.
+
+Dark mode uses [NanthAi Studio’s palette](https://github.com/thevarsek/nanthai-edge/blob/main/web/src/styles/studio.css). The canvas is #080B10, the control deck is #0D1118, panels are #111620 and raised keys are #171E2B. [Scribe’s site](https://github.com/thevarsek/nanthai-scribe/blob/main/website/src/styles/brand.css) uses a similar #0A0E14 page background. The Mac companion, Duo setup, connection status and remote controls share these colours.
+
+Small links on white and soft grey use #B33617 for contrast. Sky marks a live or confirmed connection. The Mac header uses a standard system divider. Amber indicates temporary modifier or drag state. Tests/Palette.swift checks the resolved primary fills and label contrast against light and dark surfaces.
+
+Use `Scripts/snapshots.sh` to render the review images with SwiftUI on macOS. They use the shared design components, deck views and synthetic content. Static samples omit iPhone system chrome and use an illustrative remote image. No phone screenshots or live Mac data are captured.
+
+On device, check the first-run path before granting any permissions. Test denied camera access, paste fallback, expired code, declined pairing, a Mac without Accessibility, returning after background, switching to a new Mac and access to the guide after dismissal. Also check Larger Text, light and dark appearance, Reduce Motion and VoiceOver. The lead illustration is onboarding artwork only. Icon selection is still open.
+
+## Ownership and trust
+
+- Shared contains the wire types, layout functions, Network.framework transport, Keychain storage and H.264 decoder. Mac owns the listener, permission UI, ScreenCaptureKit capture and input posting. Duo owns route selection, composition, controller state, gestures, presentation and playback.
+- The initial invitation contains a random 256-bit shared key, UUID, port and optional addresses. The listener advertises the UUID over Bonjour. After explicit approval the listener closes and a new random key is sent over the authenticated connection. The Mac restarts the listener after the phone acknowledges storage. Permanent credentials use the Mac login Keychain and the phone's device-only Keychain. Only the test harness uses memory-only stores.
+- The transport pins TLS 1.2 PSK with AES-128-GCM and SHA-256. This suite lacks forward secrecy. Treat the invitation as sensitive even after expiry. This is a personal prototype without an independent security review. Review forward secrecy, pairing recovery, lock detection, input permissions and resource limits before external distribution.
+- Sharing starts only on explicit action. The listener can receive connections on reachable interfaces. Use a trusted LAN or existing Tailscale policy. Do not expose the port through public forwarding. The app has no hosted account service. Local discovery and a staggered set of saved addresses compete for the first authenticated connection. Only a single controller can be active.
+- Hinge status drives closure. The initial fallback uses physical screen proportions until a hinge status arrives. Active division regions guide placement, with a midpoint split in flat portrait. A vertical division gets a side-by-side fallback. Confirm privacy during system transitions and app-switcher snapshots on hardware. See Apple's [reserved regions](https://developer.apple.com/documentation/uikit/uiview/reservedregion) and [hinge guidance](https://developer.apple.com/videos/play/tech-talks/111464/).
+- Session lock and sleep events end control. Lock detection includes session dictionary and distributed notification behaviour that needs validation across macOS versions. Frame acknowledgement means the client decoded and published the image. It cannot prove the display compositor presented it to a person. Avoid unattended use until tested.
+
+## Stream and controls
+
+A big-endian length prefixes a typed packet. The Mac accepts only bounded control messages. Video is H.264 AVCC with parameter sets, token and sequence. The client acknowledges each decoded frame. At most four frames can be outstanding. When congested the host keeps the latest unencoded image so the final desktop state can still arrive. The host rejects input before the first acknowledgement, for mismatched tokens, for stale timestamps and when the frame queue stalls. Heartbeats echo host monotonic time. A session timeout or disconnect releases held mouse state.
+
+| Quality | Long side | Target frame rate | Video bitrate target |
+| --- | --- | --- | --- |
+| Travel | 960 px | 12 fps | 0.75 Mbps |
+| Balanced | 1440 px | 24 fps | 2.4 Mbps |
+| Sharp | 1920 px | 30 fps | 5 Mbps |
+
+Optional audio adds approximately 384 kbps before transport overhead at 24 kHz, mono, 16-bit PCM. Audio has a bounded playback queue and shares a TCP connection with video. Check jitter, format negotiation and latency on cellular. No local recordings are created. See Apple's [ScreenCaptureKit sample](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos).
+
+Pointer bounds use display coordinates. Window control requires a matching foreground window, process and bounds. Mirror typing checks that the front application's window centre is on the selected monitor. These checks reduce mistakes but cannot identify the exact focused text field or eliminate a focus race. A changed desktop arrangement can require reselection. Unicode insertion uses keyboard events in small batches. Paste uses the Mac's own clipboard. Drafts are never automatically submitted.
+
+## Work after the first session
+
+1. Validate physical lock and reachability first. An awake but locked workstation still prevents the intended unattended workflow. Keep a separately tested fallback.
+2. Measure frame delivery, input latency, sound and power use on both networks. Verify keyboard layout, split keyboard support, camera cutouts and interruption behaviour on the Duo. Exercise [Tailscale connectivity](https://tailscale.com/docs/how-to/connect-to-devices) on mobile data.
+3. Investigate a supported independent workspace only after Mirror and Window are reliable. A virtual audio input needs its own installation, signing, routing and removal tests. Keep both separate from the core remote session.

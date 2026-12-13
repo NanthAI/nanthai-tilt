@@ -1,0 +1,373 @@
+import AVFAudio
+import SwiftUI
+
+@main struct TiltDuo: App {
+    @StateObject var client = Client()
+    var body: some Scene {
+        WindowGroup { Home(c: client).tint(TiltInk.link) }
+    }
+}
+struct ScreenProbe: UIViewRepresentable {
+    @Binding var screen: CGSize
+    @Binding var closed: Bool?
+    class Probe: UIView {
+        var changed: ((CGSize) -> Void)?
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            measure()
+        }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            measure()
+        }
+        func measure() {
+            if let size = window?.windowScene?.screen.bounds.size {
+                DispatchQueue.main.async { [weak self] in self?.changed?(size) }
+            }
+        }
+    }
+    func makeUIView(context: Context) -> Probe {
+        let p = Probe()
+        p.changed = { if screen != $0 { screen = $0 } }
+        // Only use hinge status for the privacy transition. Layout follows
+        // the reserved regions in this particular window.
+        p.addInteraction(
+            UIHingeInteraction { _, update in
+                guard let hinge = update.hinge else { return }
+                switch hinge.status {
+                case .closed: if closed != true { closed = true }
+                case .fullyOpen, .partiallyOpen: if closed != false { closed = false }
+                default: break
+                }
+            })
+        return p
+    }
+    func updateUIView(_ uiView: Probe, context: Context) { uiView.measure() }
+}
+struct Home: View {
+    @ObservedObject var c: Client
+    @Environment(\.scenePhase) var phase
+    @Local var screen: CGSize = .zero
+    @Local var closed: Bool? = nil
+    var body: some View {
+        GeometryReader { g in
+            let division = g.reservedRegions(kind: .division).first?.frame
+            let occlusion = g.reservedRegions(kind: .occlusion, options: .includeInactive).first?.frame
+            let pose = Pose.resolve(size: g.size, screen: screen, division: division, closed: closed)
+            ZStack {
+                Color.black.ignoresSafeArea()
+                if phase == .active || (phase == .inactive && !c.connected) {
+                    if pose == .cover || !c.connected {
+                        Macs(c: c, cover: pose == .cover, division: division)
+                    } else {
+                        Session(c: c, size: g.size, division: division, pose: pose, occlusion: occlusion)
+                            .environment(\.colorScheme, .dark)
+                    }
+                } else {
+                    Image(systemName: "lock.fill").font(.largeTitle)
+                }
+            }
+            .background(ScreenProbe(screen: $screen, closed: $closed))
+            .onChange(of: pose) { _, pose in
+                if pose == .cover && c.current != nil {
+                    c.leave("Open Duo and select a Mac to resume.")
+                } else {
+                    c.cancelGesture()
+                }
+            }
+            .onChange(of: division) { _, _ in c.cancelGesture() }
+            .onChange(of: g.size) { _, _ in c.cancelGesture() }
+        }.ignoresSafeArea(.keyboard, edges: c.connected ? .bottom : []).onAppear {
+            if !c.macs.isEmpty { c.discover() }
+        }
+        .onChange(of: phase) { _, value in
+            if value == .background || (value == .inactive && c.connected) {
+                c.leave("Session paused. Select a Mac to resume.")
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) {
+            _ in
+            if c.listening, let item = c.source { c.choose(item) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)) {
+            note in
+            if c.listening, let item = c.source,
+                let reason = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+            {
+                c.choose(item)
+            }
+        }
+    }
+}
+struct Session: View {
+    @ObservedObject var c: Client
+    let size: CGSize
+    let division: CGRect?
+    let pose: Pose
+    let occlusion: CGRect?
+    @Local private var help = false
+    @Local private var confirmSound = false
+    var barClearance: CGFloat {
+        guard let occlusion, occlusion.minY < 44, occlusion.maxY > 0 else { return 0 }
+        return min(occlusion.maxY + 4, 72)
+    }
+    var body: some View {
+        let (top, base) = Pose.panels(size, division)
+        if pose == .laptop {
+            VStack(spacing: 0) {
+                remote.frame(height: top)
+                Spacer(minLength: 0)
+                controls.frame(height: base).clipped()
+            }
+        } else if pose == .book, let fold = division {
+            HStack(spacing: 0) {
+                remote.frame(width: max(0, fold.minX))
+                Spacer(minLength: 0)
+                controls.frame(width: max(0, size.width - fold.maxX))
+            }
+        } else {
+            VStack(spacing: 0) {
+                remote
+                if c.controls { controls.frame(height: min(342, size.height * 0.59)) }
+            }
+        }
+    }
+    @ViewBuilder var controls: some View {
+        if !c.interactive && c.pictureReady {
+            ScrollView {
+                VStack(spacing: 16) {
+                    Instruction(
+                        symbol: "eye", title: "Viewing only",
+                        text:
+                            "To click and type, allow Tilt Mac in System Settings → Privacy & Security → Accessibility. Turn on Allow remote control in Tilt Mac."
+                    )
+                    Button("Check again") { c.refresh() }.buttonStyle(TiltAction(compact: true))
+                }.frame(maxWidth: 430).padding(18)
+            }.frame(maxWidth: .infinity, maxHeight: .infinity).background(TiltInk.deck)
+        } else if c.pictureReady {
+            DeckPanel(c: c).disabled(c.lagging)
+        } else {
+            VStack(spacing: 14) {
+                Image(systemName: "display").font(.largeTitle)
+                Text("Controls will appear with your desktop.").font(.callout)
+            }.frame(maxWidth: .infinity, maxHeight: .infinity).foregroundStyle(TiltInk.note).background(
+                TiltInk.deck)
+        }
+    }
+    var devices: some View {
+        Menu {
+            Section("Switch Mac") {
+                ForEach(c.macs) { mac in
+                    if mac.id == c.current?.id {
+                        Label(mac.name, systemImage: "checkmark")
+                    } else {
+                        Button(mac.name) { c.connect(mac) }
+                    }
+                }
+            }
+            Button("Using Tilt", systemImage: "questionmark.circle") {
+                c.cancelGesture()
+                help = true
+            }
+            Button("Disconnect", systemImage: "xmark.circle", role: .destructive) { c.leave() }
+        } label: {
+            HStack(spacing: 7) {
+                Circle().fill(c.lagging || !c.pictureReady ? TiltInk.amber : TiltInk.sky).frame(
+                    width: 7, height: 7)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(c.current?.name ?? "Mac").font(
+                        .system(.subheadline, design: .monospaced, weight: .bold))
+                    Text(c.route + (c.interactive ? "" : " · View only")).font(.caption2).foregroundStyle(
+                        TiltInk.note)
+                }.lineLimit(1)
+                Image(systemName: "chevron.down").font(.caption2)
+            }.frame(minHeight: 44)
+        }
+    }
+    var displays: some View {
+        Menu {
+            Section("Mirror") { ForEach(c.sources.filter { !$0.window }) { item in sourceButton(item) } }
+            Section("Window") { ForEach(c.sources.filter(\.window)) { item in sourceButton(item) } }
+            Button("Wake Mac display", systemImage: "sun.max") { c.wakeDisplay() }
+            Button("Refresh list", systemImage: "arrow.clockwise") { c.refresh() }
+        } label: {
+            Image(systemName: c.source?.window == true ? "macwindow" : "display.2").frame(width: 44, height: 44)
+        }.accessibilityLabel("Display or window").accessibilityValue(c.source?.title ?? "Choose a display")
+    }
+    var settings: some View {
+        Menu {
+            Button("Fit to screen", systemImage: "arrow.down.right.and.arrow.up.left") { c.view = Viewport() }
+            Section("Video quality") {
+                ForEach(Quality.allCases, id: \.self) { level in
+                    Button {
+                        c.quality = level
+                        if let s = c.source { c.choose(s, sound: c.listening) }
+                    } label: {
+                        Label(
+                            level.rawValue + " · " + String(level.pixels) + " px",
+                            systemImage: c.quality == level ? "checkmark" : "display")
+                    }
+                }
+            }
+            Button("Control guide", systemImage: "questionmark.circle") {
+                c.cancelGesture()
+                help = true
+            }
+        } label: {
+            Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44)
+        }
+        .accessibilityLabel("View options").accessibilityValue(c.quality.rawValue)
+    }
+    var remote: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                devices
+                Spacer(minLength: 0)
+                displays
+                if size.width >= 480 && pose != .book {
+                    Button("Fit") { c.view = Viewport() }.font(.subheadline.bold()).frame(width: 44, height: 44)
+                }
+                settings
+                Button {
+                    if let item = c.source, c.listening { c.choose(item) } else { confirmSound = true }
+                } label: {
+                    Image(systemName: c.listening ? "speaker.wave.2.fill" : "speaker.slash")
+                        .foregroundStyle(c.listening ? TiltInk.amber : TiltInk.paper).frame(
+                            width: 44, height: 44)
+                }.disabled(!c.pictureReady).accessibilityLabel(
+                    c.listening ? "Mute Mac" : "Listen to all Mac audio"
+                )
+                .confirmationDialog(
+                    "Listen to all Mac audio?", isPresented: $confirmSound, titleVisibility: .visible
+                ) {
+                    Button("Listen") { if let source = c.source { c.choose(source, sound: true) } }
+                } message: {
+                    Text(
+                        "Includes other apps, even in Window mode. Your Mac’s speakers stay on. Allow audio in Tilt Mac first."
+                    )
+                }
+                if pose == .desktop {
+                    Button {
+                        c.cancelGesture()
+                        c.controls.toggle()
+                    } label: {
+                        Image(systemName: c.controls ? "keyboard.chevron.compact.down" : "keyboard").frame(
+                            width: 44, height: 44)
+                    }.accessibilityLabel(c.controls ? "Hide controls" : "Show controls")
+                }
+                Button {
+                    c.leave()
+                } label: {
+                    Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(TiltInk.note).frame(
+                        width: 44, height: 44)
+                }.accessibilityLabel("Disconnect")
+            }.buttonStyle(.plain).padding(.leading, 12).padding(.trailing, 4).padding(.top, barClearance)
+                .foregroundStyle(TiltInk.paper).background(TiltInk.base)
+            if let check = c.activeCheck, !check.confirmed {
+                HStack {
+                    Text(
+                        check.typed
+                            ? "Did your typing appear on this Mac?" : "Away test · Type in a blank document.")
+                    if check.typed { Button("Confirm") { c.confirmTyping() } }
+                }.font(.callout).padding(8).frame(maxWidth: .infinity).background(TiltInk.deck)
+            } else if c.showTips && c.pictureReady {
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(TiltInk.sky)
+                    Text(c.interactive ? "Connected. Try moving the pointer." : "Connected in view-only mode.")
+                        .font(.subheadline)
+                    Spacer(minLength: 0)
+                    Button("Guide") { help = true }.font(.subheadline.bold())
+                    Button {
+                        c.finishTips()
+                    } label: {
+                        Image(systemName: "xmark").frame(width: 40, height: 44)
+                    }.accessibilityLabel("Dismiss tip")
+                }.padding(.leading, 14).background(TiltInk.deck)
+            }
+            ZStack {
+                if c.pictureReady {
+                    Display(c: c, picture: c.picture).id(c.gestures)
+                } else {
+                    VStack(spacing: 12) {
+                        if c.source != nil { ProgressView() }
+                        Text(c.status).font(.system(.callout, design: .monospaced)).multilineTextAlignment(
+                            .center)
+                        if c.source == nil {
+                            HStack {
+                                Button("Refresh displays") { c.refresh() }
+                                if let first = c.sources.first(where: { !$0.window }) {
+                                    Button("Mirror main display") { c.choose(first) }
+                                }
+                            }.buttonStyle(.bordered)
+                        }
+                    }.padding(.horizontal, 14)
+                }
+                if c.lagging {
+                    Label("Waiting for the Mac · input paused", systemImage: "wifi.exclamationmark").padding()
+                        .background(.regularMaterial, in: Capsule())
+                } else if !c.notice.isEmpty {
+                    VStack {
+                        Button {
+                            c.notice = ""
+                        } label: {
+                            Label(c.notice, systemImage: "xmark.circle").font(.callout).padding(12).background(
+                                TiltInk.raised, in: RoundedRectangle(cornerRadius: 12))
+                        }.buttonStyle(.plain).padding(8)
+                        Spacer()
+                    }
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }.background(.black).sheet(isPresented: $help) { Tips(c: c) }
+    }
+    func sourceButton(_ item: Source) -> some View {
+        Button {
+            c.choose(item)
+        } label: {
+            if item.id == c.source?.id { Label(item.title, systemImage: "checkmark") } else { Text(item.title) }
+        }
+    }
+}
+struct Display: View {
+    @ObservedObject var c: Client
+    @ObservedObject var picture: Picture
+    @Local var previousScale: CGFloat = 1
+    @Local var translation: CGSize = .zero
+    var body: some View {
+        GeometryReader { g in
+            if let image = picture.image {
+                let content = CGSize(width: image.width, height: image.height)
+                let rect = c.view.rect(g.size, content)
+                let stamp = c.gestures
+                ZStack {
+                    Image(decorative: image, scale: 1).resizable().frame(width: rect.width, height: rect.height)
+                        .position(x: rect.midX, y: rect.midY)
+                }.frame(width: g.size.width, height: g.size.height).clipped().contentShape(Rectangle())
+                    .gesture(
+                        MagnifyGesture().onChanged { v in
+                            c.view.scale(v.magnification / previousScale)
+                            previousScale = v.magnification
+                        }.onEnded { _ in previousScale = 1 }
+                            .exclusively(
+                                before: DragGesture(minimumDistance: 6).onChanged { v in
+                                    let d = v.translation
+                                    c.view.pan(
+                                        CGSize(
+                                            width: d.width - translation.width,
+                                            height: d.height - translation.height), in: g.size, content: content
+                                    )
+                                    translation = d
+                                }.onEnded { _ in translation = .zero }
+                            )
+                            .exclusively(
+                                before: SpatialTapGesture().onEnded { v in
+                                    if stamp == c.gestures,
+                                        let input = c.view.hit(v.location, in: g.size, content: content)
+                                    {
+                                        c.send(input)
+                                    }
+                                }))
+            }
+        }
+    }
+}

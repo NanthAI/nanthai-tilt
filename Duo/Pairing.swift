@@ -1,0 +1,76 @@
+import AVFoundation
+import SwiftUI
+
+struct Scanner: UIViewControllerRepresentable {
+    var found: (String) -> Void
+    var issue: (String) -> Void
+    func makeUIViewController(context: Context) -> Camera {
+        let camera = Camera()
+        camera.found = found
+        camera.issue = issue
+        return camera
+    }
+    func updateUIViewController(_ controller: Camera, context: Context) {}
+    static func dismantleUIViewController(_ controller: Camera, coordinator: ()) { controller.stop() }
+}
+final class Camera: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
+    let session = AVCaptureSession()
+    let queue = DispatchQueue(label: "tech.nanthai.tilt.camera")
+    var found: ((String) -> Void)?
+    var issue: ((String) -> Void)?
+    var preview: AVCaptureVideoPreviewLayer?
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.found != nil else { return }
+                guard granted,
+                    let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
+                        ?? AVCaptureDevice.default(for: .video),
+                    let input = try? AVCaptureDeviceInput(device: camera), self.session.canAddInput(input)
+                else {
+                    self.issue?("Camera unavailable. Paste a pairing invitation instead.")
+                    return
+                }
+                self.session.addInput(input)
+                let output = AVCaptureMetadataOutput()
+                guard self.session.canAddOutput(output) else {
+                    self.issue?("QR reader unavailable.")
+                    return
+                }
+                self.session.addOutput(output)
+                guard output.availableMetadataObjectTypes.contains(.qr) else {
+                    self.issue?("Paste your invitation instead.")
+                    return
+                }
+                output.setMetadataObjectsDelegate(self, queue: .main)
+                output.metadataObjectTypes = [.qr]
+                let preview = AVCaptureVideoPreviewLayer(session: self.session)
+                preview.videoGravity = .resizeAspectFill
+                self.preview = preview
+                preview.frame = self.view.bounds
+                self.view.layer.addSublayer(preview)
+                self.queue.async { [session = self.session] in session.startRunning() }
+            }
+        }
+    }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        preview?.frame = view.bounds
+    }
+    func metadataOutput(
+        _ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject],
+        from connection: AVCaptureConnection
+    ) {
+        guard let code = (metadataObjects.first as? AVMetadataMachineReadableCodeObject)?.stringValue,
+            code.hasPrefix("tilt1:"), let found
+        else { return }
+        stop()
+        found(code)
+    }
+    func stop() {
+        found = nil
+        issue = nil
+        queue.async { [session] in session.stopRunning() }
+    }
+}

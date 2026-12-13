@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilt · First run and remote controls</title>
+<style>
+:root {color-scheme:light dark;font:15px -apple-system,system-ui,sans-serif;color:var(--foreground,CanvasText)}
+body{margin:0}
+main{max-width:760px;margin:auto}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 12px}
+button{font:600 13px var(--font-sans,system-ui);border:1px solid var(--border,#8291a746);color:inherit;padding:10px 9px;cursor:pointer;background:transparent;border-radius:12px}
+button[aria-pressed=true]{background:#ff6b3d;color:#0a0e14;border-color:transparent}
+@media(prefers-color-scheme:dark){button[aria-pressed=true]{background:#ff7a59}}
+button.theme{margin-left:auto}
+button:focus-visible{outline:3px solid #ffc235}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+section[hidden]{display:none}
+section.approval{grid-template-columns:405fr 560fr}
+section.single{grid-template-columns:minmax(0,530px);justify-content:center}
+img{width:100%;display:block;border-radius:18px;border:1px solid #8291a72e;box-sizing:border-box}
+p{font:13px/1.45 var(--font-sans,system-ui);color:var(--muted-foreground,inherit);margin:12px 0 8px}
+@media(max-width:520px){section,section.approval{grid-template-columns:1fr}button{padding:10px}}
+</style></head><body>
+<main>
+<nav aria-label="Preview"></nav>
+<section class="approval" data-title="Approval">
+<img src="Check.png" alt="Compare the six digits on the Duo."><img src="CheckLight.png" hidden alt="">
+<img src="Mac.png" alt="Approve on the Mac after checking the six digits."><img src="MacLight.png" hidden alt="">
+</section>
+<section data-title="First run" hidden>
+<img src="Welcome.png" alt="Move a pointer and practise a click on the Duo before connecting."><img src="WelcomeLight.png" hidden alt="">
+<img src="Prepare.png" alt="Find Tilt Mac, grant screen recording and choose Pair Duo."><img src="PrepareLight.png" hidden alt="">
+</section>
+<section data-title="Scan" hidden>
+<img src="Scan.png" alt="Choose the camera or paste the invitation privately."><img src="ScanLight.png" hidden alt="">
+<img src="Check.png" alt="Compare the sample six-digit code, then approve on the Mac."><img src="CheckLight.png" hidden alt="">
+</section>
+<section data-title="Travel" hidden>
+<img src="Macs.png" alt="Choose the Mac mini or MacBook Pro and see travel test results."><img src="MacsLight.png" hidden alt="">
+<img src="Travel.png" alt="Connect with Tailscale, check the Mac and test over mobile data."><img src="TravelLight.png" hidden alt="">
+</section>
+<section class="single" data-title="Trackpad" hidden><img src="Trackpad.png" alt="Trackpad with shortcuts, drag and secondary click."></section>
+<section class="single" data-title="Keyboard" hidden><img src="Keyboard.png" alt="Compact keyboard with a trackpad strip that expands on tap."></section>
+<section class="single" data-title="Keys" hidden><img src="Keys.png" alt="Mac modifiers and navigation keys."></section>
+<section class="single" data-title="Write" hidden><img src="Write.png" alt="Draft a prompt locally and insert it without sending Return."></section>
+<p>SwiftUI components rendered on Mac with sample content. The desktop is an illustration. The pairing code is fictional.</p>
+</main>
+<script>
+const pages=[...document.querySelectorAll('section')];
+const nav=document.querySelector('nav');
+const toggle=document.createElement('button');
+toggle.className='theme';
+toggle.type='button';
+let light=false;
+const adaptive=[...document.querySelectorAll('section:not(.single) img:not([hidden])')];
+function updateTheme(){
+  for(const img of adaptive)img.src=img.dataset[light?'light':'dark'];
+  toggle.textContent=light?'☾ Dark':'☀ Light';
+  toggle.disabled=pages.some(page=>!page.hidden && page.classList.contains('single'));
+  toggle.hidden=toggle.disabled;
+}
+for(const img of adaptive){
+  img.dataset.dark=img.src;
+  img.dataset.light=img.nextElementSibling.src;
+  img.nextElementSibling.remove();
+}
+for (const page of pages){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=page.dataset.title;
+  button.setAttribute('aria-pressed',String(!page.hidden));
+  button.onclick=()=>{for(const child of nav.querySelectorAll('button:not(.theme)')) child.setAttribute('aria-pressed',String(child===button)); for (const other of pages)other.hidden=(other!==page);updateTheme()};
+  nav.appendChild(button);
+}
+toggle.onclick=()=>{light=!light;updateTheme()};
+nav.appendChild(toggle);
+updateTheme();
+</script>
+</body></html>

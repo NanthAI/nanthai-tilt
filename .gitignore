@@ -1,0 +1,18 @@
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+Build/
+
+# Recreate the component review with Scripts/snapshots.sh.
+Design/*.png
+*.xcresult/
+*.ipa
+*.dSYM/
+*.xcarchive/
+*.p12
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*

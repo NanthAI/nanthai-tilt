@@ -1,0 +1,424 @@
+import SwiftUI
+
+// Practice and pairing state belongs to
+// Macs, so rotating the phone never resets a practice gesture or pairing step.
+struct TutorialPage<Visual: View, Actions: View>: View {
+    var division: CGRect?
+    @ViewBuilder var visual: () -> Visual
+    @ViewBuilder var actions: () -> Actions
+    var body: some View {
+        GeometryReader { g in
+            let size = g.size
+            if let d = division, d.width > d.height {
+                let (a, b) = Pose.panels(size, d)
+                VStack(spacing: 0) {
+                    panel(visual(), height: a)
+                    Spacer(minLength: 0)
+                    panel(actions(), height: b)
+                }
+            } else if division != nil || (size.width > size.height && size.width > 620) {
+                let left = max(0, division?.minX ?? size.width / 2)
+                let right = max(0, size.width - (division?.maxX ?? size.width / 2))
+                HStack(spacing: 0) {
+                    panel(visual(), height: size.height).frame(width: left)
+                    Spacer(minLength: 0)
+                    panel(actions(), height: size.height).frame(width: right)
+                }
+            } else {
+                panel(
+                    VStack(spacing: 24) {
+                        visual()
+                        actions()
+                    }, height: size.height)
+            }
+        }
+    }
+    func panel<V: View>(_ contents: V, height: CGFloat) -> some View {
+        ScrollView {
+            contents.frame(maxWidth: 440).padding(.horizontal, 22).padding(.vertical, 16)
+                .frame(maxWidth: .infinity, minHeight: height)
+        }.scrollBounceBehavior(.basedOnSize).frame(height: height)
+    }
+}
+enum SetupStep: Int {
+    case welcome = 0
+    case prepare = 1
+    case scan = 2
+}
+struct Macs: View {
+    @ObservedObject var c: Client
+    let cover: Bool
+    let division: CGRect?
+    @Local private var step: SetupStep = .welcome
+    @Local private var practice = PracticeState()
+    @Local private var scanning = false
+    @Local private var paste = false
+    @Local private var pasted = ""
+    @Local private var cameraIssue = ""
+    @Local private var travel = false
+    @Local private var help = false
+    @Local private var localHelp = false
+    @Local private var selected: UUID?
+    @Local private var editing: Invitation?
+    @Local private var confirm: Invitation?
+    @Local private var address = ""
+    @Environment(\.openURL) private var openURL
+    private var returning: Bool { !c.macs.isEmpty }
+    private var showingLibrary: Bool { returning && step == .welcome && !c.busy }
+    var body: some View {
+        ZStack {
+            TiltInk.canvas.ignoresSafeArea()
+            if cover || showingLibrary {
+                library
+            } else if c.busy {
+                matching
+            } else if step == .prepare {
+                prepare
+            } else if step == .scan {
+                scan
+            } else {
+                welcome
+            }
+        }.foregroundStyle(TiltInk.text)
+            .onChange(of: cover) { _, closed in
+                if closed {
+                    clearEntry()
+                    travel = false
+                    help = false
+                    editing = nil
+                    confirm = nil
+                    step = .welcome
+                }
+            }
+            .onChange(of: c.busy) { old, new in
+                if old && !new && !c.connected && c.retryMac != nil { step = .welcome }
+            }
+            .sheet(isPresented: $travel) { TravelSetup(c: c, cover: cover) }
+            .sheet(isPresented: $help) { Tips(c: c) }
+            .alert(
+                "Add a network address",
+                isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }),
+                presenting: editing
+            ) { mac in
+                TextField("Tailscale IP or DNS name", text: $address).textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("Save") { c.addRoute(address, for: mac) }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("Find the address in Tailscale on the Mac. Your pairing stays the same.")
+            }
+            .confirmationDialog(
+                "Forget this Mac?",
+                isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
+                titleVisibility: .visible, presenting: confirm
+            ) { mac in
+                Button("Forget " + mac.name, role: .destructive) { c.forget(mac) }
+            } message: { _ in
+                Text("This removes the pairing and draft here. Use Forget Duo on the Mac to revoke access.")
+            }
+    }
+    private func clearEntry() {
+        scanning = false
+        paste = false
+        pasted = ""
+        cameraIssue = ""
+    }
+    private func beginPairing(_ code: String) {
+        clearEntry()
+        c.pair(code)
+    }
+    private func go(_ next: SetupStep) {
+        clearEntry()
+        c.status = ""
+        step = next
+    }
+    var welcome: some View {
+        TutorialPage(division: division) {
+            VStack(spacing: 18) {
+                Kicker("NanthAi  /  Tilt")
+                MiniDesk(state: practice).frame(maxWidth: 368)
+            }
+        } actions: {
+            VStack(spacing: 16) {
+                PracticePad(state: $practice).frame(maxWidth: 368)
+                WelcomeCopy(done: practice.clicked) { go(.prepare) }
+                if !c.status.isEmpty { feedback }
+                Text("Practice stays on this Duo. No account needed.").font(.footnote).foregroundStyle(
+                    TiltInk.note
+                ).multilineTextAlignment(.center)
+                Button("I have a pairing code") { go(.scan) }.tiltLink()
+            }
+        }
+    }
+    var prepare: some View {
+        TutorialPage(division: division) {
+            VStack(spacing: 22) {
+                Steps(index: 1)
+                Image(systemName: "macbook.and.iphone").font(.system(size: 56)).foregroundStyle(TiltInk.action)
+                    .accessibilityHidden(true)
+                TiltHeading(
+                    "Start on your Mac.",
+                    "Connect both devices to the same Wi-Fi. You can set up access away from home later.")
+            }
+        } actions: {
+            VStack(spacing: 16) {
+                PrepareMac()
+                Button("I can see the code") { go(.scan) }.buttonStyle(TiltAction())
+                DisclosureGroup("Where do I get Tilt Mac?", isExpanded: $localHelp) {
+                    Text(
+                        "For this preview, open Build → Tilt Mac in the TiltApp folder on your Mac. The app stays in the menu bar when you close its window."
+                    ).padding(.top, 6)
+                }.font(.subheadline).foregroundStyle(TiltInk.note)
+                Button(returning ? "Back to Macs" : "Back") { go(.welcome) }.tiltLink()
+            }
+        }
+    }
+    var scan: some View {
+        TutorialPage(division: division) {
+            VStack(spacing: 18) {
+                Steps(index: 2)
+                if scanning {
+                    Scanner(
+                        found: beginPairing,
+                        issue: {
+                            cameraIssue = $0
+                            scanning = false
+                            paste = true
+                        }
+                    )
+                    .frame(maxWidth: 320).frame(height: 230).clipShape(RoundedRectangle(cornerRadius: 18))
+                    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(TiltInk.action, lineWidth: 2))
+                } else {
+                    Image(systemName: paste ? "doc.on.clipboard" : "qrcode.viewfinder").font(.system(size: 64))
+                        .foregroundStyle(TiltInk.action).accessibilityHidden(true)
+                }
+                TiltHeading(
+                    paste ? "Paste your invitation" : "Scan the Mac’s code",
+                    paste
+                        ? "Choose Copy invitation in Tilt Mac, then paste it below. Keep the invitation private."
+                        : scanning
+                            ? "Point the camera at the code in Tilt Mac."
+                            : "The camera reads the code. Local Network access lets Tilt reach your Mac.")
+            }
+        } actions: {
+            VStack(spacing: 12) {
+                if !cameraIssue.isEmpty {
+                    Text(cameraIssue).foregroundStyle(TiltInk.caution)
+                    Button("Open Settings") { settings() }.tiltLink()
+                }
+                if !c.status.isEmpty { feedback }
+                if paste {
+                    SecureField("tilt1:…", text: $pasted).font(.body.monospaced()).textInputAutocapitalization(
+                        .never
+                    ).autocorrectionDisabled().tiltPanel()
+                    Button("Pair with invitation") { beginPairing(pasted) }.buttonStyle(TiltAction()).disabled(
+                        pasted.isEmpty)
+                } else if !scanning {
+                    Button("Open camera", systemImage: "camera") {
+                        c.status = ""
+                        scanning = true
+                    }.buttonStyle(TiltAction())
+                }
+                Button(paste ? "Scan instead" : "Paste instead") {
+                    scanning = false
+                    paste.toggle()
+                    cameraIssue = ""
+                    pasted = ""
+                }.tiltLink()
+                Text("Code expired? Cancel pairing on your Mac and choose Pair Duo again.").font(.footnote)
+                    .foregroundStyle(TiltInk.note).multilineTextAlignment(.center)
+                Button("Back to setup") { go(.prepare) }.tiltLink()
+            }
+        }
+    }
+    var matching: some View {
+        TutorialPage(division: division) {
+            VStack(spacing: 22) {
+                if let code = c.approvalCode {
+                    CheckCode(code: code, mac: c.current?.name ?? "your Mac")
+                } else {
+                    ProgressView().controlSize(.large)
+                    TiltHeading(c.savingPair ? "Paired" : "Connecting", c.status)
+                }
+            }
+        } actions: {
+            VStack(spacing: 12) {
+                if c.approvalCode != nil {
+                    ApprovalHint()
+                }
+                Button("Cancel") {
+                    c.leave()
+                    step = .welcome
+                }.tiltLink()
+            }
+        }
+    }
+    var feedback: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(c.status, systemImage: "info.circle").font(.subheadline)
+            if let mac = c.retryMac, !cover { Button("Retry " + mac.name) { c.retry() }.tiltLink() }
+            if !cover && (c.retryMac != nil || step == .scan) {
+                Text("Check that sharing is on, the Mac is unlocked and both devices are on the same network.")
+                    .font(.footnote).foregroundStyle(TiltInk.note)
+                Button("Check local network access") { settings() }.tiltLink()
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading).tiltPanel()
+    }
+    func settings() { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+    var library: some View {
+        TutorialPage(division: division) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Kicker("NanthAi  /  Tilt")
+                    Spacer()
+                    Button("Controls", systemImage: "questionmark.circle") { help = true }.labelStyle(.iconOnly)
+                        .font(.title2).frame(width: 44, height: 44)
+                }
+                Text("Your Macs").font(.system(.largeTitle, design: .monospaced, weight: .bold))
+                    .accessibilityAddTraits(.isHeader)
+                if cover { Text("Open Duo to pair or control a Mac.").foregroundStyle(TiltInk.note) }
+                if !c.status.isEmpty { feedback }
+                if c.discoveryIssue {
+                    Button("Check Local Network access", systemImage: "wifi.exclamationmark") { settings() }
+                        .tiltLink()
+                }
+                ForEach(c.macs) { mac in macRow(mac) }
+                if !cover { Button("Pair another Mac", systemImage: "plus") { go(.prepare) }.tiltLink() }
+            }
+        } actions: {
+            Button {
+                travel = true
+            } label: {
+                HStack {
+                    Instruction(
+                        symbol: "airplane", title: "Before you leave",
+                        text: "Set up Tailscale and test each Mac on mobile data.")
+                    Image(systemName: "chevron.right").foregroundStyle(TiltInk.note)
+                }.tiltPanel()
+            }.buttonStyle(.plain)
+        }
+    }
+    func macRow(_ mac: Invitation) -> some View {
+        HStack(spacing: 10) {
+            Button {
+                if cover { selected = mac.id } else { c.connect(mac) }
+            } label: {
+                MacLabel(
+                    name: mac.name,
+                    detail: selected == mac.id
+                        ? (cover ? "Open Duo to continue" : "Tap to resume")
+                        : c.near.contains(mac.id) ? "Nearby" : "Paired", result: c.checks[mac.id]?.summary,
+                    confirmed: c.checks[mac.id]?.confirmed ?? false)
+            }.accessibilityHint(cover ? "Select this Mac for later" : "Connect to this Mac")
+            Menu {
+                if !cover {
+                    Button("Test via Tailscale", systemImage: "airplane") { c.connect(mac, away: true) }
+                }
+                Button("Add network address", systemImage: "network") {
+                    address = ""
+                    editing = mac
+                }
+                Button("Forget Mac", systemImage: "trash", role: .destructive) { confirm = mac }
+            } label: {
+                Image(systemName: "ellipsis.circle").font(.title3).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Options for " + mac.name)
+        }.buttonStyle(.plain).tiltPanel()
+    }
+}
+
+struct TravelSetup: View {
+    @ObservedObject var c: Client
+    var cover: Bool
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Kicker("Access away from home")
+                    TravelGuide()
+                    if let url = URL(
+                        string:
+                            "https://tailscale.com/docs/features/access-control/device-management/how-to/set-up"
+                    ) {
+                        SwiftUI.Link("Tailscale setup guide ↗", destination: url)
+                    }
+                    ForEach(c.macs) { mac in
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(mac.name).font(.headline)
+                            if let check = c.checks[mac.id] {
+                                Text(check.summary).foregroundStyle(TiltInk.note)
+                            }
+                            if cover {
+                                Text("Open Duo to run the test.")
+                            } else if mac.addresses.contains(where: {
+                                Invitation.tailAddress($0) || $0.lowercased().hasSuffix(".ts.net")
+                            }) {
+                                Button("Test via Tailscale") {
+                                    dismiss()
+                                    c.connect(mac, away: true)
+                                }.buttonStyle(TiltAction())
+                            } else {
+                                Text(
+                                    "In Your Macs, open the menu beside this Mac and choose Add network address. Enter its Tailscale IP."
+                                ).foregroundStyle(TiltInk.note)
+                            }
+                        }.frame(maxWidth: .infinity, alignment: .leading).tiltPanel()
+                    }
+                }.frame(maxWidth: 500).padding(20)
+            }.frame(maxWidth: .infinity).background(TiltInk.canvas)
+                .navigationTitle("Before you leave").navigationBarTitleDisplayMode(.inline)
+                .toolbar { Button("Done") { dismiss() } }
+        }
+    }
+}
+struct Tips: View {
+    @ObservedObject var c: Client
+    @Environment(\.dismiss) private var dismiss
+    @Local private var practice = PracticeState()
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    MiniDesk(state: practice).frame(maxWidth: 300)
+                    PracticePad(state: $practice)
+                    Text("Practice here stays on your Duo.").font(.footnote).foregroundStyle(TiltInk.note)
+                    VStack(spacing: 20) {
+                        Instruction(
+                            symbol: "hand.draw", title: "Move and click",
+                            text:
+                                "Slide one finger, then tap to click. Two fingers scroll or tap for a right-click. Choose Drag, move, then lift to release."
+                        )
+                        Instruction(
+                            symbol: "rectangle.expand.vertical", title: "Get a closer look",
+                            text:
+                                "Pinch the picture to zoom and drag to reframe. Tap the picture to click directly. Choose Fit to reset."
+                        )
+                        Instruction(
+                            symbol: "keyboard", title: "Make room for the trackpad",
+                            text:
+                                "In Keyboard, slide on the narrow pad to move. Tap it to expand. Your first tap won’t click the Mac."
+                        )
+                        Instruction(
+                            symbol: "square.and.pencil", title: "Write before sending",
+                            text:
+                                "Focus a field on your Mac. Type or dictate in Write, review the text, then insert. Return is always separate."
+                        )
+                        Instruction(
+                            symbol: "macwindow", title: "Choose a window",
+                            text:
+                                "Bring it to the front in Mirror before selecting Window. Return to Mirror for menus or dialogs."
+                        )
+                    }.tiltPanel()
+                }.frame(maxWidth: 500).padding(20)
+            }.frame(maxWidth: .infinity).background(TiltInk.canvas)
+                .navigationTitle("Using Tilt").navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    Button("Done") {
+                        if c.connected { c.finishTips() }
+                        dismiss()
+                    }
+                }
+        }
+    }
+}
