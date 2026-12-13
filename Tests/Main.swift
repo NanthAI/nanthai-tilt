@@ -95,13 +95,21 @@ func units() throws {
         case input(UUID, UInt64, Input)
     }
     let oldClick = PreviousMessage.input(invite.id, 31, .point(0.5, 0.3, false))
-    let newClick = Message.input(invite.id, 31, .point(0.5, 0.3, false), focus: UUID())
+    let newClick = Message.input(invite.id, 31, .point(0.5, 0.3, false), directFocus: UUID())
     let oldWire = try JSONEncoder().encode(oldClick)
     let newWire = try JSONEncoder().encode(newClick)
     expect(try JSONDecoder().decode(PreviousMessage.self, from: newWire) == oldClick,
            "older Mac still receives a desktop click")
     expect(try JSONDecoder().decode(Message.self, from: oldWire) == .input(invite.id, 31, .point(0.5, 0.3, false)),
            "older Duo never receives unexpected focus messages")
+    enum DraftPeer: Codable, Equatable {
+        case input(UUID, UInt64, Input, focus: UUID? = nil)
+    }
+    let draftWire = try JSONEncoder().encode(DraftPeer.input(invite.id, 31, .click(false), focus: UUID()))
+    expect(try JSONDecoder().decode(Message.self, from: draftWire) == .input(invite.id, 31, .click(false)),
+           "older Duo's draft request can never trigger automatic composition")
+    expect(try JSONDecoder().decode(DraftPeer.self, from: newWire) == .input(invite.id, 31, .point(0.5, 0.3, false)),
+           "older Mac ignores direct keyboard requests but still receives the click")
     let encoded = try Packet.message(msg).frame()
     expect(Int(try encoded.readBE(0, UInt32.self)) == encoded.count - 4, "framing")
     if case .message(let decoded) = try Packet.decode(Data(encoded.dropFirst(4))) {
@@ -282,7 +290,12 @@ func network(_ frame: Data) throws {
     waitFor("editable click") { queries.count == 3 }
     reply(2, true)
     waitFor("keyboard opens") { client.typingID != nil }
-    expect(!client.secureKeyboard, "verified editable field can use third-party keyboards")
+    expect(client.keyboardMode == .direct, "editable clicks never open a visible draft")
+    let direct = client.typingID!
+    client.editInline("ignored", session: direct)
+    expect(client.draft.isEmpty, "direct typing cannot edit the local draft")
+    client.useDraftKeyboard()
+    expect(client.keyboardMode == .draft && client.typingID != direct, "explicit draft opens a separate editor")
     let editing = client.typingID!
     client.editInline("Dicta", session: editing)
     client.editInline("Dictated téxt", session: editing)
@@ -304,22 +317,29 @@ func network(_ frame: Data) throws {
     waitFor("tap outside editor") { queries.count == 4 }
     reply(3, false)
     waitFor("keyboard hides") { client.typingID == nil }
-    client.usePrivateKeyboard()
+    client.useDirectKeyboard()
     client.editInline("stale", session: editing)
     expect(client.draft.isEmpty, "old draft callback ignored")
     client.type(.insert("é"), session: client.typingID!)
     waitFor("private direct input") { inputs.contains(.insert("é")) }
     client.type(.insert("stale"), session: editing)
     expect(client.typingID != nil && client.typingID != editing, "manual keyboard gets a fresh session")
-    expect(client.secureKeyboard, "manual input defaults to secure entry")
-    let paste = "first\nsecond\t" + String(repeating: "🤝", count: 2100)
+    expect(client.keyboardMode == .direct, "manual input defaults to secure entry")
+    let originalDeck = client.deck
     client.draft = "existing "
-    client.type(.insert(paste), session: client.typingID!)
-    expect(client.draft == "existing " + paste && client.deck == .write && client.controls,
-           "retain rejected commit after existing draft")
-    expect(client.typingID == nil && !inputs.contains(.insert(paste)), "no remote submission or replay")
-    client.controls = false
-    client.dismissKeyboard()
+    let failed = ["x", "paste during stall", "first\nsecond\t", String(repeating: "🤝", count: 2100)]
+    for text in failed {
+        client.useDirectKeyboard()
+        let session = client.typingID!
+        client.lagging = Input.insert(text).valid
+        client.type(.insert(text), session: session)
+        client.lagging = false
+        expect(client.draft == "existing " && client.deck == originalDeck && !client.controls,
+               "failed direct typing leaves the draft and controls unchanged")
+        expect(client.typingID == nil && !client.notice.isEmpty && !client.notice.contains(text),
+               "failed direct input closes the receiver with a generic warning")
+        client.type(.insert("stale"), session: session)
+    }
     client.send(tap, checkField: true)
     waitFor("query before fold") { queries.count == 5 }
     client.cancelGesture()
@@ -327,18 +347,19 @@ func network(_ frame: Data) throws {
     clients.last?.send(.notice("Fold checked"))
     waitFor("reply after fold") { client.notice == "Fold checked" }
     expect(client.typingID == nil && !inputs.contains(.insert("stale")), "no reopen or stale typing")
+    expect(!failed.contains { inputs.contains(.insert($0)) }, "no retry of rejected direct text")
     client.draft = "Draft 1"
     client.insert()
     waitFor("deliver text") { inputs.contains(.insert("Draft 1")) }
     expect(!inputs.contains(.key("return", [])), "insert does not press Return")
-    client.showKeyboard()
+    client.useDirectKeyboard()
     client.choose(item, sound: true)
     expect(client.typingID == nil, "display change ends system typing")
     expect(!client.canInput, "no control during switch")
     waitFor("new stream and audio") { acknowledgements == 2 && Sound.received == 256 }
-    client.useSystemKeyboard()
+    client.useDraftKeyboard()
     let composing = client.typingID
-    expect(!client.listening && composing != nil && !client.secureKeyboard, "release audio before dictation")
+    expect(!client.listening && composing != nil && client.keyboardMode == .draft, "release audio before dictation")
     client.insertInline(session: composing!)
     expect(client.draft == "Draft 1", "no dropped draft while silent video reopens")
     waitFor("silent stream ready") { client.canInput && acknowledgements == 3 }
@@ -352,7 +373,7 @@ func network(_ frame: Data) throws {
     expect(!client.listening, "audio resets on switch")
     expect(!client.showTips, "no repeat tip on display change")
     client.controls = true
-    client.useSystemKeyboard()
+    client.useDraftKeyboard()
     expect(!client.controls && client.typingID != nil, "switch from deck to system keyboard")
     client.beginDraft()
     expect(client.writingFor?.id == id && client.typingID == nil && client.deck == .write, "mic opens local draft")
@@ -383,7 +404,8 @@ func network(_ frame: Data) throws {
     client.send(.click(false), checkField: true)
     waitFor("pointer click asks for focus") { queries.count == 6 }
     reply(5, true)
-    waitFor("cursor click opens inline keyboard") { client.typingID != nil }
+    waitFor("cursor click opens direct keyboard") { client.typingID != nil }
+    expect(client.keyboardMode == .direct && client.draft == "Draft 1 dictated", "click preserves existing draft")
     client.choose(window)
     waitFor("select a single window") { client.source == window && client.canInput }
     client.background()

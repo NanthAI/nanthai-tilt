@@ -419,7 +419,7 @@ struct Tips: View {
                         )
                         Instruction(
                             symbol: "keyboard.badge.ellipsis", title: "Type in full screen",
-                            text: "Tap an editable field to open the Duo keyboard. If the app doesn’t report a field, choose Show system keyboard in View options. Type or dictate, then tap Insert. Return on the Mac is separate. Laptop mode keeps Tilt’s controls."
+                            text: "Tap a text field to type directly on your Mac. If the keyboard stays closed, choose Type directly on Mac in View options. Tap the globe to compose a draft with autocorrect or dictation."
                         )
                         Instruction(
                             symbol: "text.cursor", title: "Edit text",

@@ -138,8 +138,9 @@ enum Message: Codable, Equatable {
     case viewed(UUID, UInt64)
     case pulse(UInt64)
     case reply(UInt64)
-    // Older peers ignore the optional request. Never send a focus reply unless requested.
-    case input(UUID, UInt64, Input, focus: UUID? = nil)
+    // Older Duo versions opened a visible draft on a positive "focus" reply.
+    // A distinct optional key keeps mixed-version clicks working without opening an editor.
+    case input(UUID, UInt64, Input, directFocus: UUID? = nil)
     case textFocus(UUID, UUID, Bool)
     case problem(String)
     case notice(String)

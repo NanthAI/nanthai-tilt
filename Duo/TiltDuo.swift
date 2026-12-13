@@ -292,7 +292,7 @@ struct Session: View {
                 } else {
                     remote.frame(maxHeight: height)
                 }
-                if !c.secureKeyboard {
+                if c.keyboardMode == .draft {
                     Spacer(minLength: 0)
                     InlineComposer(c: c, session: id).id(id).fixedSize(horizontal: false, vertical: true)
                 } else if pose == .laptop, available - height >= 50 {
@@ -306,7 +306,7 @@ struct Session: View {
                         Button("Tilt keys") { c.dismissKeyboard() }
                     }.buttonStyle(.bordered).tint(TiltInk.coral).padding(.horizontal, 10).frame(height: 48)
                 }
-                if c.secureKeyboard { Spacer(minLength: 0) }
+                if c.keyboardMode == .direct { Spacer(minLength: 0) }
             }
             .padding(.bottom, keyboardInset)
             .frame(width: size.width, height: size.height, alignment: .top)
@@ -406,9 +406,9 @@ struct Session: View {
         Menu {
             Button("Fit to screen", systemImage: "arrow.down.right.and.arrow.up.left") { c.view = Viewport() }
             Section("Duo keyboard") {
-                Button("Show system keyboard", systemImage: "keyboard", action: c.useSystemKeyboard)
+                Button("Type directly on Mac", systemImage: "keyboard", action: c.useDirectKeyboard)
                     .disabled(!c.canInput)
-                Button("Type directly with secure keyboard", systemImage: "lock", action: c.usePrivateKeyboard)
+                Button("Compose a draft", systemImage: "globe", action: c.useDraftKeyboard)
                     .disabled(!c.canInput)
                 Button("Dictate a draft", systemImage: "mic", action: c.beginDraft)
                     .disabled(!c.canInput)
@@ -467,6 +467,11 @@ struct Session: View {
                     )
                 }
                 if c.typingID != nil {
+                    if c.keyboardMode == .direct && pose == .desktop {
+                        Button(action: c.useDraftKeyboard) {
+                            Image(systemName: "globe").frame(width: 44, height: 44)
+                        }.accessibilityLabel("Compose a draft with autocorrect and dictation")
+                    }
                     Button { c.dismissKeyboard() } label: {
                         Image(systemName: "keyboard.chevron.compact.down").frame(width: 44, height: 44)
                     }.accessibilityLabel("Hide system keyboard")
@@ -533,10 +538,6 @@ struct Session: View {
                             returnRequest = nil
                             c.type(.key("return", []), session: id)
                         }.disabled(!c.canInput)
-                        Button("Keep in Write") {
-                            returnRequest = nil
-                            c.type(.insert("\n"), session: id)
-                        }
                         Button("Cancel", role: .cancel) { returnRequest = nil }
                     }.buttonStyle(.bordered).padding(10)
                         .background(TiltInk.raised, in: RoundedRectangle(cornerRadius: 14))

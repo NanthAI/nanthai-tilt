@@ -67,7 +67,8 @@ final class Client: ObservableObject {
     @Published var view = Viewport()
     @Published var controls = false
     @Published private(set) var typingID: UUID?
-    private(set) var secureKeyboard = true
+    enum KeyboardMode { case direct, draft }
+    private(set) var keyboardMode: KeyboardMode = .direct
     private var storageReady = true
     private var focusRequest: (id: UUID, expires: UInt64)?
     var automaticKeyboard: Bool {
@@ -435,7 +436,7 @@ final class Client: ObservableObject {
                 guard stream == token, let pending = focusRequest, pending.id == request else { return }
                 focusRequest = nil
                 guard pending.expires >= millis(), canInput, !controls, automaticKeyboard else { return }
-                if editable { showKeyboard(secure: false) } else { dismissKeyboard() }
+                if editable { showKeyboard(.direct) } else { dismissKeyboard() }
             case .notice(let value): notice = value
             case .problem(let reason):
                 saveFrame()
@@ -506,18 +507,18 @@ final class Client: ObservableObject {
     }
     func wakeDisplay() { link?.send(.wakeDisplay) }
     func refresh() { link?.send(.refresh) }
-    func useSystemKeyboard() {
+    func useDraftKeyboard() {
         guard canInput, writingFor == nil else { return }
         cancelGesture()
         controls = false
-        showKeyboard(secure: false)
+        showKeyboard(.draft)
     }
 
-    func usePrivateKeyboard() {
+    func useDirectKeyboard() {
         guard canInput, writingFor == nil else { return }
         cancelGesture()
         controls = false
-        showKeyboard()
+        showKeyboard(.direct)
     }
 
     // An audio interruption during dictation used to reset the stream and
@@ -549,11 +550,11 @@ final class Client: ObservableObject {
             drafts[id] = value
         }
     }
-    func showKeyboard(secure: Bool = true) {
+    private func showKeyboard(_ mode: KeyboardMode) {
         guard canInput, !controls else { return }
-        if !secure { prepareForComposition() }
+        if mode == .draft { prepareForComposition() }
         focusRequest = nil
-        secureKeyboard = secure
+        keyboardMode = mode
         typingID = UUID()
     }
     func dismissKeyboard() {
@@ -561,26 +562,26 @@ final class Client: ObservableObject {
         if typingID != nil { typingID = nil }
     }
     func editInline(_ text: String, session: UUID) {
-        guard typingID == session, !secureKeyboard, !controls else { return }
+        guard typingID == session, keyboardMode == .draft, !controls else { return }
         draft = text
     }
     func insertInline(session: UUID) {
-        guard typingID == session, !secureKeyboard, !controls, Input.insert(draft).valid else { return }
+        guard typingID == session, keyboardMode == .draft, !controls, Input.insert(draft).valid else { return }
         if queueInput(.insert(draft), checkField: false) {
             draft = ""
             notice = "Insert requested. Check the Mac before pressing Return."
         }
     }
     func type(_ input: Input, session: UUID) {
-        guard typingID == session, secureKeyboard, !controls else { return }
-        if case .insert(let text) = input, !text.isEmpty, !input.valid || !inputReady {
-            draft.append(text)
-            change(.write)
-            controls = true
-            notice = "Text kept in Write on this device. Review before inserting a single line."
+        guard typingID == session, keyboardMode == .direct, !controls else { return }
+        // Direct input is never draft content, even when the link stalls.
+        guard queueInput(input, checkField: false) else {
+            dismissKeyboard()
+            notice = input.valid
+                ? "Input wasn’t sent. Check the Mac before typing again."
+                : "Text wasn’t sent. Direct typing accepts one short line at a time."
             return
         }
-        send(input)
     }
     private var inputReady: Bool {
         canInput && pulse > 0 && millis() < received + 1600 && link?.closed == false
@@ -612,7 +613,7 @@ final class Client: ObservableObject {
             }
         default: break
         }
-        link.send(.input(token, pulse, input, focus: request))
+        link.send(.input(token, pulse, input, directFocus: request))
         return true
     }
     func press(_ name: String) {

@@ -174,10 +174,10 @@ final class MacInput {
 // AX calls can wait on a slow editor, so run them off the streaming thread.
 enum TextFocus {
     static func accepts(
-        role: String, subrole: String?, enabled: Bool, writable: Bool,
+        role: String, enabled: Bool, writable: Bool,
         frame: CGRect, point: CGPoint
     ) -> Bool {
-        enabled && writable && subrole != kAXSecureTextFieldSubrole
+        enabled && writable
             && [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role)
             && frame.contains(point)
     }
@@ -209,7 +209,7 @@ enum TextFocus {
             AXUIElementIsAttributeSettable(field, kAXValueAttribute as CFString, &writable) == .success
         else { return false }
         return accepts(
-            role: role, subrole: attribute(field, kAXSubroleAttribute) as? String,
+            role: role,
             enabled: attribute(field, kAXEnabledAttribute) as? Bool == true,
             writable: writable.boolValue, frame: frame, point: point)
     }

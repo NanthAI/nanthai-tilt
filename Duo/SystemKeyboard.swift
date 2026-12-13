@@ -27,9 +27,9 @@ struct InlineComposer: View {
                     .disabled(!c.canInput || c.draft.isEmpty)
                     .accessibilityHint("Insert on the Mac without pressing Return")
             }
-            Button { c.usePrivateKeyboard() } label: {
+            Button { c.useDirectKeyboard() } label: {
                 Image(systemName: "lock.fill").frame(width: 44, height: 44)
-            }.accessibilityLabel("Type directly with the secure keyboard")
+            }.accessibilityLabel("Type directly on Mac")
         }
         .font(.body).tint(TiltInk.coral).padding(.leading, 10).padding(.vertical, 4)
         .background(TiltInk.deck)
@@ -50,7 +50,7 @@ struct SystemKeyboard: UIViewRepresentable {
             guard c?.typingID == session else { return }
             measure(height)
         }
-        guard c.secureKeyboard else {
+        guard c.keyboardMode == .direct else {
             view.isEditable = false
             view.isSelectable = false
             return view
@@ -154,8 +154,7 @@ struct SystemKeyboard: UIViewRepresentable {
         func textViewDidChange(_ textView: UITextView) { flush() }
         private func flush() {
             guard markedTextRange == nil, let committed = text, !committed.isEmpty, let deliver else { return }
-            // Client validates the complete commit and keeps rejected text
-            // in this Mac’s draft before this temporary buffer is cleared.
+            // Never retain direct keystrokes locally for review or retry.
             deliver(.insert(committed))
             text = ""
         }

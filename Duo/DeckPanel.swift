@@ -11,11 +11,11 @@ struct DeckPanel: View {
                 case .type where !c.expanded:
                     TypingKeyboard(c: c).id(c.gestures)
                     HStack(spacing: 6) {
-                        Button(action: c.useSystemKeyboard) {
+                        Button(action: c.useDraftKeyboard) {
                             Image(systemName: "globe").frame(width: 48, height: 44)
                         }
                         .buttonStyle(CapStyle(active: false))
-                        .accessibilityLabel("Use iOS keyboard")
+                        .accessibilityLabel("Compose a draft with the iOS keyboard")
                         pad(true)
                         Button(action: c.beginDraft) {
                             Image(systemName: "mic.fill").frame(width: 48, height: 44)
