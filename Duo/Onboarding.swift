@@ -52,8 +52,6 @@ struct Macs: View {
     @Local private var step: SetupStep = .welcome
     @Local private var practice = PracticeState()
     @Local private var scanning = false
-    @Local private var paste = false
-    @Local private var pasted = ""
     @Local private var cameraIssue = ""
     @Local private var remoteAccess = false
     @Local private var help = false
@@ -132,8 +130,6 @@ struct Macs: View {
     private func clearEntry() {
         pairingChoice = nil
         scanning = false
-        paste = false
-        pasted = ""
         cameraIssue = ""
     }
     private func beginPairing(_ code: String) {
@@ -201,22 +197,18 @@ struct Macs: View {
                         issue: {
                             cameraIssue = $0
                             scanning = false
-                            paste = true
                         }
                     )
                     .frame(maxWidth: 320).frame(height: 230).clipShape(RoundedRectangle(cornerRadius: 18))
                     .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(TiltInk.action, lineWidth: 2))
                 } else {
-                    Image(systemName: paste ? "doc.on.clipboard" : "qrcode.viewfinder").font(.system(size: 64))
+                    Image(systemName: "qrcode.viewfinder").font(.system(size: 64))
                         .foregroundStyle(TiltInk.action).accessibilityHidden(true)
                 }
                 TiltHeading(
-                    paste ? "Paste your invitation" : "Scan the Mac’s code",
-                    paste
-                        ? "Choose Copy invitation in Tilt Mac, then paste it below. Keep the invitation private."
-                        : scanning
-                            ? "Point the camera at the code in Tilt Mac."
-                            : "The camera reads the code. Local Network access lets Tilt reach your Mac.")
+                    scanning ? "Scan the Mac’s code" : "Pair with your Mac",
+                    scanning ? "Point the camera at the code in Tilt Mac."
+                        : "Scan the code on your Mac or paste a Tilt invitation from this Duo’s clipboard.")
             }
         } actions: {
             VStack(spacing: 12) {
@@ -225,24 +217,25 @@ struct Macs: View {
                     Button("Open Settings") { settings() }.tiltLink()
                 }
                 if !c.status.isEmpty { feedback }
-                if paste {
-                    SecureField("tilt2:…", text: $pasted).font(.body.monospaced()).textInputAutocapitalization(
-                        .never
-                    ).autocorrectionDisabled().tiltPanel()
-                    Button("Pair with invitation") { beginPairing(pasted) }.buttonStyle(TiltAction()).disabled(
-                        pasted.isEmpty)
-                } else if !scanning {
+                if scanning {
+                    Button("Stop camera") { scanning = false }.tiltLink()
+                } else {
                     Button("Open camera", systemImage: "camera") {
+                        cameraIssue = ""
                         c.status = ""
                         scanning = true
                     }.buttonStyle(TiltAction())
+                    // Opening a keyboard can switch the Duo to a different tutorial layout
+                    // and tear down the focused field. Paste directly into the same review as QR.
+                    PasteButton(payloadType: String.self) { values in
+                        guard !cover, step == .scan, !c.busy, pairingChoice == nil,
+                            let code = values.first else { return }
+                        c.status = ""
+                        beginPairing(code)
+                    }
+                    .controlSize(.large)
+                    .accessibilityLabel("Paste invitation")
                 }
-                Button(paste ? "Scan instead" : "Paste instead") {
-                    scanning = false
-                    paste.toggle()
-                    cameraIssue = ""
-                    pasted = ""
-                }.tiltLink()
                 Text("Pairing requires the latest Tilt on both devices. If your code expires, cancel on the Mac and choose Pair Duo again.").font(.footnote)
                     .foregroundStyle(TiltInk.note).multilineTextAlignment(.center)
                 Button("Back to setup") { go(.prepare) }.tiltLink()
