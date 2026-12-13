@@ -1,8 +1,43 @@
 import SwiftUI
 import UIKit
 
-/// The remote Mac owns the document. Keep only uncommitted input on the phone.
-/// Use a real text view so system keyboards can compose marked text.
+/// Normal typing has a visible, stable document. iOS owns interim dictation,
+/// marked text and corrections. Only an explicit Insert can change the Mac.
+struct InlineComposer: View {
+    @ObservedObject var c: Client
+    let session: UUID
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            TextField("Type or dictate", text: Binding(
+                get: { c.typingID == session ? c.draft : "" },
+                set: { c.editInline($0, session: session) }
+            ), axis: .vertical)
+            .lineLimit(1...3).autocorrectionDisabled(false)
+            .textInputAutocapitalization(.sentences)
+            .focused($focused).padding(.horizontal, 12).padding(.vertical, 9)
+            .background(TiltInk.raised, in: RoundedRectangle(cornerRadius: 12))
+            .accessibilityLabel("Draft on Duo")
+            if !c.draft.isEmpty && !Input.insert(c.draft).valid {
+                Button("Review") { c.beginDraft() }
+                    .accessibilityHint("Open Write to edit long text or line breaks")
+            } else {
+                Button("Insert") { c.insertInline(session: session) }
+                    .disabled(!c.canInput || c.draft.isEmpty)
+                    .accessibilityHint("Insert on the Mac without pressing Return")
+            }
+            Button { c.usePrivateKeyboard() } label: {
+                Image(systemName: "lock.fill").frame(width: 44, height: 44)
+            }.accessibilityLabel("Type directly with the secure keyboard")
+        }
+        .font(.body).tint(TiltInk.coral).padding(.leading, 10).padding(.vertical, 4)
+        .background(TiltInk.deck)
+        .onAppear { focused = true }
+    }
+}
+
+/// Measures the docked keyboard. Only direct, secure typing uses the hidden receiver.
 struct SystemKeyboard: UIViewRepresentable {
     let c: Client
     let session: UUID
@@ -11,9 +46,16 @@ struct SystemKeyboard: UIViewRepresentable {
 
     func makeUIView(context: Context) -> Receiver {
         let view = Receiver()
-        // A newly focused field gets a fresh Receiver. Manual entry and
-        // unknown fields use the system’s secure keyboard from the first tap.
-        view.isSecureTextEntry = c.secureKeyboard
+        view.resize = { [weak c] height in
+            guard c?.typingID == session else { return }
+            measure(height)
+        }
+        guard c.secureKeyboard else {
+            view.isEditable = false
+            view.isSelectable = false
+            return view
+        }
+        view.isSecureTextEntry = true
         view.deliver = { [weak c] input in
             guard let c, c.typingID == session else { return }
             // A keyboard extension or dictation can commit a lone newline
@@ -24,10 +66,6 @@ struct SystemKeyboard: UIViewRepresentable {
         }
         view.dismiss = { [weak c] in
             if c?.typingID == session { c?.dismissKeyboard() }
-        }
-        view.resize = { [weak c] height in
-            guard c?.typingID == session else { return }
-            measure(height)
         }
         return view
     }

@@ -422,7 +422,7 @@ struct Tips: View {
                         )
                         Instruction(
                             symbol: "keyboard.badge.ellipsis", title: "Type in full screen",
-                            text: "Tap an editable field to open the Duo keyboard. If the app doesn’t report a field, choose Show system keyboard in View options. Confirm Send Return to submit a line. Use the keyboard button to dismiss it. Laptop mode keeps Tilt’s controls."
+                            text: "Tap an editable field to open the Duo keyboard. If the app doesn’t report a field, choose Show system keyboard in View options. Type or dictate, then tap Insert. Return on the Mac is separate. Laptop mode keeps Tilt’s controls."
                         )
                         Instruction(
                             symbol: "text.cursor", title: "Edit text",
@@ -436,7 +436,7 @@ struct Tips: View {
                         Instruction(
                             symbol: "square.and.pencil", title: "Write before sending",
                             text:
-                                "The globe opens Apple’s secure keyboard for direct typing. To use Scribe, tap the mic and choose Scribe with the globe. You can also use iOS dictation. Done saves the draft in Write. Insert and Return are separate."
+                                "The globe opens a draft with autocorrect and Apple dictation. Tap Insert when ready. Use the lock for direct typing without predictions. The mic opens a larger editor."
                         )
                         Instruction(
                             symbol: "macwindow", title: "Choose a window",

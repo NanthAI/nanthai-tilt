@@ -258,11 +258,14 @@ struct Session: View {
                     HStack(spacing: 0) {
                         remote.frame(width: max(0, fold.minX))
                         Spacer(minLength: 0)
-                    }.frame(height: height)
+                    }.frame(maxHeight: height)
                 } else {
-                    remote.frame(height: height)
+                    remote.frame(maxHeight: height)
                 }
-                if pose == .laptop, available - height >= 50 {
+                if !c.secureKeyboard {
+                    Spacer(minLength: 0)
+                    InlineComposer(c: c, session: id).id(id).fixedSize(horizontal: false, vertical: true)
+                } else if pose == .laptop, available - height >= 50 {
                     Spacer(minLength: 0)
                     HStack(spacing: 8) {
                         Button("Esc") { c.send(.key("esc", [])) }
@@ -273,7 +276,7 @@ struct Session: View {
                         Button("Tilt keys") { c.dismissKeyboard() }
                     }.buttonStyle(.bordered).tint(TiltInk.coral).padding(.horizontal, 10).frame(height: 48)
                 }
-                Spacer(minLength: 0)
+                if c.secureKeyboard { Spacer(minLength: 0) }
             }
             .padding(.bottom, keyboardInset)
             .frame(width: size.width, height: size.height, alignment: .top)
@@ -374,6 +377,8 @@ struct Session: View {
             Button("Fit to screen", systemImage: "arrow.down.right.and.arrow.up.left") { c.view = Viewport() }
             Section("Duo keyboard") {
                 Button("Show system keyboard", systemImage: "keyboard", action: c.useSystemKeyboard)
+                    .disabled(!c.canInput)
+                Button("Type directly with secure keyboard", systemImage: "lock", action: c.usePrivateKeyboard)
                     .disabled(!c.canInput)
                 Button("Dictate a draft", systemImage: "mic", action: c.beginDraft)
                     .disabled(!c.canInput)

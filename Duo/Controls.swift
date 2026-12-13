@@ -167,14 +167,14 @@ struct Composer: View {
             VStack(alignment: .leading, spacing: 12) {
                 Kicker(target.name)
                 Text(c.current?.id == target.id
-                     ? "Hold the globe to choose Scribe, then tap Talk. You can also use iOS dictation. Review your draft before inserting."
+                     ? "Type here or tap the microphone on the Apple keyboard. Review your text before inserting it on the Mac."
                      : "Your session paused. Finish your draft here, then reconnect to this Mac and open Write.")
                     .font(.callout).foregroundStyle(.secondary)
                 TextEditor(text: Binding(
                     get: { c.draftText(for: target.id) },
                     set: { c.editDraft($0, for: target.id) }
                 ))
-                    .focused($writing).font(.body).scrollContentBackground(.hidden)
+                    .autocorrectionDisabled(false).focused($writing).font(.body).scrollContentBackground(.hidden)
                     .padding(12).background(TiltInk.surface, in: RoundedRectangle(cornerRadius: 14))
                     .accessibilityLabel("Local draft")
             }.padding().background(TiltInk.canvas).navigationTitle("Draft on Duo")

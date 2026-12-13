@@ -437,13 +437,30 @@ final class Client: ObservableObject {
         guard canInput, writingFor == nil else { return }
         cancelGesture()
         controls = false
+        showKeyboard(secure: false)
+    }
+
+    func usePrivateKeyboard() {
+        guard canInput, writingFor == nil else { return }
+        cancelGesture()
+        controls = false
         showKeyboard()
+    }
+
+    // An audio interruption during dictation used to reset the stream and
+    // destroy its first responder. Switch to silent video before opening it.
+    private func prepareForComposition() {
+        if listening, let source {
+            choose(source)
+            notice = "Mac audio muted for dictation."
+        }
     }
 
     // Scribe may need to open its containing app to activate the mic. The
     // remote connection must still end, but local editing can safely continue.
     func beginDraft() {
         guard let current, canInput else { return }
+        prepareForComposition()
         change(.write)
         controls = true
         writingFor = DraftTarget(id: current.id, name: current.name)
@@ -462,6 +479,7 @@ final class Client: ObservableObject {
     }
     func showKeyboard(secure: Bool = true) {
         guard canInput, !controls else { return }
+        if !secure { prepareForComposition() }
         focusRequest = nil
         secureKeyboard = secure
         typingID = UUID()
@@ -470,8 +488,19 @@ final class Client: ObservableObject {
         focusRequest = nil
         if typingID != nil { typingID = nil }
     }
+    func editInline(_ text: String, session: UUID) {
+        guard typingID == session, !secureKeyboard, !controls else { return }
+        draft = text
+    }
+    func insertInline(session: UUID) {
+        guard typingID == session, !secureKeyboard, !controls, Input.insert(draft).valid else { return }
+        if queueInput(.insert(draft), checkField: false) {
+            draft = ""
+            notice = "Insert requested. Check the Mac before pressing Return."
+        }
+    }
     func type(_ input: Input, session: UUID) {
-        guard typingID == session, !controls else { return }
+        guard typingID == session, secureKeyboard, !controls else { return }
         if case .insert(let text) = input, !text.isEmpty, !input.valid || !inputReady {
             draft.append(text)
             change(.write)
@@ -485,9 +514,13 @@ final class Client: ObservableObject {
         canInput && pulse > 0 && millis() < received + 1600 && link?.closed == false
     }
     func send(_ input: Input, checkField: Bool = false) {
-        guard inputReady, input.valid else {
+        _ = queueInput(input, checkField: checkField)
+    }
+    // Local acceptance only. The remote application can still refuse the edit.
+    private func queueInput(_ input: Input, checkField: Bool) -> Bool {
+        guard inputReady, input.valid, let link else {
             if case .insert = input { notice = "Input paused. Confirm the active Mac and try again." }
-            return
+            return false
         }
         if awayTest, let mac = current, activeCheck?.typed == false {
             switch input {
@@ -504,7 +537,8 @@ final class Client: ObservableObject {
                 request = id
             }
         }
-        link?.send(.input(token, pulse, input, focus: request))
+        link.send(.input(token, pulse, input, focus: request))
+        return true
     }
     func press(_ name: String) {
         send(.key(name, mods))

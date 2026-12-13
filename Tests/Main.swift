@@ -268,13 +268,31 @@ func network(_ frame: Data) throws {
     waitFor("keyboard opens") { client.typingID != nil }
     expect(!client.secureKeyboard, "verified editable field can use third-party keyboards")
     let editing = client.typingID!
-    client.type(.insert("é"), session: editing)
-    waitFor("direct system keyboard input") { inputs.contains(.insert("é")) }
+    client.editInline("Dicta", session: editing)
+    client.editInline("Dictated téxt", session: editing)
+    client.type(.insert("partial"), session: editing)
+    client.editInline("Dictated text", session: editing)
+    expect(client.draft == "Dictated text", "dictation revisions replace the local text")
+    client.insertInline(session: editing)
+    client.insertInline(session: editing)
+    waitFor("reviewed keyboard input") { inputs.contains(.insert("Dictated text")) }
+    expect(client.draft.isEmpty && inputs.filter { $0 == .insert("Dictated text") }.count == 1,
+           "one insert, no replay")
+    expect(!inputs.contains(.insert("Dicta")) && !inputs.contains(.insert("partial"))
+        && !inputs.contains(.insert("Dictated téxt")), "interim dictation stays local")
+    client.editInline("one\ntwo", session: editing)
+    client.insertInline(session: editing)
+    expect(client.draft == "one\ntwo", "line breaks stay editable without submitting")
+    client.editInline("", session: editing)
     client.send(tap, checkField: true)
     waitFor("tap outside editor") { queries.count == 4 }
     reply(3, false)
     waitFor("keyboard hides") { client.typingID == nil }
-    client.showKeyboard()
+    client.usePrivateKeyboard()
+    client.editInline("stale", session: editing)
+    expect(client.draft.isEmpty, "old draft callback ignored")
+    client.type(.insert("é"), session: client.typingID!)
+    waitFor("private direct input") { inputs.contains(.insert("é")) }
     client.type(.insert("stale"), session: editing)
     expect(client.typingID != nil && client.typingID != editing, "manual keyboard gets a fresh session")
     expect(client.secureKeyboard, "manual input defaults to secure entry")
@@ -302,10 +320,17 @@ func network(_ frame: Data) throws {
     expect(client.typingID == nil, "display change ends system typing")
     expect(!client.canInput, "no control during switch")
     waitFor("new stream and audio") { acknowledgements == 2 && Sound.received == 256 }
+    client.useSystemKeyboard()
+    let composing = client.typingID
+    expect(!client.listening && composing != nil && !client.secureKeyboard, "release audio before dictation")
+    client.insertInline(session: composing!)
+    expect(client.draft == "Draft 1", "no dropped draft while silent video reopens")
+    waitFor("silent stream ready") { client.canInput && acknowledgements == 3 }
+    expect(client.typingID == composing && !client.listening, "silent stream keeps the same keyboard")
     for i in 1...10 {
         client.choose(item)
         client.send(.key("return", []))
-        waitFor("switch \(i)") { client.canInput && acknowledgements == 2 + i }
+        waitFor("switch \(i)") { client.canInput && acknowledgements == 3 + i }
     }
     expect(!inputs.contains(.key("return", [])), "no input queued across switches")
     expect(!client.listening, "audio resets on switch")

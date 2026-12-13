@@ -23,7 +23,7 @@ The full-screen picture and both trackpad sizes share one gesture classifier. Li
 
 Full-screen primary taps can carry an optional request ID. After a short delay, the Mac checks the frontmost app’s focused accessibility element, role, subrole, bounds, enabled state and whether its value is writable. This check never copies the field value or selection. Only a Boolean and the stream and request IDs return to the phone. The phone accepts the latest reply for up to 1.4 seconds. Switching sources, lag, rotation or dismissal invalidate pending requests. Protocol v2 requires both peers to be updated.
 
-Direct typing sends validated single-line text. Lone Return requires confirmation. A rejected commit stays in Write without replay. Manual entry is secure and a new click invalidates the prior receiver. The remote document is unavailable to the local editor, so autocorrection and inline predictions are off. Use Write to review longer text before insertion. Custom editors that omit accessibility metadata require manual keyboard selection.
+The globe and confirmed editable clicks compose in a visible iOS text field backed by the per-Mac Write draft. Local corrections and interim dictation stay on Duo. Insert validates the whole line before queueing it. A local enqueue does not acknowledge delivery. The lock opens a separate secure receiver for direct typing with text checking disabled. Direct Return needs confirmation. A new click invalidates both kinds of editor. Starting composition switches a listening stream to silent video before focus to avoid resetting the editor on a playback interruption.
 
 ## Design and onboarding
 
