@@ -59,7 +59,7 @@ A big-endian length prefixes a typed packet. The Mac accepts only bounded contro
 
 Optional audio adds approximately 384 kbps before transport overhead at 24 kHz, mono, 16-bit PCM. Audio has a bounded playback queue and shares a TCP connection with video. Check jitter, format negotiation and latency on cellular. No local recordings are created. See Apple's [ScreenCaptureKit sample](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos).
 
-Pointer bounds use display coordinates. Window control requires a matching foreground window, process and bounds. Mirror typing checks that the front application's window centre is on the selected monitor. These checks reduce mistakes but cannot identify the exact focused text field or eliminate a focus race. A changed desktop arrangement can require reselection. Unicode insertion uses keyboard events in small batches. Paste uses the Mac's own clipboard. Drafts are never automatically submitted.
+Pointer bounds use display coordinates. Window control requires a matching foreground window, process and bounds. Mirror forwards keyboard events to macOS regardless of the front window’s layer, application or monitor. A click’s field metadata only affects automatic keyboard presentation on Duo. A changed desktop arrangement can require reselection. Unicode insertion uses keyboard events in small batches. Paste uses the Mac's own clipboard. Drafts are never automatically submitted.
 
 ## Work after the first session
 

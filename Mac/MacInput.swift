@@ -55,15 +55,19 @@ final class MacInput {
         let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
         return CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
     }
-    // macOS authentication panels can be frontmost without a normal window.
-    // Never direct typing to the app underneath or suggest switching monitors.
-    static func authenticationNotice(for input: Input, frontmost: @autoclosure () -> String?) -> String? {
-        switch input {
-        case .key, .insert:
-            guard frontmost() == "com.apple.SecurityAgent" else { return nil }
-            return "Tilt can’t type in this security prompt. Use the keyboard on your Mac."
-        default: return nil
+    // In Mirror the selected display defines pointer coordinates. macOS routes
+    // keyboard events to its current focus, including panels and other displays.
+    static func targetNotice(
+        display: CGDirectDisplayID?, bounds: CGRect, windowIsFront: @autoclosure () -> Bool
+    ) -> String? {
+        if let display {
+            guard CGDisplayIsOnline(display) != 0, CGDisplayBounds(display) == bounds else {
+                return "Display changed. Select a display again."
+            }
+        } else if !windowIsFront() {
+            return "Window moved or lost focus. Return to Mirror and select it again."
         }
+        return nil
     }
     func apply(_ input: Input, target: Target, primaryClick: (CGPoint) -> Void = { _ in }) -> String? {
         if input == .release {
@@ -74,21 +78,11 @@ final class MacInput {
             release()
             return "Enable Accessibility for Tilt on the Mac."
         }
-        if let notice = Self.authenticationNotice(
-            for: input, frontmost: NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-        ) { return notice }
-        if let id = target.displayID {
-            guard CGDisplayIsOnline(id) != 0, CGDisplayBounds(id) == target.bounds else {
-                release()
-                return "Display changed. Select a display again."
-            }
-            switch input {
-            case .key, .insert:
-                guard Self.focusVisible(in: target.bounds) else {
-                    return "Focus a window on this display first."
-                }
-            default: break
-            }
+        if let notice = Self.targetNotice(
+            display: target.displayID, bounds: target.bounds, windowIsFront: Self.windowIsFront(target)
+        ) {
+            release()
+            return notice
         }
         let rect = target.bounds.insetBy(dx: 0.5, dy: 0.5)
         guard let actual = CGEvent(source: nil)?.location else { return "Pointer unavailable." }
@@ -96,10 +90,6 @@ final class MacInput {
             CGPoint(x: max(rect.minX, min(rect.maxX, p.x)), y: max(rect.minY, min(rect.maxY, p.y)))
         }
         let location = clamp(held ?? actual)
-        if target.owner != nil && !Self.windowIsFront(target) {
-            release()
-            return "Window moved or lost focus. Return to Mirror and select it again."
-        }
         switch input {
         case .move(let x, let y):
             let p = clamp(CGPoint(x: location.x + x, y: location.y + y))
@@ -166,20 +156,6 @@ final class MacInput {
         return nil
     }
 
-    // Mirror must not type into a window on another monitor.
-    static func focusVisible(in bounds: CGRect) -> Bool {
-        guard let app = NSWorkspace.shared.frontmostApplication,
-            let windows = CGWindowListCopyWindowInfo(
-                [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
-            let focused = windows.first(where: {
-                ($0[kCGWindowLayer as String] as? Int) == 0
-                    && ($0[kCGWindowOwnerPID as String] as? pid_t) == app.processIdentifier
-            }),
-            let raw = focused[kCGWindowBounds as String] as? NSDictionary,
-            let rect = CGRect(dictionaryRepresentation: raw)
-        else { return false }
-        return bounds.contains(CGPoint(x: rect.midX, y: rect.midY))
-    }
     static func windowIsFront(_ target: Target) -> Bool {
         guard let owner = target.owner, NSWorkspace.shared.frontmostApplication?.processIdentifier == owner,
             let list = CGWindowListCopyWindowInfo(

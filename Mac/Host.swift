@@ -379,8 +379,8 @@ final class Host: ObservableObject {
             let editable = await TextFocus.check(pid, point: point)
             guard !Task.isCancelled, self.live, self.unlocked, self.control, self.gate.token == token else { return }
             let sameApp = NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
-            let visible = editable && sameApp && (target.owner != nil
-                ? MacInput.windowIsFront(target) : MacInput.focusVisible(in: target.bounds))
+            // TextFocus already checked that the tapped point is inside the field.
+            let visible = editable && sameApp && (target.owner == nil || MacInput.windowIsFront(target))
             self.peer?.send(.textFocus(token, request, visible))
         }
     }

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 func keyboardChecks() {
@@ -193,17 +194,22 @@ func gestureChecks() {
 }
 
 func focusChecks() {
-    let agent = "com.apple.SecurityAgent"
-    for input in [Input.key("return", []), .insert("Test")] {
-        expect(MacInput.authenticationNotice(for: input, frontmost: agent)?.contains("on your Mac") == true,
-               "direct users to Mac for an authentication panel")
-        expect(MacInput.authenticationNotice(for: input, frontmost: "com.apple.TextEdit") == nil,
-               "ordinary windows still use display focus checks")
-        expect(MacInput.authenticationNotice(for: input, frontmost: nil) == nil,
-               "unknown focus does not imply authentication")
+    let display = CGMainDisplayID()
+    let bounds = CGDisplayBounds(display)
+    var queriedWindow = false
+    func noNormalWindow() -> Bool {
+        queriedWindow = true
+        return false
     }
-    expect(MacInput.authenticationNotice(for: .move(1, 1), frontmost: agent) == nil,
-           "moving the pointer does not trigger a typing warning")
+    expect(MacInput.targetNotice(display: display, bounds: bounds, windowIsFront: noNormalWindow()) == nil,
+           "Mirror allows a focused system panel without a normal window")
+    expect(!queriedWindow, "Mirror leaves keyboard focus to macOS")
+    expect(MacInput.targetNotice(display: display, bounds: .zero, windowIsFront: true) != nil,
+           "changed display requires fresh pointer coordinates")
+    expect(MacInput.targetNotice(display: nil, bounds: bounds, windowIsFront: false) != nil,
+           "single-window mode still checks the selected window")
+    expect(MacInput.targetNotice(display: nil, bounds: bounds, windowIsFront: true) == nil,
+           "selected window is frontmost")
     let field = CGRect(x: -500, y: 70, width: 230, height: 34)
     let p = CGPoint(x: -460, y: 85)
     func accepts(
