@@ -44,6 +44,14 @@ for tid in root['targets']:
     resources = [files[obj[f]['fileRef']] for phase in target['buildPhases']
                  if obj[phase]['isa']=='PBXResourcesBuildPhase' for f in obj[phase]['files']]
     assert Path('Config/Tilt.icon') in resources
+    if folder == 'Duo':
+        manifest = Path('Resources/PrivacyInfo.xcprivacy')
+        assert manifest in resources
+        privacy = plistlib.loads(manifest.read_bytes())
+        reasons = {entry['NSPrivacyAccessedAPIType']: entry['NSPrivacyAccessedAPITypeReasons']
+                   for entry in privacy['NSPrivacyAccessedAPITypes']}
+        assert 'CA92.1' in reasons['NSPrivacyAccessedAPICategoryUserDefaults']
+        assert '35F9.1' in reasons['NSPrivacyAccessedAPICategorySystemBootTime']
     for table in ('Localizable.strings', 'InfoPlist.strings'):
         assert Path('Resources') / table in resources
     expected = [*Path('Shared').glob('*.swift'),*Path(folder).glob('*.swift')]
