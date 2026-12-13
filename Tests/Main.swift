@@ -28,6 +28,11 @@ func waitFor(_ description: String, seconds: Double = 5, until: () -> Bool) {
 }
 func units() throws {
     paletteChecks()
+    for (name, form) in [("Dino’s Mac mini", CanopyForm.mini), ("Office", .tilt), ("Mac Studio", .studio),
+                         ("MacBook Air", .air), ("MacBook Pro", .pro), ("MacBook Neo", .neo),
+                         ("iMac", .iMac), ("Mac Pro", .tower)] {
+        expect(CanopyForm.named(name) == form, "Canopy form for " + name)
+    }
     keyboardChecks()
     gestureChecks()
     focusChecks()
@@ -391,7 +396,9 @@ func network(_ frame: Data) throws {
     client.foreground(now: now + .seconds(301))
     expect(!client.connected && !client.busy, "expired background session stays disconnected")
     client.connect(record)
+    expect(client.findingMac, "show search while awaiting transport")
     waitFor("ready to fold") { client.canInput }
+    expect(!client.findingMac, "stop search on connected transport")
     client.background()
     client.closeCover()
     client.foreground()

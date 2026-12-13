@@ -153,7 +153,7 @@ struct Macs: View {
     var welcome: some View {
         TutorialPage(division: division) {
             VStack(spacing: 18) {
-                Kicker("NanthAi  /  Tilt")
+                TiltBrand()
                 MiniDesk(state: practice).frame(maxWidth: 368)
             }
         } actions: {
@@ -255,8 +255,8 @@ struct Macs: View {
                 if let code = c.approvalCode {
                     CheckCode(code: code, mac: c.current?.name ?? "your Mac")
                 } else {
-                    ConnectionArtwork(name: c.current?.name ?? "Mac")
-                    TiltHeading(c.savingPair ? "Finishing setup" : "Connecting", c.status)
+                    ConnectionArtwork(searching: c.findingMac, name: c.current?.name ?? "Mac")
+                    TiltHeading(c.savingPair ? "Finishing setup" : c.findingMac ? "Searching" : "Connecting", c.status)
                 }
             }
         } actions: {
@@ -287,7 +287,7 @@ struct Macs: View {
         TutorialPage(division: division) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Kicker("NanthAi  /  Tilt")
+                    TiltBrand()
                     Spacer()
                     Button("Controls", systemImage: "questionmark.circle") { help = true }.labelStyle(.iconOnly)
                         .font(.title2).frame(width: 44, height: 44)

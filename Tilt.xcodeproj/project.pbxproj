@@ -5,6 +5,12 @@
 	};
 	objectVersion = 56;
 	objects = {
+		8F795DDF62CD2324885E13FC = {
+			isa = "PBXFileReference";
+			path = "Canopy.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
 		DBB2CDCA09B6379118A0426F = {
 			isa = "PBXFileReference";
 			path = "Channel.swift";
@@ -56,6 +62,7 @@
 		E3C4B39D6D5013477C98CD58 = {
 			isa = "PBXGroup";
 			children = (
+				"8F795DDF62CD2324885E13FC",
 				"DBB2CDCA09B6379118A0426F",
 				"CE9F6DC9D47289E8EE033727",
 				"041DFE23AAB35DB11BE0EF79",
@@ -222,6 +229,10 @@
 			path = "Config";
 			sourceTree = "<group>";
 		};
+		3986F8BF2D58E335C62C9E1E = {
+			isa = "PBXBuildFile";
+			fileRef = "8F795DDF62CD2324885E13FC";
+		};
 		F42E6580A258AC8F20779F2A = {
 			isa = "PBXBuildFile";
 			fileRef = "DBB2CDCA09B6379118A0426F";
@@ -286,6 +297,7 @@
 			isa = "PBXSourcesBuildPhase";
 			buildActionMask = 2147483647;
 			files = (
+				"3986F8BF2D58E335C62C9E1E",
 				"F42E6580A258AC8F20779F2A",
 				"26C6D62FFC848CDE07A388A9",
 				"32E53408F1CBA4DC81777878",
@@ -395,6 +407,10 @@
 			);
 			productType = "com.apple.product-type.application";
 		};
+		603165B4B9E061CF29172558 = {
+			isa = "PBXBuildFile";
+			fileRef = "8F795DDF62CD2324885E13FC";
+		};
 		3DB41893C4C4D1A7F9861CD4 = {
 			isa = "PBXBuildFile";
 			fileRef = "DBB2CDCA09B6379118A0426F";
@@ -471,6 +487,7 @@
 			isa = "PBXSourcesBuildPhase";
 			buildActionMask = 2147483647;
 			files = (
+				"603165B4B9E061CF29172558",
 				"3DB41893C4C4D1A7F9861CD4",
 				"62F74ACEB74655ED8243BB1D",
 				"68BC4750096D88C6CAD6E61A",

@@ -22,7 +22,7 @@ import SwiftUI
             let suffix = scheme == .light ? "Light" : ""
             try render("Welcome" + suffix, 405, scheme: scheme) {
                 VStack(spacing: 18) {
-                    Kicker("NanthAi  /  Tilt")
+                    TiltBrand()
                     MiniDesk(state: PracticeState(), animate: false)
                     PracticePad(state: .constant(PracticeState())).frame(height: 108)
                     WelcomeCopy(done: false) {}
@@ -81,7 +81,7 @@ import SwiftUI
             }
             try render("Macs" + suffix, 405, scheme: scheme) {
                 VStack(alignment: .leading, spacing: 16) {
-                    Kicker("NanthAi  /  Tilt")
+                    TiltBrand()
                     MacShelfHeading(count: 2, nearby: 1)
                     ForEach(["Mac mini", "MacBook Pro"], id: \.self) { name in
                         HStack(spacing: 10) {

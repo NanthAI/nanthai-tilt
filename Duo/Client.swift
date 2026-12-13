@@ -100,6 +100,7 @@ final class Client: ObservableObject {
     private let loopbackOnly: Bool
     private var browser: NWBrowser?
     private var endpoints = [UUID: NWEndpoint]()
+    var findingMac: Bool { busy && link == nil }
     private var link: Link?
     private var attempts = [Link]()
     private var epoch = UUID()

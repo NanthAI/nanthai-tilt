@@ -27,7 +27,7 @@ enum TiltInk {
     static let line = text.opacity(0.13)
 }
 extension Color {
-    fileprivate init(rgb: UInt32) {
+    init(rgb: UInt32) {
         self.init(
             .sRGB, red: Double(rgb >> 16) / 255, green: Double(rgb >> 8 & 255) / 255,
             blue: Double(rgb & 255) / 255)
@@ -348,41 +348,20 @@ struct TiltContours: View {
     }
 }
 
+struct TiltBrand: View {
+    var body: some View {
+        HStack(spacing: 7) {
+            CanopyMark().frame(width: 38, height: 38)
+            Kicker("NanthAi  /  Tilt")
+        }
+    }
+}
+
 struct MacPortrait: View {
     let name: String
     var size: CGFloat = 66
     var body: some View {
-        let book = name.localizedCaseInsensitiveContains("book")
-        let mini = name.localizedCaseInsensitiveContains("mini")
-        ZStack {
-            if mini {
-                // Recessed lower shell, top plate and front status light.
-                RoundedRectangle(cornerRadius: 12).fill(TiltInk.raised)
-                    .frame(width: 51, height: 39).offset(y: 6)
-                RoundedRectangle(cornerRadius: 12).fill(TiltInk.panel)
-                    .overlay(TiltContours().opacity(0.72))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(TiltInk.coral, lineWidth: 2))
-                    .frame(width: 51, height: 36).offset(y: -1)
-                HStack(spacing: 3) {
-                    ForEach(0..<2, id: \.self) { _ in Capsule().fill(TiltInk.paper.opacity(0.65)).frame(width: 6, height: 2) }
-                    Spacer()
-                    Circle().fill(TiltInk.paper).frame(width: 3)
-                }.frame(width: 35).offset(y: 21)
-            } else {
-                if !book {
-                    Rectangle().fill(TiltInk.coral).frame(width: 5, height: 9).offset(y: 18)
-                }
-                TiltContours().opacity(0.86).background(TiltInk.night)
-                    .clipShape(RoundedRectangle(cornerRadius: 5))
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(TiltInk.coral, lineWidth: 2.5))
-                    .frame(width: book ? 47 : 54, height: 33).offset(y: book ? -1 : -4)
-                Capsule().fill(TiltInk.paper).frame(width: book ? 60 : 25, height: 3.5).offset(y: book ? 19 : 22)
-            }
-        }.frame(width: 66, height: 60)
-            .scaleEffect(size / 66).frame(width: size, height: size * 60 / 66)
-            .background(TiltInk.night, in: RoundedRectangle(cornerRadius: size * 0.23))
-            .accessibilityHidden(true)
+        CanopyMark(form: .named(name)).frame(width: size, height: size)
     }
 }
 
@@ -403,10 +382,18 @@ struct MacShelfHeading: View {
 }
 
 struct ConnectionArtwork: View {
+    var searching = false
     let name: String
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Local private var sent = false
     var body: some View {
+        if searching {
+            CanopyMark(searching: true).frame(width: 106, height: 106)
+        } else {
+            connection
+        }
+    }
+    private var connection: some View {
         HStack(spacing: 13) {
             Image(systemName: "iphone").font(.system(size: 36, weight: .medium)).foregroundStyle(TiltInk.text)
             Capsule().fill(TiltInk.line).frame(width: 84, height: 2)
