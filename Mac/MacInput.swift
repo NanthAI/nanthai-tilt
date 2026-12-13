@@ -55,6 +55,16 @@ final class MacInput {
         let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
         return CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
     }
+    // macOS authentication panels can be frontmost without a normal window.
+    // Never direct typing to the app underneath or suggest switching monitors.
+    static func authenticationNotice(for input: Input, frontmost: @autoclosure () -> String?) -> String? {
+        switch input {
+        case .key, .insert:
+            guard frontmost() == "com.apple.SecurityAgent" else { return nil }
+            return "Tilt can’t type in this security prompt. Use the keyboard on your Mac."
+        default: return nil
+        }
+    }
     func apply(_ input: Input, target: Target, primaryClick: (CGPoint) -> Void = { _ in }) -> String? {
         if input == .release {
             release()
@@ -64,6 +74,9 @@ final class MacInput {
             release()
             return "Enable Accessibility for Tilt on the Mac."
         }
+        if let notice = Self.authenticationNotice(
+            for: input, frontmost: NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        ) { return notice }
         if let id = target.displayID {
             guard CGDisplayIsOnline(id) != 0, CGDisplayBounds(id) == target.bounds else {
                 release()

@@ -193,6 +193,17 @@ func gestureChecks() {
 }
 
 func focusChecks() {
+    let agent = "com.apple.SecurityAgent"
+    for input in [Input.key("return", []), .insert("Test")] {
+        expect(MacInput.authenticationNotice(for: input, frontmost: agent)?.contains("on your Mac") == true,
+               "direct users to Mac for an authentication panel")
+        expect(MacInput.authenticationNotice(for: input, frontmost: "com.apple.TextEdit") == nil,
+               "ordinary windows still use display focus checks")
+        expect(MacInput.authenticationNotice(for: input, frontmost: nil) == nil,
+               "unknown focus does not imply authentication")
+    }
+    expect(MacInput.authenticationNotice(for: .move(1, 1), frontmost: agent) == nil,
+           "moving the pointer does not trigger a typing warning")
     let field = CGRect(x: -500, y: 70, width: 230, height: 34)
     let p = CGPoint(x: -460, y: 85)
     func accepts(
