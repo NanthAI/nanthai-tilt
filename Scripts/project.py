@@ -42,17 +42,26 @@ for folder in ["Shared","Mac","Duo","Config"]:
         files.append(icon)
     groups.append(add(folder,"PBXGroup",children=files,path=folder,sourceTree="<group>"))
 
+languages = ["en", "fr", "de", "ja", "it"]
+translations = []
+for table in ("Localizable.strings", "InfoPlist.strings"):
+    variants = [add(language + table, "PBXFileReference", name=language,
+                    path=language + ".lproj/" + table, sourceTree="<group>", lastKnownFileType="text.plist.strings")
+                for language in languages]
+    translations.append(add(table, "PBXVariantGroup", children=variants, name=table, sourceTree="<group>"))
+groups.append(add("Resources", "PBXGroup", children=translations, path="Resources", sourceTree="<group>"))
+
 for platform, title in [("Mac","Tilt Mac"),("Duo","Tilt")]:
     mac = platform=="Mac"
     info = dict(CFBundleName="$(PRODUCT_NAME)",CFBundleDisplayName=title,
         CFBundleExecutable="$(EXECUTABLE_NAME)",CFBundleIdentifier="$(PRODUCT_BUNDLE_IDENTIFIER)",
-        CFBundlePackageType="APPL", CFBundleShortVersionString="0.3.0",CFBundleVersion="15" if mac else "14",
+        CFBundlePackageType="APPL", CFBundleShortVersionString="1.0",CFBundleVersion="16",
         CFBundleDevelopmentRegion="en",CFBundleInfoDictionaryVersion="6.0",
         NSLocalNetworkUsageDescription="Tilt connects to paired devices on your local network.",
         NSBonjourServices=["_nanthaitilt._tcp"])
     settings = dict(SWIFT_VERSION="5.0",PRODUCT_NAME=title,PRODUCT_BUNDLE_IDENTIFIER="tech.nanthai.tilt."+platform.lower(),
         INFOPLIST_FILE="Config/"+platform+".plist",GENERATE_INFOPLIST_FILE="NO",CODE_SIGN_STYLE="Automatic",
-        SDKROOT="macosx" if mac else "iphoneos",CURRENT_PROJECT_VERSION=info["CFBundleVersion"],MARKETING_VERSION="0.3.0",
+        SDKROOT="macosx" if mac else "iphoneos",CURRENT_PROJECT_VERSION=info["CFBundleVersion"],MARKETING_VERSION="1.0",
         ASSETCATALOG_COMPILER_APPICON_NAME="Tilt",ENABLE_USER_SCRIPT_SANDBOXING="YES")
     if mac:
         settings["CODE_SIGN_ENTITLEMENTS"] = "Config/Mac.entitlements"
@@ -60,7 +69,7 @@ for platform, title in [("Mac","Tilt Mac"),("Duo","Tilt")]:
             "keychain-access-groups": ["$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)"]
         }))
         settings.update(MACOSX_DEPLOYMENT_TARGET="15.0",ENABLE_HARDENED_RUNTIME="YES",ENABLE_APP_SANDBOX="NO")
-        info.update(LSUIElement=True,LSMinimumSystemVersion="15.0",NSHighResolutionCapable=True,
+        info.update(LSApplicationCategoryType="public.app-category.utilities",LSUIElement=True,LSMinimumSystemVersion="15.0",NSHighResolutionCapable=True,
             NSAudioCaptureUsageDescription="Send Mac audio to a paired device when both devices allow listening.",
             NSScreenCaptureUsageDescription="Share the selected display or window with a paired device.")
     else:
@@ -76,6 +85,7 @@ for platform, title in [("Mac","Tilt Mac"),("Duo","Tilt")]:
     source_files=[add(title+p,"PBXBuildFile",fileRef=ref) for p,ref in refs.items() if p.startswith(("Shared/",platform+"/"))
                   or (mac and p in {"Duo/Client.swift","Duo/Sound.swift"})]
     resources = [add(title+"icon","PBXBuildFile",fileRef=icon)]
+    resources.extend(add(title + table, "PBXBuildFile", fileRef=table) for table in translations)
     phases = [add(title+kind,"PBX"+kind+"BuildPhase",buildActionMask=2147483647,
               files=source_files if kind=="Sources" else resources if kind=="Resources" else [],runOnlyForDeploymentPostprocessing=0)
               for kind in ("Sources","Frameworks","Resources")]
@@ -104,7 +114,7 @@ pg=add("products","PBXGroup",children=products,name="Products",sourceTree="<grou
 root=add("root","PBXGroup",children=groups+[pg],sourceTree="<group>")
 obj=add("project","PBXProject",attributes=dict(BuildIndependentTargetsInParallel="YES"),
         buildConfigurationList=configs("project",dict(CLANG_ENABLE_MODULES="YES",SWIFT_STRICT_CONCURRENCY="minimal")),
-        compatibilityVersion="Xcode 14.0",developmentRegion="en",hasScannedForEncodings=0,knownRegions=["en","Base"],
+        compatibilityVersion="Xcode 14.0",developmentRegion="en",hasScannedForEncodings=0,knownRegions=languages+["Base"],
         mainGroup=root,productRefGroup=pg,projectDirPath="",projectRoot="",targets=targets)
 
 def dump(val,indent=""):

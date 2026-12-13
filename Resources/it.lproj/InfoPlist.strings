@@ -1,0 +1,5 @@
+"NSAudioCaptureUsageDescription" = "Invia l’audio del Mac a un dispositivo abbinato quando entrambi i dispositivi consentono l’ascolto.";
+"NSCameraUsageDescription" = "Scansiona il codice di abbinamento monouso mostrato da Tilt sul Mac.";
+"NSFaceIDUsageDescription" = "Conferma la tua identità prima di connetterti a un Mac abbinato.";
+"NSLocalNetworkUsageDescription" = "Tilt si connette ai dispositivi abbinati sulla rete locale.";
+"NSScreenCaptureUsageDescription" = "Condividi lo schermo o la finestra selezionati con un dispositivo abbinato.";

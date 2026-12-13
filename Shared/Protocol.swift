@@ -10,7 +10,7 @@ enum TiltError: String, Error, LocalizedError {
     case video = "The video stream couldn’t start. Try another display or quality."
     case access = "Allow screen recording in System Settings and reopen Tilt."
     case missing = "That display or window is unavailable. Pick another source."
-    var errorDescription: String? { rawValue }
+    var errorDescription: String? { L10n.text(rawValue) }
 }
 
 struct Invitation: Codable, Identifiable, Equatable {
@@ -62,6 +62,17 @@ struct Source: Codable, Hashable, Identifiable {
     // close their session, so the Mac viewer falls back to point-and-click.
     var desktopPointer: Bool? = nil
     var window: Bool { id.hasPrefix("w:") }
+
+    // Display titles come from the host in canonical form. Window titles
+    // belong to the user and must never be treated as localisation keys.
+    var displayName: String {
+        guard !window else { return title }
+        if title == "Main display" { return L10n.text(title) }
+        if title.hasPrefix("Display "), let n = Int(title.dropFirst(8)) {
+            return L10n.format("Display %@", String(n))
+        }
+        return title
+    }
 }
 enum Quality: String, Codable, CaseIterable {
     case travel = "Travel"
@@ -69,7 +80,7 @@ enum Quality: String, Codable, CaseIterable {
     case sharp = "Sharp"
 
     // Preserve the existing wire value and saved per-Mac preference.
-    var label: String { self == .travel ? "Low bandwidth" : rawValue }
+    var label: String { L10n.text(self == .travel ? "Low bandwidth" : rawValue) }
     var pixels: Int {
         switch self {
         case .travel: 960

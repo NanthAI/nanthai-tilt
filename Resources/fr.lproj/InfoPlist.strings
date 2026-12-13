@@ -1,0 +1,5 @@
+"NSAudioCaptureUsageDescription" = "Transmettre le son du Mac à un appareil jumelé lorsque les deux appareils autorisent l’écoute.";
+"NSCameraUsageDescription" = "Scanner le code de jumelage à usage unique affiché par Tilt sur le Mac.";
+"NSFaceIDUsageDescription" = "Confirmer votre identité avant la connexion à un Mac jumelé.";
+"NSLocalNetworkUsageDescription" = "Tilt se connecte aux appareils jumelés sur votre réseau local.";
+"NSScreenCaptureUsageDescription" = "Partager l’écran ou la fenêtre de votre choix avec un appareil jumelé.";

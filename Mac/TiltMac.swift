@@ -22,7 +22,7 @@ import UserNotifications
         }
     }
 
-    private var mode: String { host.control && host.access ? "Remote control" : "View only" }
+    private var mode: String { host.control && host.access ? L10n.text("Remote control") : L10n.text("View only") }
     private var icon: MenuMark {
         if host.live { return host.control && host.access ? .control : .view }
         return host.online ? .ready : .idle
@@ -38,7 +38,7 @@ import UserNotifications
             .defaultSize(width: 1060, height: 700)
             .defaultLaunchBehavior(.suppressed)
         MenuBarExtra {
-            Text(host.live ? host.connectedName + " connected · " + mode : host.status)
+            Text(host.live ? L10n.format("%@ connected", host.connectedName) + " · " + mode : host.status)
             if !host.live && host.devices.count == 1 { Text(mode) }
             Button("My Macs") {
                 openWindow(id: "viewer")
@@ -55,7 +55,7 @@ import UserNotifications
             }
         } label: {
             Image(nsImage: icon.image)
-                .accessibilityLabel(host.live ? "Tilt connected · " + mode : "Tilt · " + host.status)
+                .accessibilityLabel(host.live ? L10n.text("Tilt connected") + " · " + mode : "Tilt · " + host.status)
         }
     }
 }
@@ -116,8 +116,8 @@ private final class SessionAlerts: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().delegate = self
         host.$live.removeDuplicates().filter { $0 }.sink { [weak host] _ in
             let content = UNMutableNotificationContent()
-            content.title = (host?.connectedName ?? "Device") + " connected"
-            content.body = "Open Tilt on this Mac to review access or stop sharing."
+            content.title = L10n.format("%@ connected", host?.connectedName ?? L10n.text("Device"))
+            content.body = L10n.text("Open Tilt on this Mac to review access or stop sharing.")
             let request = UNNotificationRequest(identifier: "tilt.connection", content: content, trigger: nil)
             UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
         }.store(in: &observers)
@@ -173,7 +173,7 @@ struct Setup: View {
                                 "After granting access, reopen Tilt Mac if prompted. You can also check access again here."
                             ).foregroundStyle(TiltInk.note)
                         }
-                        if host.status != "Sharing is off" { Text(host.status).foregroundStyle(TiltInk.link) }
+                        if host.status != L10n.text("Sharing is off") { Text(host.status).foregroundStyle(TiltInk.link) }
                     }
                     if host.invitation == nil && !host.committing {
                         StartupOptions(paired: host.saved != nil)
@@ -183,7 +183,7 @@ struct Setup: View {
             Divider()
             HStack(spacing: 16) {
                 if host.invitation != nil {
-                    Button(host.approval == nil ? "Cancel pairing" : "Decline") { host.cancelPairing() }
+                    Button(host.approval == nil ? L10n.text("Cancel pairing") : L10n.text("Decline")) { host.cancelPairing() }
                     Spacer()
                     if host.approval != nil {
                         Button("Approve device") {
@@ -199,7 +199,7 @@ struct Setup: View {
                         Button("Stop sharing") { host.stop() }.buttonStyle(
                             TiltAction(destructive: true, compact: true))
                     } else {
-                        Button(host.saved == nil ? "Pair a device" : "Start sharing") {
+                        Button(host.saved == nil ? L10n.text("Pair a device") : L10n.text("Start sharing")) {
                             UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
                             host.start()
                         }.buttonStyle(TiltAction(compact: true)).disabled(!host.screen || host.committing)
@@ -219,32 +219,36 @@ struct Setup: View {
                 ).padding(16).background(.white, in: RoundedRectangle(cornerRadius: 16))
             }
             VStack(alignment: .leading, spacing: 12) {
-                Text("Pair a device").font(.system(.title2, design: .monospaced, weight: .bold))
+                Text(L10n.text("Pair a device")).font(.system(.title2, design: .monospaced, weight: .bold))
                 Text("On Duo, choose I have a pairing code, then Open camera.")
                 Text("On another Mac, open My Macs and paste the invitation.")
-                Label("Expires in \(host.seconds)s", systemImage: "timer").monospacedDigit()
+                Label(L10n.format("Expires in %@s", String(host.seconds)), systemImage: "timer").monospacedDigit()
                     .foregroundStyle(TiltInk.link)
-                HStack {
-                    Button(copied ? "Copied" : "Copy invitation", systemImage: "doc.on.doc") {
-                        copied = clipboard.copy(invitation.text, id: invitation.id, seconds: host.seconds)
-                    }
-                    if let share = NSSharingService(named: .sendViaAirDrop),
-                        share.canPerform(withItems: [invitation.text]) {
-                        Button("AirDrop…") { share.perform(withItems: [invitation.text]) }
-                    }
+                ViewThatFits(in: .horizontal) {
+                    HStack { transferActions(invitation) }
+                    VStack(alignment: .leading) { transferActions(invitation) }
                 }
                 Text("Transfer privately. Universal Clipboard won’t copy this to another device.")
                     .font(.callout).foregroundStyle(TiltInk.note)
             }.fixedSize(horizontal: false, vertical: true)
         }
     }
+    @ViewBuilder private func transferActions(_ invitation: Invitation) -> some View {
+        Button(copied ? L10n.text("Copied") : L10n.text("Copy invitation"), systemImage: "doc.on.doc") {
+            copied = clipboard.copy(invitation.text, id: invitation.id, seconds: host.seconds)
+        }
+        if let share = NSSharingService(named: .sendViaAirDrop),
+            share.canPerform(withItems: [invitation.text]) {
+            Button("AirDrop…") { share.perform(withItems: [invitation.text]) }
+        }
+    }
     @ViewBuilder private var sharingPanel: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(host.live ? host.connectedName + " connected" : "Trusted devices")
+            Text(host.live ? L10n.format("%@ connected", host.connectedName) : L10n.text("Trusted devices"))
                 .font(.system(.title, design: .monospaced, weight: .bold))
             Text(host.status).foregroundStyle(TiltInk.note).textSelection(.enabled)
             if let date = host.lastConnected {
-                Text("Last connected \(date.formatted(date: .abbreviated, time: .shortened))")
+                Text(L10n.format("Last connected %@", date.formatted(date: .abbreviated, time: .shortened)))
                     .font(.callout).foregroundStyle(TiltInk.note)
             }
         }
@@ -255,8 +259,8 @@ struct Setup: View {
             }
             Button("Pair another device", systemImage: "plus") { host.pairAnother() }
                 .disabled(!host.canPairAnother)
-            Text(host.live ? "Disconnect first to pair another device."
-                : host.online ? "One device can connect at a time." : "Start sharing to pair another device.")
+            Text(host.live ? L10n.text("Disconnect first to pair another device.")
+                : host.online ? L10n.text("One device can connect at a time.") : L10n.text("Start sharing to pair another device."))
                 .font(.callout).foregroundStyle(TiltInk.note)
         }.tiltPanel()
         if !host.screen || (!host.access && host.devices.contains(where: { host.allowsControl($0.id) })) {
@@ -266,10 +270,10 @@ struct Setup: View {
         DisclosureGroup("Network & pairing", isExpanded: $details) {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(host.devices) { device in
-                    Text(host.deviceName(device.id) + " · Port " + String(device.port)).monospaced()
+                    Text(host.deviceName(device.id) + " · " + L10n.format("Port %@", String(device.port))).monospaced()
                 }
                 ForEach(Array(Set(routes())).sorted(), id: \.self) { address in
-                    Text((Invitation.tailAddress(address) ? "Tailscale  " : "Local  ") + address)
+                    Text((Invitation.tailAddress(address) ? "Tailscale  " : L10n.text("Local") + "  ") + address)
                         .monospaced().textSelection(.enabled)
                 }
                 Text("Locking this Mac ends the session.").foregroundStyle(TiltInk.note)
@@ -306,8 +310,8 @@ struct Setup: View {
             Kicker("All trusted devices")
             Toggle("Share window titles and allow window selection", isOn: $host.allowWindows)
             Text(host.allowWindows
-                ? "Devices see window titles. Selecting a window limits the picture only. Shortcuts and clicks can affect other apps."
-                : "Devices list displays only. Everything visible on a shared display can be seen.")
+                ? L10n.text("Devices see window titles. Selecting a window limits the picture only. Shortcuts and clicks can affect other apps.")
+                : L10n.text("Devices list displays only. Everything visible on a shared display can be seen."))
                 .font(.callout).foregroundStyle(TiltInk.note)
             Divider()
             Toggle("Allow devices to request audio", isOn: $host.allowAudio)
@@ -357,8 +361,8 @@ private struct TrustedDevice: View {
                     Button("Forget device", role: .destructive) { confirm = true }
                 } label: {
                     Image(systemName: "ellipsis.circle")
-                }.menuStyle(.borderlessButton).fixedSize().accessibilityLabel("Manage " + host.deviceName(id))
-                    .confirmationDialog("Revoke access for " + host.deviceName(id) + "?", isPresented: $confirm) {
+                }.menuStyle(.borderlessButton).fixedSize().accessibilityLabel(L10n.format("Manage %@", host.deviceName(id)))
+                    .confirmationDialog(L10n.format("Revoke access for %@?", host.deviceName(id)), isPresented: $confirm) {
                         Button("Forget device", role: .destructive) { host.forget(id) }
                     }
                     .alert("Rename device", isPresented: $rename) {

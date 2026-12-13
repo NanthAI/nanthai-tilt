@@ -1,0 +1,5 @@
+"NSAudioCaptureUsageDescription" = "Mac-Audio an ein gekoppeltes Gerät senden, wenn beide Geräte die Wiedergabe erlauben.";
+"NSCameraUsageDescription" = "Den einmaligen Kopplungscode scannen, den Tilt auf deinem Mac anzeigt.";
+"NSFaceIDUsageDescription" = "Vor der Verbindung mit einem gekoppelten Mac deine Identität bestätigen.";
+"NSLocalNetworkUsageDescription" = "Tilt verbindet sich mit gekoppelten Geräten in deinem lokalen Netzwerk.";
+"NSScreenCaptureUsageDescription" = "Den ausgewählten Bildschirm oder das ausgewählte Fenster mit einem gekoppelten Gerät teilen.";

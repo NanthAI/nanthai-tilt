@@ -1,0 +1,5 @@
+"NSAudioCaptureUsageDescription" = "両方のデバイスで音声の再生が許可されている場合、Macの音声をペアリング済みのデバイスに送信します。";
+"NSCameraUsageDescription" = "MacのTiltに表示された使い捨てのペアリングコードをスキャンします。";
+"NSFaceIDUsageDescription" = "ペアリング済みのMacに接続する前に本人確認を行います。";
+"NSLocalNetworkUsageDescription" = "Tiltはローカルネットワーク上のペアリング済みデバイスに接続します。";
+"NSScreenCaptureUsageDescription" = "選択したディスプレイまたはウインドウをペアリング済みのデバイスと共有します。";

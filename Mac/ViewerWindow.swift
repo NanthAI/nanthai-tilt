@@ -23,7 +23,7 @@ struct ViewerWindow: View {
         }
         .frame(minWidth: 600, maxWidth: .infinity, minHeight: 430, maxHeight: .infinity)
         .foregroundStyle(TiltInk.text).background(TiltInk.canvas).tint(TiltInk.link)
-        .navigationTitle(client.current?.name ?? "My Macs")
+        .navigationTitle(client.current?.name ?? L10n.text("My Macs"))
         .sheet(isPresented: $adding) {
             ViewerInvitation(host: host, client: client)
         }
@@ -34,7 +34,7 @@ struct ViewerWindow: View {
             Button("Forget", role: .destructive) { client.forget(mac) }
             Button("Cancel", role: .cancel) {}
         } message: { mac in
-            Text("You’ll need a new invitation to connect to \(mac.name) again. This Mac’s sharing settings stay unchanged.")
+            Text(L10n.format("You’ll need a new invitation to connect to %@ again. This Mac’s sharing settings stay unchanged.", mac.name))
         }
         .onAppear { client.discover() }
         .onDisappear { close() }
@@ -115,7 +115,7 @@ struct ViewerWindow: View {
             MacPortrait(name: mac.name, size: 60)
             VStack(alignment: .leading, spacing: 6) {
                 Text(mac.name).font(.headline).lineLimit(2)
-                Label(nearby ? "Nearby" : "Paired", systemImage: nearby ? "wifi" : "lock.fill")
+                Label(nearby ? L10n.text("Nearby") : L10n.text("Paired"), systemImage: nearby ? "wifi" : "lock.fill")
                     .foregroundStyle(TiltInk.note)
             }
             Spacer()
@@ -127,7 +127,7 @@ struct ViewerWindow: View {
                 Button("Forget Mac…", role: .destructive) { forgetting = mac }
             } label: {
                 Image(systemName: "ellipsis.circle").font(.title2)
-            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("Manage \(mac.name)")
+            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel(L10n.format("Manage %@", mac.name))
         }.tiltPanel()
     }
 
@@ -173,7 +173,7 @@ private struct ViewerInvitation: View {
                 Button("Paste") {
                     guard let value = NSPasteboard.general.string(forType: .string),
                           (try? Invitation.parse(value)) != nil else {
-                        error = "The clipboard doesn’t contain a Tilt invitation."
+                        error = L10n.text("The clipboard doesn’t contain a Tilt invitation.")
                         return
                     }
                     raw = value
@@ -199,11 +199,11 @@ private struct ViewerInvitation: View {
         do {
             let mac = try Invitation.parse(raw)
             guard !host.ownsPairing(mac.id) else {
-                error = "That invitation belongs to this Mac. Use one from another Mac."
+                error = L10n.text("That invitation belongs to this Mac. Use one from another Mac.")
                 return
             }
             guard !client.macs.contains(where: { $0.id == mac.id }) else {
-                error = "This Mac is already paired. Connect from My Macs."
+                error = L10n.text("This Mac is already paired. Connect from My Macs.")
                 return
             }
             client.pair(raw)
@@ -258,8 +258,8 @@ private struct ViewerSession: View {
                     client.choose(source, sound: !client.listening)
                 } label: {
                     Image(systemName: client.listening ? "speaker.wave.2" : "speaker.slash")
-                }.help(client.listening ? "Mute Mac audio" : "Listen to all audio from the other Mac")
-                    .accessibilityLabel(client.listening ? "Mute Mac audio" : "Listen to Mac audio")
+                }.help(client.listening ? L10n.text("Mute Mac audio") : L10n.text("Listen to all audio from the other Mac"))
+                    .accessibilityLabel(client.listening ? L10n.text("Mute Mac audio") : L10n.text("Listen to Mac audio"))
                     .disabled(!client.pictureReady)
                 settingsMenu
                 Divider().frame(height: 24)
@@ -285,7 +285,7 @@ private struct ViewerSession: View {
                             HStack {
                                 Button("Refresh list", systemImage: "arrow.clockwise") { client.refresh() }
                                 if let item = client.sources.first(where: { !$0.window }) {
-                                    Button("Open \(item.title)") { client.choose(item) }
+                                    Button(L10n.format("Open %@", item.displayName)) { client.choose(item) }
                                 }
                             }
                         }
@@ -302,16 +302,16 @@ private struct ViewerSession: View {
             guard ready, client.showTips else { return }
             if client.notice.isEmpty {
                 client.notice = client.interactive
-                    ? "Click the picture to type. Copy and paste use the other Mac’s clipboard."
-                    : "View only. Allow remote control on the other Mac to use your mouse and keyboard."
+                    ? L10n.text("Click the picture to type. Copy and paste use the other Mac’s clipboard.")
+                    : L10n.text("View only. Allow remote control on the other Mac to use your mouse and keyboard.")
             }
             client.finishTips()
         }
     }
 
     private var status: String {
-        let mode = client.interactive ? "Control" : "View only"
-        let detail = client.source?.window == true ? " · Window" : ""
+        let mode = client.interactive ? L10n.text("Remote control") : L10n.text("View only")
+        let detail = client.source?.window == true ? " · " + L10n.text("Window") : ""
         return client.route + " · " + mode + detail
     }
 
@@ -329,7 +329,7 @@ private struct ViewerSession: View {
             Button("Refresh list") { client.refresh() }
             Button("Wake display") { client.wakeDisplay() }.disabled(!client.interactive)
         } label: { Image(systemName: "display.2") }
-            .fixedSize().help(client.source?.title ?? "Choose a display or window")
+            .fixedSize().help(client.source?.displayName ?? L10n.text("Choose a display or window"))
             .accessibilityLabel("Choose display or window")
     }
 
@@ -338,8 +338,8 @@ private struct ViewerSession: View {
             client.choose(item, sound: client.listening)
         } label: {
             if item.id == client.source?.id {
-                Label(item.title, systemImage: "checkmark")
-            } else { Text(item.title) }
+                Label(item.displayName, systemImage: "checkmark")
+            } else { Text(item.displayName) }
         }
     }
 
@@ -350,14 +350,14 @@ private struct ViewerSession: View {
                 Button("Switch window   ⌘`") { client.send(.key("`", [.command])) }
                 Button("Spotlight   ⌘Space") { client.send(.key("space", [.command])) }
                 Button("Full screen   ⌃⌘F") { client.send(.key("f", [.command, .control])) }
-                Button("Minimize   ⌘M") { client.send(.key("m", [.command])) }
+                Button("Minimise   ⌘M") { client.send(.key("m", [.command])) }
                 Button("Hide app   ⌘H") { client.send(.key("h", [.command])) }
                 Button("Close window   ⌘W") { client.send(.key("w", [.command])) }
                 Button("Quit app   ⌘Q") { client.send(.key("q", [.command])) }
             }
             Divider()
             ForEach(DesktopAction.allCases, id: \.self) { action in
-                Button(action.rawValue) { client.perform(action) }
+                Button(L10n.text(action.rawValue)) { client.perform(action) }
             }
         } label: { Image(systemName: "keyboard") }
             .fixedSize().disabled(!client.canInput).help("Send a shortcut to the other Mac")
@@ -381,7 +381,7 @@ private struct ViewerSession: View {
                 let board = NSPasteboard.general
                 board.prepareForNewContents(with: .currentHostOnly)
                 client.notice = board.writeObjects([NSImage(cgImage: image, size: .zero)])
-                    ? "Screenshot copied on this Mac." : "Couldn’t copy the screenshot."
+                    ? L10n.text("Screenshot copied on this Mac.") : L10n.text("Couldn’t copy the screenshot.")
             }.disabled(client.screenshot == nil)
         } label: { Image(systemName: "slider.horizontal.3") }
             .fixedSize().help("Picture quality and screenshot").accessibilityLabel("Picture settings")

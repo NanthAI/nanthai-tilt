@@ -183,10 +183,10 @@ struct Composer: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
-                Kicker(target.name)
+                Kicker(verbatim: target.name)
                 Text(c.current?.id == target.id
-                     ? "Type here or tap the microphone on the Apple keyboard. Review your text before inserting it on the Mac."
-                     : "Your session paused. Finish your draft here, then reconnect to this Mac and open Write.")
+                     ? L10n.text("Type here or tap the microphone on the Apple keyboard. Review your text before inserting it on the Mac.")
+                     : L10n.text("Your session paused. Finish your draft here, then reconnect to this Mac and open Write."))
                     .font(.callout).foregroundStyle(.secondary)
                 TextEditor(text: Binding(
                     get: { c.draftText(for: target.id) },

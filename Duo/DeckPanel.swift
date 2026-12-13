@@ -45,10 +45,10 @@ struct DeckPanel: View {
     }
     func key(_ title: String, _ active: Bool = false, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).lineLimit(1).minimumScaleFactor(0.65).frame(maxWidth: .infinity, maxHeight: .infinity)
+            Text(L10n.text(title)).lineLimit(1).minimumScaleFactor(0.55).frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }.buttonStyle(CapStyle(active: active))
-            .accessibilityLabel(Self.spoken[title] ?? title)
+            .accessibilityLabel(L10n.text(Self.spoken[title] ?? title))
             .accessibilityAddTraits(active ? .isSelected : [])
     }
     private static let spoken = [
@@ -85,7 +85,7 @@ struct DeckPanel: View {
                 chord("Undo", "z")
             }
             key(c.shortcuts ? "Back" : "More", c.shortcuts) { c.shortcuts.toggle() }
-        }.frame(height: 40).font(.system(.subheadline, design: .monospaced, weight: .medium))
+        }.frame(height: 40).font(.subheadline.weight(.medium))
     }
     var special: some View {
         VStack(spacing: 6) {
@@ -96,9 +96,9 @@ struct DeckPanel: View {
                     } label: {
                         VStack(spacing: 2) {
                             Image(systemName: action.symbol).foregroundStyle(TiltInk.link)
-                            Text(action.rawValue).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(L10n.text(action.rawValue)).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
                         }.frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
-                    }.buttonStyle(CapStyle(active: false)).accessibilityLabel(action.rawValue)
+                    }.buttonStyle(CapStyle(active: false)).accessibilityLabel(L10n.text(action.rawValue))
                         .disabled(!c.canInput)
                 }
             }.font(.body)
@@ -127,7 +127,7 @@ struct DeckPanel: View {
             PadSurface(compact: small, drag: c.drag)
             TouchPad(client: c, compact: small).id(c.gestures)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(small ? "Expand trackpad" : "Click at pointer")
+                .accessibilityLabel(small ? L10n.text("Expand trackpad") : L10n.text("Click at pointer"))
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction {
                     if small {
@@ -147,7 +147,7 @@ struct DeckPanel: View {
                     HStack {
                         if c.expanded { Button("Keyboard", systemImage: "keyboard") { c.change(.type) } }
                         Spacer()
-                        Button(c.drag ? "Release" : "Drag", systemImage: "hand.draw") {
+                        Button(c.drag ? L10n.text("Release") : L10n.text("Drag"), systemImage: "hand.draw") {
                             if c.drag {
                                 c.cancelGesture()
                             } else {
@@ -170,7 +170,7 @@ struct DeckPanel: View {
             Button {
                 c.beginDraft()
             } label: {
-                Text(c.draft.isEmpty ? "Tap to type or dictate a prompt…" : c.draft)
+                Text(c.draft.isEmpty ? L10n.text("Tap to type or dictate a prompt…") : c.draft)
                     .font(.body).foregroundStyle(c.draft.isEmpty ? TiltInk.note : TiltInk.paper)
                     .multilineTextAlignment(.leading).padding(10)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -180,11 +180,11 @@ struct DeckPanel: View {
                 if !Input.insert(c.draft).valid && Input.singleLine(c.draft) != c.draft {
                     Button("Replace line breaks and tabs") { c.draft = Input.singleLine(c.draft) }
                 } else {
-                    Text(c.draft.utf8.count > 8192 ? "Shorten your draft" : "Return stays separate")
+                    Text(c.draft.utf8.count > 8192 ? L10n.text("Shorten your draft") : L10n.text("Return stays separate"))
                         .foregroundStyle(c.draft.utf8.count > 8192 ? TiltInk.caution : TiltInk.note)
                 }
                 Spacer()
-                Button("Insert on " + (c.current?.name ?? "Mac")) { c.insert() }
+                Button(L10n.format("Insert on %@", c.current?.name ?? "Mac")) { c.insert() }
                     .buttonStyle(TiltAction(compact: true)).disabled(
                         !c.canInput || !Input.insert(c.draft).valid)
             }.font(.subheadline)

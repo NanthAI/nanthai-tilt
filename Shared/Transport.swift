@@ -61,27 +61,27 @@ final class Link {
                     sec_protocol_metadata_get_negotiated_tls_ciphersuite(meta.securityProtocolMetadata).rawValue
                         == 0x00a8
                 else {
-                    self.finish("Pairing authentication failed.")
+                    self.finish(L10n.text("Pairing authentication failed."))
                     return
                 }
                 self.negotiating = true
                 let label = "EXPORTER-NanthAi-Tilt-v2"
                 guard let binding = sec_protocol_metadata_create_secret(meta.securityProtocolMetadata,
                     label.utf8.count, label, 32) else {
-                    self.finish(TiltError.malformed.rawValue)
+                    self.finish(TiltError.malformed.localizedDescription)
                     return
                 }
                 self.exchange(Data(binding as DispatchData))
-            case .waiting(.tls): self.finish("Authentication failed. Check your pairing.")
+            case .waiting(.tls): self.finish(L10n.text("Authentication failed. Check your pairing."))
             case .failed(let error): self.finish(error.localizedDescription)
-            case .cancelled: self.finish(TiltError.disconnected.rawValue)
+            case .cancelled: self.finish(TiltError.disconnected.localizedDescription)
             default: break
             }
         }
         connection.start(queue: .main)
         DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in
             guard let self, !self.opened else { return }
-            self.finish(TiltError.timeout.rawValue)
+            self.finish(TiltError.timeout.localizedDescription)
         }
     }
     private func exchange(_ binding: Data) {
@@ -97,7 +97,7 @@ final class Link {
                         binding: binding, host: self.host)
                     self.ready?()
                     self.readHeader()
-                } catch { self.finish(TiltError.malformed.rawValue) }
+                } catch { self.finish(TiltError.malformed.localizedDescription) }
             }
         }
     }
@@ -106,13 +106,13 @@ final class Link {
             guard let self, let n = try? data.readBE(0, UInt32.self), n > Channel.overhead,
                 Int(n) - Channel.overhead <= (self.host ? Packet.controlLimit : Packet.maxBytes)
             else {
-                self?.finish(TiltError.malformed.rawValue)
+                self?.finish(TiltError.malformed.localizedDescription)
                 return
             }
             self.read(Int(n)) { [weak self] bytes in
                 guard let self else { return }
                 guard let bytes = try? self.channel?.open(bytes), !self.host || bytes.first == 1, let p = try? Packet.decode(bytes) else {
-                    self.finish(TiltError.malformed.rawValue)
+                    self.finish(TiltError.malformed.localizedDescription)
                     return
                 }
                 self.receive?(p)
@@ -125,7 +125,7 @@ final class Link {
         connection.receive(minimumIncompleteLength: n, maximumLength: n) { [weak self] data, _, _, _ in
             guard let self, !self.closed else { return }
             guard let data, data.count == n else {
-                self.finish(TiltError.disconnected.rawValue)
+                self.finish(TiltError.disconnected.localizedDescription)
                 return
             }
             callback(data)
@@ -136,7 +136,7 @@ final class Link {
         guard !closed else { return }
         if case .audio = packet, pending >= 7 { return }
         guard opened, pending < 128, let bytes = try? channel?.seal(packet.frame()) else {
-            finish("Network is too slow. Reconnect to resume.")
+            finish(L10n.text("Network is too slow. Reconnect to resume."))
             return
         }
         pending += 1

@@ -2,7 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 APP="$PWD/Build/Tilt Mac.app"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 cp Config/Mac.plist "$APP/Contents/Info.plist"
 P="$APP/Contents/Info.plist"
 plutil -replace CFBundleExecutable -string "Tilt Mac" "$P"

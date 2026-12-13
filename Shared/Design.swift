@@ -71,9 +71,10 @@ struct TiltAction: ButtonStyle {
 }
 struct Kicker: View {
     let label: String
-    init(_ label: String) { self.label = label }
+    init(_ label: String) { self.label = L10n.text(label) }
+    init(verbatim label: String) { self.label = label }
     var body: some View {
-        Text(label.uppercased()).font(.system(.caption, design: .monospaced, weight: .bold)).tracking(1.3)
+        Text(label.localizedUppercase).font(.system(.caption, design: .monospaced, weight: .bold)).tracking(1.3)
             .foregroundStyle(TiltInk.link)
     }
 }
@@ -86,9 +87,9 @@ struct TiltHeading: View {
     }
     var body: some View {
         VStack(spacing: 12) {
-            Text(title).font(.system(.title, design: .monospaced, weight: .bold)).foregroundStyle(TiltInk.text)
+            Text(L10n.text(title)).font(.system(.title, design: .monospaced, weight: .bold)).foregroundStyle(TiltInk.text)
                 .accessibilityAddTraits(.isHeader)
-            Text(copy).font(.body).lineSpacing(3).foregroundStyle(TiltInk.note)
+            Text(L10n.text(copy)).font(.body).lineSpacing(3).foregroundStyle(TiltInk.note)
         }.multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -101,8 +102,8 @@ struct Instruction: View {
             Image(systemName: symbol).font(.title3).frame(width: 32, height: 26).foregroundStyle(TiltInk.action)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
-                Text(title).font(.headline).foregroundStyle(TiltInk.text)
-                Text(text).font(.subheadline).foregroundStyle(TiltInk.note).lineSpacing(2)
+                Text(L10n.text(title)).font(.headline).foregroundStyle(TiltInk.text)
+                Text(L10n.text(text)).font(.subheadline).foregroundStyle(TiltInk.note).lineSpacing(2)
             }.fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }.accessibilityElement(children: .combine)
@@ -125,7 +126,7 @@ struct Steps: View {
                 Capsule().fill(step <= index ? TiltInk.action : TiltInk.line).frame(
                     width: step == index ? 32 : 14, height: 5)
             }
-        }.accessibilityElement(children: .ignore).accessibilityLabel("Step \(index) of 3")
+        }.accessibilityElement(children: .ignore).accessibilityLabel(L10n.format("Step %@ of 3", String(index)))
     }
 }
 
@@ -209,8 +210,8 @@ struct PracticePad: View {
                     .font(.title2).foregroundStyle(TiltInk.action)
                 Text(
                     state.clicked
-                        ? "Click registered"
-                        : state.moved ? "Now tap to click" : "Slide here to move the pointer"
+                        ? L10n.text("Click registered")
+                        : state.moved ? L10n.text("Now tap to click") : L10n.text("Slide here to move the pointer")
                 )
                 .font(.system(.subheadline, design: .monospaced, weight: .medium))
                 .foregroundStyle(TiltInk.text).multilineTextAlignment(.center)
@@ -226,7 +227,7 @@ struct PracticePad: View {
             }
         }.frame(minHeight: 105)
             .accessibilityElement(children: .ignore).accessibilityLabel(
-                state.clicked ? "Practice click registered" : "Practice trackpad. Double tap to click."
+                state.clicked ? L10n.text("Practice click registered") : L10n.text("Practice trackpad. Double tap to click.")
             )
             .accessibilityAddTraits(.isButton).accessibilityAction { state.click() }
     }
@@ -299,9 +300,9 @@ struct ModeBar: View {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 7) {
                             Image(systemName: mode.icon)
-                            Text(mode.rawValue)
+                            Text(L10n.text(mode.rawValue))
                         }.fixedSize()
-                        Text(mode.rawValue).fixedSize()
+                        Text(L10n.text(mode.rawValue)).fixedSize()
                         Image(systemName: mode.icon)
                     }.font(.subheadline.weight(.semibold)).padding(.horizontal, 5)
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -310,7 +311,7 @@ struct ModeBar: View {
                             deck == mode ? TiltInk.coral : .clear, in: RoundedRectangle(cornerRadius: 11)
                         )
                         .contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityLabel(mode.rawValue)
+                }.buttonStyle(.plain).accessibilityLabel(L10n.text(mode.rawValue))
                     .accessibilityAddTraits(deck == mode ? .isSelected : [])
             }
         }.padding(3).background(TiltInk.base, in: RoundedRectangle(cornerRadius: 14))
@@ -375,7 +376,7 @@ struct MacShelfHeading: View {
             HStack(spacing: 7) {
                 Image(systemName: nearby > 0 ? "dot.radiowaves.left.and.right" : "network")
                     .foregroundStyle(TiltInk.link).accessibilityHidden(true)
-                Text("\(nearby) nearby · \(count) paired").monospacedDigit()
+                Text(L10n.format("%@ nearby · %@ paired", String(nearby), String(count))).monospacedDigit()
             }.font(.subheadline).foregroundStyle(TiltInk.note)
         }
     }
@@ -431,7 +432,7 @@ struct PadSurface: View {
                 VStack(spacing: 6) {
                     Image(systemName: drag ? "hand.draw.fill" : "hand.draw").font(.title2).foregroundStyle(
                         drag ? TiltInk.amber : TiltInk.coral)
-                    Text(drag ? "Drag, then lift to release" : "Tap to click").font(
+                    Text(drag ? L10n.text("Drag, then lift to release") : L10n.text("Tap to click")).font(
                         .system(.callout, design: .monospaced, weight: .semibold))
                     if !drag {
                         Text("Slide two fingers to scroll · Tap with two to right-click").font(.footnote).foregroundStyle(
@@ -455,7 +456,7 @@ struct MacLabel: View {
             if !largeType { MacPortrait(name: name) }
             VStack(alignment: .leading, spacing: 5) {
                 Text(name).font(.headline).foregroundStyle(TiltInk.text).fixedSize(horizontal: false, vertical: true)
-                Text(detail).foregroundStyle(TiltInk.note).font(.subheadline)
+                Text(L10n.text(detail)).foregroundStyle(TiltInk.note).font(.subheadline)
                 if let result {
                     Text("Tailscale · " + result).font(.caption).foregroundStyle(
                         confirmed ? TiltInk.link : TiltInk.note)
@@ -482,7 +483,7 @@ struct CheckCode: View {
                 ).tiltPanel(22)
             TiltHeading(
                 "Do the numbers match?",
-                "Compare these six digits with the ones on \(mac).")
+                L10n.format("Compare these six digits with the ones on %@.", mac))
 
         }
     }

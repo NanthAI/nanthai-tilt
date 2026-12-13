@@ -37,7 +37,7 @@ final class Host: ObservableObject {
     @Published private(set) var activeID: UUID?
     @Published private(set) var routeProblems = [UUID: String]()
     var saved: Invitation? { devices.first }
-    var connectedName: String { activeID.map(deviceName) ?? "Device" }
+    var connectedName: String { activeID.map(deviceName) ?? L10n.text("Device") }
     func ownsPairing(_ id: UUID) -> Bool {
         invitingID == id || pendingPair?.id == id || devices.contains { $0.id == id }
     }
@@ -45,7 +45,7 @@ final class Host: ObservableObject {
     @Published private(set) var online = false
     @Published private(set) var approval: String?
     @Published private(set) var live = false
-    @Published private(set) var status = "Sharing is off"
+    @Published private(set) var status = L10n.text("Sharing is off")
     @Published private(set) var seconds = 0
     @Published private(set) var screen = false
     @Published private(set) var access = false
@@ -67,11 +67,11 @@ final class Host: ObservableObject {
     @Published var newDeviceControl = false
     private func controlKey(_ id: UUID) -> String { "allowControl." + id.uuidString }
     private func nameKey(_ id: UUID) -> String { "controllerName." + id.uuidString }
-    func deviceName(_ id: UUID) -> String { names[id] ?? "Device " + id.uuidString.prefix(6) }
+    func deviceName(_ id: UUID) -> String { names[id] ?? L10n.format("Device %@", String(id.uuidString.prefix(6))) }
     func rename(_ id: UUID, to nickname: String) {
         guard devices.contains(where: { $0.id == id }) else { return }
         let label = Input.singleLine(nickname).trimmingCharacters(in: .whitespacesAndNewlines)
-        names[id] = label.isEmpty ? "Device " + id.uuidString.prefix(6) : String(label.prefix(60))
+        names[id] = label.isEmpty ? L10n.format("Device %@", String(id.uuidString.prefix(6))) : String(label.prefix(60))
         preferences?.set(names[id], forKey: nameKey(id))
     }
     func allowsControl(_ id: UUID) -> Bool { grants[id] == true }
@@ -141,10 +141,10 @@ final class Host: ObservableObject {
         }
         if preventSleep && online && saved != nil && !loopbackOnly {
             sharingActivity = ProcessInfo.processInfo.beginActivity(
-                options: .idleSystemSleepDisabled, reason: "Keep this Mac reachable while Tilt is sharing")
+                options: .idleSystemSleepDisabled, reason: L10n.text("Keep this Mac reachable while Tilt is sharing"))
         }
     }
-    let name = String((Foundation.Host.current().localizedName ?? "My Mac").prefix(60))
+    let name = String((Foundation.Host.current().localizedName ?? L10n.text("My Mac")).prefix(60))
     init(
         vault: Vault = Vault("host"), loopbackOnly: Bool = false,
         preferences: UserDefaults? = nil,
@@ -176,17 +176,17 @@ final class Host: ObservableObject {
                     [weak self] _ in
                     self?.locked = state
                     if state {
-                        self?.drop("Mac locked")
+                        self?.drop(L10n.text("Mac locked"))
                     } else if self?.online == true {
                         self?.status =
-                            self?.invitation == nil ? "Ready to connect" : "Waiting for your device"
+                            self?.invitation == nil ? L10n.text("Ready to connect") : L10n.text("Waiting for your device")
                     }
                 })
         }
         for event in [NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
             observers.append(
                 NSWorkspace.shared.notificationCenter.addObserver(forName: event, object: nil, queue: .main) {
-                    [weak self] _ in self?.drop("Mac inactive")
+                    [weak self] _ in self?.drop(L10n.text("Mac inactive"))
                 })
         }
         let heartbeat = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
@@ -203,7 +203,7 @@ final class Host: ObservableObject {
         access = AXIsProcessTrusted()
     }
     func start() {
-        guard storageReady else { status = TiltError.storage.rawValue; return }
+        guard storageReady else { status = TiltError.storage.localizedDescription; return }
         stop()
         check()
         if devices.isEmpty { invite() }
@@ -226,7 +226,7 @@ final class Host: ObservableObject {
         let port = loopbackOnly ? 0 : (UInt16(43879)...UInt16(43979)).first { !used.contains($0) } ?? 0
         listen(record, port: port)
     }
-    func cancelPairing(_ reason: String = "Pairing cancelled") {
+    func cancelPairing(_ reason: String = L10n.text("Pairing cancelled")) {
         guard invitingID != nil else { return }
         drop(reason)
     }
@@ -243,7 +243,7 @@ final class Host: ObservableObject {
         if !live { status = reason }
     }
     private func listen(_ record: Invitation, port: UInt16) {
-        if !online { status = "Starting…" }
+        if !online { status = L10n.text("Starting…") }
         let id = record.id
         do {
             let server = try NWListener(
@@ -256,20 +256,20 @@ final class Host: ObservableObject {
                 switch state {
                 case .ready:
                     guard let port = server.port, port.rawValue > 1023 else {
-                        self.listenerFailed(id, "No listening port available.")
+                        self.listenerFailed(id, L10n.text("No listening port available."))
                         return
                     }
                     if id == self.invitingID {
                         var invitation = record
                         invitation.port = port.rawValue
                         self.invitation = invitation
-                        self.status = "Waiting for your device"
+                        self.status = L10n.text("Waiting for your device")
                     } else {
                         let issue = port.rawValue == record.port ? nil
-                            : "Nearby only. Port \(record.port) is busy. Free it and restart sharing for Tailscale."
+                            : L10n.format("Nearby only. Port %@ is busy. Free it and restart sharing for Tailscale.", String(record.port))
                         self.routeProblems[id] = issue
                         if !self.live && self.invitingID == nil {
-                            self.status = issue ?? "Ready to connect"
+                            self.status = issue ?? L10n.text("Ready to connect")
                         }
                     }
                     self.readyIDs.insert(id)
@@ -332,7 +332,7 @@ final class Host: ObservableObject {
                 }
                 return
             }
-            if self.live { self.drop("Reconnecting…") }
+            if self.live { self.drop(L10n.text("Reconnecting…")) }
             self.peer = link
             self.last = millis()
             link.ended = { [weak self, weak link] reason in
@@ -340,7 +340,7 @@ final class Host: ObservableObject {
             }
             link.receive = { [weak self, weak link] packet in
                 guard let self, self.peer === link else { return }
-                guard case .message(let msg) = packet else { self.drop("Invalid message"); return }
+                guard case .message(let msg) = packet else { self.drop(L10n.text("Invalid message")); return }
                 self.receive(msg, id)
             }
             self.receive(.hello(2, id), id)
@@ -359,19 +359,19 @@ final class Host: ObservableObject {
         invitation = nil
         approval = nil
         last = millis()
-        status = "Saving pairing…"
+        status = L10n.text("Saving pairing…")
         invitingID = nil
         cancelListener(record.id)
         peer?.send(.paired(record.id))
     }
     private func receive(_ msg: Message, _ id: UUID) {
         guard unlocked else {
-            drop("Locked")
+            drop(L10n.text("Locked"))
             return
         }
         if !live {
             if let record = pendingPair {
-                guard msg == .accepted, id == record.id else { drop("Pairing interrupted"); return }
+                guard msg == .accepted, id == record.id else { drop(L10n.text("Pairing interrupted")); return }
                 let updated = devices + [record]
                 do { try vault.write(updated) } catch {
                     pendingPair = nil
@@ -395,34 +395,34 @@ final class Host: ObservableObject {
                 return
             }
             guard case .hello(2, let requestID) = msg, id == requestID, approval == nil else {
-                drop("Incompatible request")
+                drop(L10n.text("Incompatible request"))
                 return
             }
             if invitation?.id == id {
-                guard let channel = peer?.channel else { drop("Pairing interrupted"); return }
+                guard let channel = peer?.channel else { drop(L10n.text("Pairing interrupted")); return }
                 approval = channel.code(id)
-                status = "Compare with the device in front of you"
+                status = L10n.text("Compare with the device in front of you")
                 if !loopbackOnly { NSApp.activate(ignoringOtherApps: true) }
                 return
             }
             guard devices.contains(where: { $0.id == id }) else {
-                drop("Unknown Mac")
+                drop(L10n.text("Unknown Mac"))
                 return
             }
             activeID = id
             live = true
             lastConnected = Date()
             last = millis()
-            status = connectedName + " connected"
+            status = L10n.format("%@ connected", connectedName)
             activity = ProcessInfo.processInfo.beginActivity(
-                options: [.userInitiated, .idleSystemSleepDisabled], reason: "Active Tilt session")
+                options: [.userInitiated, .idleSystemSleepDisabled], reason: L10n.text("Active Tilt session"))
             peer?.send(.accepted)
             peer?.send(.pulse(last))
             catalog()
             return
         }
         switch msg {
-        case .stop: drop("Ready to connect")
+        case .stop: drop(L10n.text("Ready to connect"))
         case .refresh:
             let now = millis()
             guard latestRefresh == 0 || now >= latestRefresh + 1000 else { return }
@@ -433,7 +433,7 @@ final class Host: ObservableObject {
             guard !loopbackOnly, control, latestWake == 0 || now >= latestWake + 3000 else { return }
             latestWake = now
             let result = IOPMAssertionDeclareUserActivity(
-                "Tilt remote display request" as CFString, kIOPMUserActiveRemote, &displayActivity)
+                L10n.text("Tilt remote display request") as CFString, kIOPMUserActiveRemote, &displayActivity)
             peer?.send(
                 .notice(
                     result == kIOReturnSuccess
@@ -465,7 +465,7 @@ final class Host: ObservableObject {
                 if let request, !loopbackOnly { checkFocus(request, at: point, token: token) }
             }
             if let warning { peer?.send(.notice(warning)) }
-        default: drop("Unexpected request")
+        default: drop(L10n.text("Unexpected request"))
         }
     }
     private func checkFocus(_ request: UUID, at point: CGPoint, token: UUID) {
@@ -500,7 +500,7 @@ final class Host: ObservableObject {
                 if self.capture != nil && self.screen {
                     peer.send(.notice("Couldn’t refresh windows. Try Refresh list again."))
                 } else {
-                    self.problem(error.localizedDescription)
+                    self.problem((error as? TiltError)?.rawValue ?? error.localizedDescription)
                 }
             }
         }
@@ -533,15 +533,21 @@ final class Host: ObservableObject {
                 stream.failed = { [weak self] in
                     if self?.selectionGeneration == generation { self?.problem($0) }
                 }
-                self.status = "Sharing " + target.source.title + (self.sound ? " · Audio on" : "")
+                self.status = self.sound
+                    ? L10n.format("Sharing %@ · Audio on", target.source.displayName)
+                    : L10n.format("Sharing %@", target.source.displayName)
                 self.peer?.send(.streaming(token, target.source, self.sound))
                 try await stream.start()
-            } catch { if self?.selectionGeneration == generation, self?.gate.token == token { self?.problem(error.localizedDescription) } }
+            } catch {
+                guard self?.selectionGeneration == generation, self?.gate.token == token else { return }
+                self?.problem((error as? TiltError)?.rawValue ?? error.localizedDescription)
+            }
         }
     }
+    // Send the original message so the receiver can use its own language.
     private func problem(_ text: String) {
         clear()
-        status = text
+        status = L10n.text(text)
         peer?.send(.problem(text))
     }
     private func tick() {
@@ -553,19 +559,19 @@ final class Host: ObservableObject {
         }
         if invitingID != nil {
             if now >= expiry {
-                cancelPairing("Pairing expired")
+                cancelPairing(L10n.text("Pairing expired"))
                 return
             }
             seconds = Int((expiry - now + 999) / 1000)
         }
         guard let peer else { return }
         guard unlocked else {
-            drop("Mac locked")
+            drop(L10n.text("Mac locked"))
             return
         }
         if approval != nil { return }
         if now > last + 8000 || (gate.oldest.map { now > $0 + 8000 } ?? false) {
-            drop(TiltError.timeout.rawValue)
+            drop(TiltError.timeout.localizedDescription)
             return
         }
         if live {
@@ -618,7 +624,7 @@ final class Host: ObservableObject {
         latestRefresh = 0
         peer?.close()
         peer = nil
-        status = interrupted ? "Pairing interrupted. Remove this Mac on the other device if listed, then create a new invitation." : reason
+        status = interrupted ? L10n.text("Pairing interrupted. Remove this Mac on the other device if listed, then create a new invitation.") : reason
     }
     private func cancelListener(_ id: UUID) {
         listeners.removeValue(forKey: id)?.cancel()
@@ -629,7 +635,7 @@ final class Host: ObservableObject {
             candidates.removeValue(forKey: key)?.link.close()
         }
     }
-    func stop(_ reason: String = "Sharing is off") {
+    func stop(_ reason: String = L10n.text("Sharing is off")) {
         drop(reason)
         for id in Array(listeners.keys) { cancelListener(id) }
         routeProblems.removeAll()
@@ -643,7 +649,7 @@ final class Host: ObservableObject {
         do {
             try vault.write(remaining)
             cancelListener(id)
-            if activeID == id { drop("Device removed") }
+            if activeID == id { drop(L10n.text("Device removed")) }
             preferences?.removeObject(forKey: controlKey(id))
             preferences?.removeObject(forKey: nameKey(id))
             grants[id] = nil

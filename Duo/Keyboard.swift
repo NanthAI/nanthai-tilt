@@ -199,13 +199,13 @@ struct TypingKeyboard: View {
     private func label(_ key: TypingKey) -> String {
         switch key {
         case .character(let s): return capital ? s.uppercased() : s
-        case .shift: return state.locked ? "Caps Lock" : "Shift"
-        case .option: return "Option"
-        case .delete: return "Delete"
+        case .shift: return state.locked ? L10n.text("Caps Lock") : L10n.text("Shift")
+        case .option: return L10n.text("Option")
+        case .delete: return L10n.text("Delete")
         case .page: return state.page == .letters ? "123" : "ABC"
         case .symbols: return state.page == .digits ? "#+=" : "123"
-        case .space: return steering ? "←   cursor   →" : "space"
-        case .enter: return "return"
+        case .space: return steering ? L10n.text("←   cursor   →") : L10n.text("space")
+        case .enter: return L10n.text("return")
         }
     }
 

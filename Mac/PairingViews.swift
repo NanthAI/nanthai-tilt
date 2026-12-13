@@ -19,7 +19,7 @@ struct MacHeader: View {
                     Steps(index: step)
                 } else {
                     Label(
-                        live ? "Live" : online ? "Ready" : "Off",
+                        live ? L10n.text("Live") : online ? L10n.text("Ready") : L10n.text("Off"),
                         systemImage: live
                             ? "record.circle.fill" : online ? "checkmark.circle.fill" : "pause.circle"
                     ).foregroundStyle(live ? TiltInk.caution : TiltInk.link).font(.headline)
@@ -40,13 +40,13 @@ struct MacApproval: View {
                 TiltInk.action)
             TiltHeading(
                 "Check the other device",
-                "Only approve if these six digits match. This device will be able to see this Mac"
-                    + (control ? " and control it." : "."))
+                control ? "Only approve if these six digits match. This device will be able to see this Mac and control it."
+                    : "Only approve if these six digits match. This device will be able to see this Mac.")
             Text(code).font(.system(size: 42, weight: .bold, design: .monospaced)).tracking(
                 8
             )
             .accessibilityLabel(code.map(String.init).joined(separator: " ")).tiltPanel(22)
-            Text("Expires in \(seconds)s").monospacedDigit().foregroundStyle(
+            Text(L10n.format("Expires in %@s", String(seconds))).monospacedDigit().foregroundStyle(
                 TiltInk.note)
         }.frame(maxWidth: .infinity)
 

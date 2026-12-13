@@ -31,18 +31,18 @@ final class Camera: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
                         ?? AVCaptureDevice.default(for: .video),
                     let input = try? AVCaptureDeviceInput(device: camera), self.session.canAddInput(input)
                 else {
-                    self.issue?("Camera unavailable. Paste a pairing invitation instead.")
+                    self.issue?(L10n.text("Camera unavailable. Paste a pairing invitation instead."))
                     return
                 }
                 self.session.addInput(input)
                 let output = AVCaptureMetadataOutput()
                 guard self.session.canAddOutput(output) else {
-                    self.issue?("QR reader unavailable.")
+                    self.issue?(L10n.text("QR reader unavailable."))
                     return
                 }
                 self.session.addOutput(output)
                 guard output.availableMetadataObjectTypes.contains(.qr) else {
-                    self.issue?("Paste your invitation instead.")
+                    self.issue?(L10n.text("Paste your invitation instead."))
                     return
                 }
                 output.setMetadataObjectsDelegate(self, queue: .main)

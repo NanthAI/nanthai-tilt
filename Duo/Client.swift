@@ -10,12 +10,12 @@ struct AwayCheck {
     var typed = false
     var confirmed = false
     var summary: String {
-        if confirmed { return "Input confirmed" }
-        if typed { return "Confirm typing on the Mac" }
-        if picture { return "Picture received · test typing" }
-        if paired { return "Paired · check screen access" }
-        if reachable { return "Connected · check pairing" }
-        return "No connection · check Tailscale, lock and sharing"
+        if confirmed { return L10n.text("Input confirmed") }
+        if typed { return L10n.text("Confirm typing on the Mac") }
+        if picture { return L10n.text("Picture received · test typing") }
+        if paired { return L10n.text("Paired · check screen access") }
+        if reachable { return L10n.text("Connected · check pairing") }
+        return L10n.text("No connection · check Tailscale, lock and sharing")
     }
 }
 
@@ -173,7 +173,7 @@ final class Client: ObservableObject {
             pending = ReturnSession(mac: current.id, away: awayTest, sourceID: source.id,
                                     view: view, controls: controls, expires: now + .seconds(300))
         }
-        leave("Session paused. Select a Mac to resume.")
+        leave(L10n.text("Session paused. Select a Mac to resume."))
         pendingReturn = pending
     }
 
@@ -190,7 +190,7 @@ final class Client: ObservableObject {
     func closeCover() {
         pendingReturn = nil
         writingFor = nil
-        if current != nil { leave("Open Duo and select a Mac to resume.") }
+        if current != nil { leave(L10n.text("Open Duo and select a Mac to resume.")) }
     }
 
     init(vault: Vault = Vault("duo"), loopbackOnly: Bool = false, desktopViewer: Bool = false) {
@@ -261,13 +261,13 @@ final class Client: ObservableObject {
             checks[mac.id] = nil
             for key in prefs.dictionaryRepresentation().keys
             where key.hasPrefix("tilt." + mac.id.uuidString + ".") { prefs.removeObject(forKey: key) }
-            status = "Removed here. Use Forget device on the Mac to revoke access."
+            status = L10n.text("Removed here. Use Forget device on the Mac to revoke access.")
         } catch { status = error.localizedDescription }
     }
     func addRoute(_ raw: String, for mac: Invitation) {
         let address = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard Invitation.validAddress(address), let i = macs.firstIndex(where: { $0.id == mac.id }) else {
-            status = "Enter a Tailscale IP address or DNS name."
+            status = L10n.text("Enter a Tailscale IP address or DNS name.")
             return
         }
         var records = macs
@@ -276,7 +276,7 @@ final class Client: ObservableObject {
             try vault.write(records)
             macs = records
             if retryMac?.id == mac.id { retryMac = records[i] }
-            status = "Saved address for " + mac.name
+            status = L10n.format("Saved address for %@", mac.name)
         } catch { status = error.localizedDescription }
     }
     func pair(_ code: String) {
@@ -290,9 +290,9 @@ final class Client: ObservableObject {
         connect(mac, pair: pair, away: away, returning: nil)
     }
     private func connect(_ mac: Invitation, pair: Bool = false, away: Bool, returning: ReturnSession?) {
-        guard storageReady else { status = TiltError.storage.rawValue; return }
+        guard storageReady else { status = TiltError.storage.localizedDescription; return }
         if pair && macs.contains(where: { $0.id == mac.id }) {
-            status = "Already paired. Forget this Mac before pairing it again."
+            status = L10n.text("Already paired. Forget this Mac before pairing it again.")
             return
         }
         if returning == nil || writingFor?.id != mac.id { writingFor = nil }
@@ -310,25 +310,25 @@ final class Client: ObservableObject {
         deck = Deck(rawValue: prefs.string(forKey: prefix + "deck") ?? "") ?? .pad
         controls = returning?.controls ?? (deck == .write && !draft.isEmpty)
         quality = Quality(rawValue: prefs.string(forKey: prefix + "quality") ?? "") ?? .balanced
-        status = "Finding " + mac.name + "…"
+        status = L10n.format("Finding %@…", mac.name)
         var paths = [(NWEndpoint, String)]()
         if let browser { resolve(browser.browseResults) }
-        if let endpoint = endpoints[mac.id], !away { paths.append((endpoint, "Nearby")) }
+        if let endpoint = endpoints[mac.id], !away { paths.append((endpoint, L10n.text("Nearby"))) }
         for host in mac.addresses {
             let tail = Invitation.tailAddress(host) || host.lowercased().hasSuffix(".ts.net")
             if !away || tail {
                 paths.append(
                     (
                         .hostPort(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: mac.port)!),
-                        tail ? "Tailnet" : "Direct"
+                        tail ? "Tailnet" : L10n.text("Direct")
                     ))
             }
         }
         guard !paths.isEmpty else {
             leave(
                 away
-                    ? "Add this Mac’s Tailscale IPv4 address first."
-                    : "No address. Check the Mac and pair again.")
+                    ? L10n.text("Add this Mac’s Tailscale IPv4 address first.")
+                    : L10n.text("No address. Check the Mac and pair again."))
             return
         }
         let cycle = epoch
@@ -347,10 +347,10 @@ final class Client: ObservableObject {
                 self.attempts = []
                 self.route = path.1
                 if away { self.checks[mac.id]?.reachable = true }
-                guard let check = candidate.channel?.code(mac.id) else { self.leave(TiltError.malformed.rawValue); return }
+                guard let check = candidate.channel?.code(mac.id) else { self.leave(TiltError.malformed.localizedDescription); return }
                 if pair { self.approvalCode = check }
                 self.status =
-                    pair ? "Match " + check + " and approve on " + mac.name : "Opening " + mac.name + "…"
+                    pair ? L10n.format("Match %@ and approve on %@", check, mac.name) : L10n.format("Opening %@…", mac.name)
                 candidate.send(.hello(2, mac.id))
             }
             candidate.receive = { [weak self, weak candidate] packet in
@@ -362,13 +362,13 @@ final class Client: ObservableObject {
                 self.attempts.removeAll { $0 === candidate }
                 if self.link === candidate || (self.link == nil && self.attempts.isEmpty) {
                     if self.savingPair {
-                        self.leave("Pairing interrupted. Check the Mac and retry. If it’s unpaired, forget this Mac here and scan again.")
+                        self.leave(L10n.text("Pairing interrupted. Check the Mac and retry. If it’s unpaired, forget this Mac here and scan again."))
                         return
                     }
                     self.leave(
                         pair
-                            ? "Pairing ended. Check the Mac and try a fresh code."
-                            : reason + " Check sharing, Mac lock and Tailscale.")
+                            ? L10n.text("Pairing ended. Check the Mac and try a fresh code.")
+                            : L10n.format("%@ Check sharing, Mac lock and Tailscale.", reason))
                 }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.28) { [weak candidate] in
@@ -383,7 +383,7 @@ final class Client: ObservableObject {
             case .paired(let id):
                 guard pairing, !savingPair, var mac = current, mac.id == id, let channel = link?.channel,
                       approvalCode == channel.code(id), !macs.contains(where: { $0.id == id }) else {
-                    leave(TiltError.malformed.rawValue)
+                    leave(TiltError.malformed.localizedDescription)
                     return
                 }
                 mac.key = channel.pairingKey(id)
@@ -398,24 +398,24 @@ final class Client: ObservableObject {
                 approvalCode = nil
                 savingPair = true
                 handshake = millis()
-                status = "Waiting for the Mac to save the pairing…"
+                status = L10n.text("Waiting for the Mac to save the pairing…")
                 link?.send(.accepted)
             case .accepted where pairing && savingPair:
                 guard let mac = macs.first(where: { $0.id == current?.id }) else {
-                    leave(TiltError.storage.rawValue)
+                    leave(TiltError.storage.localizedDescription)
                     return
                 }
                 lastSetup = mac.id
                 link?.ended = nil
                 let cycle = epoch
-                status = "Paired. Starting a private session…"
+                status = L10n.text("Paired. Starting a private session…")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
                     if self?.epoch == cycle { self?.connect(mac) }
                 }
             case .accepted where !pairing:
                 connected = true
                 busy = false
-                status = "Reading displays…"
+                status = L10n.text("Reading displays…")
                 received = millis()
                 if awayTest, let id = current?.id { checks[id]?.paired = true }
             case .pulse(let time) where connected:
@@ -435,7 +435,7 @@ final class Client: ObservableObject {
                         restoring = nil
                         // A missing window must never silently expand to a full display.
                         guard let found = items.first(where: { $0.id == session.sourceID }) else {
-                            status = "Your previous display or window is unavailable. Choose another source."
+                            status = L10n.text("Your previous display or window is unavailable. Choose another source.")
                             return
                         }
                         choose(found)
@@ -446,7 +446,7 @@ final class Client: ObservableObject {
                     if let found = items.first(where: { !$0.window && (saved == nil || $0.id == saved) }) {
                         choose(found)
                     } else {
-                        status = "Choose a display to continue."
+                        status = L10n.text("Choose a display to continue.")
                     }
                 }
             case .streaming(let id, let item, let sound) where connected:
@@ -459,7 +459,7 @@ final class Client: ObservableObject {
                         listening = true
                     } catch {
                         choose(item)
-                        notice = "Playback could not start."
+                        notice = L10n.text("Playback could not start.")
                     }
                 }
             case .textFocus(let stream, let request, let editable) where connected:
@@ -467,23 +467,23 @@ final class Client: ObservableObject {
                 focusRequest = nil
                 guard pending.expires >= millis(), canInput, !controls, automaticKeyboard else { return }
                 if editable { showKeyboard(.direct) } else { dismissKeyboard() }
-            case .notice(let value): notice = value
+            case .notice(let value): notice = L10n.text(value)
             case .problem(let reason) where !connected:
                 // A second trusted controller may already be using this Mac.
-                leave(reason)
+                leave(L10n.text(reason))
             case .problem(let reason):
                 saveFrame()
                 resetStream()
-                status = reason
+                status = L10n.text(reason)
                 firstCatalog = true
-            default: leave(TiltError.malformed.rawValue)
+            default: leave(TiltError.malformed.localizedDescription)
             }
         case .audio(let id, let data):
             if token == id && listening { player.enqueue(data) }
         case .video(let id, let n, let data):
             guard connected, id == token, source != nil else { return }
             guard n == sequence + 1, decoding < Int(StreamGate.limit) else {
-                leave(TiltError.video.rawValue)
+                leave(TiltError.video.localizedDescription)
                 return
             }
             sequence = n
@@ -497,7 +497,7 @@ final class Client: ObservableObject {
                 DispatchQueue.main.async { [weak self] in
                     guard let self, self.token == id else { return }
                     guard let result else {
-                        self.leave(TiltError.video.rawValue)
+                        self.leave(TiltError.video.localizedDescription)
                         return
                     }
                     self.decoding -= 1
@@ -534,7 +534,7 @@ final class Client: ObservableObject {
             } ?? Viewport()
         if !item.window { prefs.set(item.id, forKey: prefix + "monitor") }
         prefs.set(quality.rawValue, forKey: prefix + "quality")
-        status = "Opening " + item.title + "…"
+        status = L10n.format("Opening %@…", item.displayName)
         loading = millis()
         link?.send(.select(item.id, quality, sound, token))
     }
@@ -559,7 +559,7 @@ final class Client: ObservableObject {
     private func prepareForComposition() {
         if listening, let source {
             choose(source)
-            notice = "Mac audio muted for dictation."
+            notice = L10n.text("Mac audio muted for dictation.")
         }
     }
 
@@ -602,7 +602,7 @@ final class Client: ObservableObject {
         guard typingID == session, keyboardMode == .draft, !controls, Input.insert(draft).valid else { return }
         if queueInput(.insert(draft), checkField: false) {
             draft = ""
-            notice = "Insert requested. Check the Mac before pressing Return."
+            notice = L10n.text("Insert requested. Check the Mac before pressing Return.")
         }
     }
     func type(_ input: Input, session: UUID) {
@@ -611,8 +611,8 @@ final class Client: ObservableObject {
         guard queueInput(input, checkField: false) else {
             dismissKeyboard()
             notice = input.valid
-                ? "Input wasn’t sent. Check the Mac before typing again."
-                : "Text wasn’t sent. Direct typing accepts one short line at a time."
+                ? L10n.text("Input wasn’t sent. Check the Mac before typing again.")
+                : L10n.text("Text wasn’t sent. Direct typing accepts one short line at a time.")
             return
         }
     }
@@ -625,7 +625,7 @@ final class Client: ObservableObject {
     // Local acceptance only. The remote application can still refuse the edit.
     private func queueInput(_ input: Input, checkField: Bool) -> Bool {
         guard inputReady, input.valid, let link else {
-            if case .insert = input { notice = "Input paused. Confirm the active Mac and try again." }
+            if case .insert = input { notice = L10n.text("Input paused. Confirm the active Mac and try again.") }
             return false
         }
         if awayTest, let mac = current, activeCheck?.typed == false {
@@ -679,7 +679,7 @@ final class Client: ObservableObject {
     }
     func insert() {
         guard canInput, Input.insert(draft).valid else { return }
-        notice = "Insert requested. Check the Mac before pressing Return."
+        notice = L10n.text("Insert requested. Check the Mac before pressing Return.")
         send(.insert(draft))
     }
     func expireDrag(at now: UInt64) {
@@ -760,12 +760,12 @@ final class Client: ObservableObject {
                 cancelGesture()
             }
             if now > received + 8000 || (loading > 0 && now > loading + 15000) {
-                leave(TiltError.timeout.rawValue)
+                leave(TiltError.timeout.localizedDescription)
             }
         } else if savingPair && now > handshake + 10000 {
-            leave("Pairing interrupted. Check both devices and remove an incomplete pairing before trying again.")
+            leave(L10n.text("Pairing interrupted. Check both devices and remove an incomplete pairing before trying again."))
         } else if busy && now > handshake + (pairing ? 125000 : 12000) {
-            leave(TiltError.timeout.rawValue)
+            leave(TiltError.timeout.localizedDescription)
         }
     }
 }

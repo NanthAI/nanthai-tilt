@@ -1,0 +1,5 @@
+"NSAudioCaptureUsageDescription" = "Send Mac audio to a paired device when both devices allow listening.";
+"NSCameraUsageDescription" = "Scan the one-time pairing code shown by Tilt on your Mac.";
+"NSFaceIDUsageDescription" = "Confirm your identity before connecting to a paired Mac.";
+"NSLocalNetworkUsageDescription" = "Tilt connects to paired devices on your local network.";
+"NSScreenCaptureUsageDescription" = "Share the selected display or window with a paired device.";

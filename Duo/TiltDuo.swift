@@ -112,7 +112,7 @@ struct LockSetting: View {
                 get: { required },
                 set: { enabled in
                     if !enabled {
-                        auth.check("Turn off Lock Tilt") { required = false }
+                        auth.check(L10n.text("Turn off Lock Tilt")) { required = false }
                     } else if LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) {
                         required = true
                     } else {
@@ -147,7 +147,7 @@ private struct UnlockTilt: View {
                     .foregroundStyle(TiltInk.note).multilineTextAlignment(.center)
             }
             Button("Unlock Tilt") {
-                auth.check("Open your Macs in Tilt") { unlocked = true }
+                auth.check(L10n.text("Open your Macs in Tilt")) { unlocked = true }
             }.buttonStyle(TiltAction()).disabled(auth.attempt != nil || phase != .active)
         }.frame(maxWidth: 360).padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -255,13 +255,13 @@ struct Session: View {
         Button {
             guard let image = c.screenshot else { return }
             guard let png = UIImage(cgImage: image).pngData() else {
-                c.notice = "Couldn’t copy the screenshot. Try again."
+                c.notice = L10n.text("Couldn’t copy the screenshot. Try again.")
                 return
             }
             UIPasteboard.general.setItems([[UTType.png.identifier: png]], options: [.localOnly: true])
             copied = true
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            UIAccessibility.post(notification: .announcement, argument: "Screenshot copied to Duo")
+            UIAccessibility.post(notification: .announcement, argument: L10n.text("Screenshot copied to Duo"))
         } label: {
             Image(systemName: copied ? "checkmark" : "camera")
                 .foregroundStyle(copied ? TiltInk.sky : TiltInk.paper)
@@ -384,7 +384,7 @@ struct Session: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(c.current?.name ?? "Mac").font(
                         .system(.subheadline, design: .monospaced, weight: .bold))
-                    Text(c.route + (c.interactive ? "" : " · View only")).font(.caption2).foregroundStyle(
+                    Text(c.route + (c.interactive ? "" : " · " + L10n.text("View only"))).font(.caption2).foregroundStyle(
                         TiltInk.note)
                 }.lineLimit(1)
                 Image(systemName: "chevron.down").font(.caption2)
@@ -397,7 +397,7 @@ struct Session: View {
         } label: {
             Image(systemName: c.source?.window == true ? "macwindow" : "display.2").frame(width: 44, height: 44)
         }
-        .accessibilityLabel("Display or window").accessibilityValue(c.source?.title ?? "Choose a display")
+        .accessibilityLabel("Display or window").accessibilityValue(c.source?.displayName ?? L10n.text("Choose a display"))
         .popover(isPresented: $choosingSource) {
             SourcePicker(c: c)
                 .frame(idealWidth: 364, idealHeight: 420)
@@ -409,7 +409,7 @@ struct Session: View {
             Button("Fit to screen", systemImage: "arrow.down.right.and.arrow.up.left") { c.view = Viewport() }
             Section("Mac desktop") {
                 ForEach(DesktopAction.allCases, id: \.self) { action in
-                    Button(action.rawValue, systemImage: action.symbol) { c.perform(action) }
+                    Button(L10n.text(action.rawValue), systemImage: action.symbol) { c.perform(action) }
                         .disabled(!c.canInput)
                 }
                 Button("Reset input", systemImage: "arrow.counterclockwise", action: c.cancelGesture)
@@ -454,7 +454,7 @@ struct Session: View {
                 displays
                 screenshot
                 if toolbarWidth - clearance.leading - clearance.trailing >= 480 && pose != .book {
-                    Button("Fit") { c.view = Viewport() }.font(.subheadline.bold()).frame(width: 44, height: 44)
+                    Button("Fit") { c.view = Viewport() }.font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.7).frame(minWidth: 44, minHeight: 44)
                 }
                 settings
                 Button {
@@ -464,7 +464,7 @@ struct Session: View {
                         .foregroundStyle(c.listening ? TiltInk.amber : TiltInk.paper).frame(
                             width: 44, height: 44)
                 }.disabled(!c.pictureReady).accessibilityLabel(
-                    c.listening ? "Mute Mac" : "Listen to all Mac audio"
+                    c.listening ? L10n.text("Mute Mac") : L10n.text("Listen to all Mac audio")
                 )
                 .confirmationDialog(
                     "Listen to all Mac audio?", isPresented: $confirmSound, titleVisibility: .visible
@@ -491,7 +491,7 @@ struct Session: View {
                     } label: {
                         Image(systemName: c.controls ? "keyboard.chevron.compact.down" : "keyboard").frame(
                             width: 44, height: 44)
-                    }.accessibilityLabel(c.controls ? "Hide controls" : "Show controls")
+                    }.accessibilityLabel(c.controls ? L10n.text("Hide controls") : L10n.text("Show controls"))
                 }
                 Button {
                     c.leave()
@@ -505,13 +505,13 @@ struct Session: View {
                 HStack {
                     Text(
                         check.typed
-                            ? "Did your typing appear on this Mac?" : "Tailscale test · Type in a blank document.")
+                            ? L10n.text("Did your typing appear on this Mac?") : L10n.text("Tailscale test · Type in a blank document."))
                     if check.typed { Button("Confirm") { c.confirmTyping() } }
                 }.font(.callout).padding(8).frame(maxWidth: .infinity).background(TiltInk.deck)
             } else if c.showTips && c.pictureReady {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(TiltInk.sky)
-                    Text(c.interactive ? "Connected. Try moving the pointer." : "Connected in view-only mode.")
+                    Text(c.interactive ? L10n.text("Connected. Try moving the pointer.") : L10n.text("Connected in view-only mode."))
                         .font(.subheadline)
                     Spacer(minLength: 0)
                     Button("Guide") { help = true }.font(.subheadline.bold())
@@ -619,7 +619,7 @@ private struct SourcePicker: View {
             dismiss()
         } label: {
             HStack {
-                Text(item.title).foregroundStyle(TiltInk.paper).lineLimit(2)
+                Text(item.displayName).foregroundStyle(TiltInk.paper).lineLimit(2)
                 Spacer(minLength: 8)
                 if selected { Image(systemName: "checkmark").foregroundStyle(TiltInk.sky) }
             }.frame(minHeight: 32).contentShape(Rectangle())

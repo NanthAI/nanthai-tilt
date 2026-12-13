@@ -114,15 +114,14 @@ struct Macs: View {
                 Button("Pair") { if !cover { c.pair(invitation.text) } }
                 Button("Cancel", role: .cancel) {}
             } message: { invitation in
-                Text("Only continue if you requested a code on " + invitation.name
-                    + ". Compare the six digits on both screens before approving on the Mac.")
+                Text(L10n.format("Only continue if you requested a code on %@. Compare the six digits on both screens before approving on the Mac.", invitation.name))
             }
             .confirmationDialog(
                 "Forget this Mac?",
                 isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
                 titleVisibility: .visible, presenting: confirm
             ) { mac in
-                Button("Forget " + mac.name, role: .destructive) { c.forget(mac) }
+                Button(L10n.format("Forget %@", mac.name), role: .destructive) { c.forget(mac) }
             } message: { _ in
                 Text("This removes the pairing and draft here. Use Forget device on the Mac to revoke access.")
             }
@@ -135,7 +134,7 @@ struct Macs: View {
     private func beginPairing(_ code: String) {
         clearEntry()
         guard !code.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("tilt1:") else {
-            c.status = "Update Tilt on both devices and create a new invitation on your Mac."
+            c.status = L10n.text("Update Tilt on both devices and create a new invitation on your Mac.")
             return
         }
         do { pairingChoice = try Invitation.parse(code) }
@@ -183,7 +182,7 @@ struct Macs: View {
                         "Open the signed Tilt Mac app on your Mac. The app stays in the menu bar when you close its window."
                     ).padding(.top, 6)
                 }.font(.subheadline).foregroundStyle(TiltInk.note)
-                Button(returning ? "Back to Macs" : "Back") { go(.welcome) }.tiltLink()
+                Button(returning ? L10n.text("Back to Macs") : L10n.text("Back")) { go(.welcome) }.tiltLink()
             }
         }
     }
@@ -246,7 +245,7 @@ struct Macs: View {
         TutorialPage(division: division) {
             VStack(spacing: 22) {
                 if let code = c.approvalCode {
-                    CheckCode(code: code, mac: c.current?.name ?? "your Mac")
+                    CheckCode(code: code, mac: c.current?.name ?? L10n.text("your Mac"))
                 } else {
                     ConnectionArtwork(searching: c.findingMac, name: c.current?.name ?? "Mac")
                     TiltHeading(c.savingPair ? "Finishing setup" : c.findingMac ? "Searching" : "Connecting", c.status)
@@ -267,7 +266,7 @@ struct Macs: View {
     var feedback: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(c.status, systemImage: "info.circle").font(.subheadline)
-            if let mac = c.retryMac, !cover { Button("Retry " + mac.name) { c.retry() }.tiltLink() }
+            if let mac = c.retryMac, !cover { Button(L10n.format("Retry %@", mac.name)) { c.retry() }.tiltLink() }
             if !cover && (c.retryMac != nil || step == .scan) {
                 Text("Check that sharing is on, the Mac is unlocked and both devices are on the same network.")
                     .font(.footnote).foregroundStyle(TiltInk.note)
@@ -320,7 +319,7 @@ struct Macs: View {
                         ? (cover ? "Open Duo to continue" : "Tap to resume")
                         : c.near.contains(mac.id) ? "Nearby" : "Paired", result: c.checks[mac.id]?.summary,
                     confirmed: c.checks[mac.id]?.confirmed ?? false)
-            }.accessibilityHint(cover ? "Select this Mac for later" : "Connect to this Mac")
+            }.accessibilityHint(cover ? L10n.text("Select this Mac for later") : L10n.text("Connect to this Mac"))
             Divider().frame(height: 32)
             Menu {
                 if !cover {
@@ -334,7 +333,7 @@ struct Macs: View {
             } label: {
                 Image(systemName: "ellipsis.circle").font(.title3).frame(width: 44, height: 44)
             }
-            .accessibilityLabel("Options for " + mac.name)
+            .accessibilityLabel(L10n.format("Options for %@", mac.name))
         }.buttonStyle(.plain).tiltPanel()
     }
 }

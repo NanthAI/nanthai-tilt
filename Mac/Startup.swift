@@ -41,7 +41,7 @@ struct StartupOptions: View {
             if enabled { try SMAppService.mainApp.register() }
             else { try SMAppService.mainApp.unregister() }
         } catch {
-            problem = "Couldn’t change Login Items. " + error.localizedDescription
+            problem = L10n.format("Couldn’t change Login Items. %@", error.localizedDescription)
         }
         status = SMAppService.mainApp.status
     }
