@@ -15,6 +15,14 @@ Run these in the project directory on Apple silicon with the macOS 27.2 command-
 
 The tests use synthetic pixels with known colours, an actual VideoToolbox encode and decode, QR generation and decoding, PCM conversion, a stub speaker, a simulated screen catalog and isolated loopback connections. One test uses the production Client against a scripted peer. Another enrols the production Client with two production Host instances using empty capture catalogs. The suite checks an incorrect TLS key, approval number agreement, credential rotation, a large stale packet, frame credits, stale control rejection, draft isolation, ten stream changes, ten host switches and revocation. Input is inspected as messages. The test cannot establish that macOS accepted an event or that a Duo rendered the picture.
 
+## App Store export compliance
+
+The account holder classifies Tilt’s current iOS encryption as **exempt from App Store Connect encryption documentation**. Tilt uses Apple’s Network and Security frameworks for TLS and Apple CryptoKit for the encrypted channel described below. The app supplies its own pairing protocol and uses the system implementations of the cryptographic algorithms.
+
+For version 1.0 build 17, the declaration was recorded directly in App Store Connect as `usesNonExemptEncryption = false`. For subsequent builds, `Scripts/project.py` writes the Boolean `ITSAppUsesNonExemptEncryption = false` into `Config/Duo.plist`. The project check verifies that setting. This declaration leaves encryption enabled. Review it when changing the protocol, cryptographic dependencies or their implementation.
+
+See [Apple’s Info.plist reference](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) and [encryption documentation table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/).
+
 ## Touch input
 
 The Duo uses the available keyboard height in each pose. Like Scribe’s [key resolver](https://github.com/thevarsek/nanthai-scribe/blob/main/iOS/Keyboard/TypingKeyResolver.swift) and [touch tracker](https://github.com/thevarsek/nanthai-scribe/blob/main/iOS/Keyboard/TypingTouchTracker.swift), Tilt separates visible caps from hit areas and preserves touch-down order. Direct typing has no language model or text history. Repeat is limited to unmodified character deletion because the remote text context is unknown.

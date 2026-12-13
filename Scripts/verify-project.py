@@ -61,7 +61,10 @@ for tid in root['targets']:
     assert sum('@main' in f.read_text() for f in sources)==1
     for config in obj[target['buildConfigurationList']]['buildConfigurations']:
         settings = obj[config]['buildSettings']
-        assert Path(settings['INFOPLIST_FILE']).is_file()
+        plist = Path(settings['INFOPLIST_FILE'])
+        assert plist.is_file()
+        if folder == 'Duo':
+            assert plistlib.loads(plist.read_bytes()).get('ITSAppUsesNonExemptEncryption') is False, name
         assert settings['ASSETCATALOG_COMPILER_APPICON_NAME'] == 'Tilt'
         assert settings['SDKROOT'] == ('macosx' if folder=='Mac' else 'iphoneos')
     print(f'PASS · {name} scheme and {len(sources)} sources')

@@ -78,7 +78,8 @@ for platform, title in [("Mac","Tilt Mac"),("Duo","Tilt")]:
         settings.update(IPHONEOS_DEPLOYMENT_TARGET="27.1",TARGETED_DEVICE_FAMILY="1",
             SUPPORTED_PLATFORMS="iphoneos iphonesimulator",SUPPORTS_MACCATALYST="NO")
         # Scribe's optional return link only brings Tilt to the foreground.
-        info.update(CFBundleURLTypes=[dict(CFBundleURLName="tech.nanthai.tilt.duo", CFBundleURLSchemes=["nanthaitilt"])],
+        info.update(ITSAppUsesNonExemptEncryption=False,
+                    CFBundleURLTypes=[dict(CFBundleURLName="tech.nanthai.tilt.duo", CFBundleURLSchemes=["nanthaitilt"])],
                     UILaunchScreen={},UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False),
                     NSFaceIDUsageDescription="Confirm your identity before connecting to a paired Mac.",
                     NSCameraUsageDescription="Scan the one-time pairing code shown by Tilt on your Mac.",
