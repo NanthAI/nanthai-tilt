@@ -19,6 +19,8 @@ final class Camera: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     var found: ((String) -> Void)?
     var issue: ((String) -> Void)?
     var preview: AVCaptureVideoPreviewLayer?
+    private var rotation: AVCaptureDevice.RotationCoordinator?
+    private var observation: NSKeyValueObservation?
     override func viewDidLoad() {
         super.viewDidLoad()
         AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
@@ -50,6 +52,13 @@ final class Camera: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
                 self.preview = preview
                 preview.frame = self.view.bounds
                 self.view.layer.addSublayer(preview)
+                let rotation = AVCaptureDevice.RotationCoordinator(device: camera, previewLayer: preview)
+                self.rotation = rotation
+                self.observation = rotation.observe(
+                    \.videoRotationAngleForHorizonLevelPreview, options: [.initial, .new]
+                ) { [weak self] _, _ in
+                    DispatchQueue.main.async { [weak self] in self?.rotatePreview() }
+                }
                 self.queue.async { [session = self.session] in session.startRunning() }
             }
         }
@@ -57,20 +66,32 @@ final class Camera: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         preview?.frame = view.bounds
+        rotatePreview()
+    }
+    private func rotatePreview() {
+        guard let angle = rotation?.videoRotationAngleForHorizonLevelPreview,
+            let connection = preview?.connection, connection.isVideoRotationAngleSupported(angle),
+            connection.videoRotationAngle != angle
+        else { return }
+        connection.videoRotationAngle = angle
     }
     func metadataOutput(
         _ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject],
         from connection: AVCaptureConnection
     ) {
         guard let code = (metadataObjects.first as? AVMetadataMachineReadableCodeObject)?.stringValue,
-            code.hasPrefix("tilt1:"), let found
+            code.hasPrefix("tilt2:") || code.hasPrefix("tilt1:"), let found
         else { return }
+        // The common scan/paste handler explains how to replace an old invitation.
         stop()
         found(code)
     }
     func stop() {
         found = nil
         issue = nil
+        observation?.invalidate()
+        observation = nil
+        rotation = nil
         queue.async { [session] in session.stopRunning() }
     }
 }

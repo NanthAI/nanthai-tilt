@@ -125,6 +125,10 @@ struct Macs: View {
     }
     private func beginPairing(_ code: String) {
         clearEntry()
+        guard !code.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("tilt1:") else {
+            c.status = "Update Tilt on both devices and create a new invitation on your Mac."
+            return
+        }
         c.pair(code)
     }
     private func go(_ next: SetupStep) {
@@ -158,7 +162,7 @@ struct Macs: View {
                     .accessibilityHidden(true)
                 TiltHeading(
                     "Start on your Mac.",
-                    "Connect both devices to the same Wi-Fi. You can set up remote access later.")
+                    "Update Tilt on both devices and connect them to the same Wi-Fi. You can set up remote access later.")
             }
         } actions: {
             VStack(spacing: 16) {
@@ -208,7 +212,7 @@ struct Macs: View {
                 }
                 if !c.status.isEmpty { feedback }
                 if paste {
-                    SecureField("tilt1:…", text: $pasted).font(.body.monospaced()).textInputAutocapitalization(
+                    SecureField("tilt2:…", text: $pasted).font(.body.monospaced()).textInputAutocapitalization(
                         .never
                     ).autocorrectionDisabled().tiltPanel()
                     Button("Pair with invitation") { beginPairing(pasted) }.buttonStyle(TiltAction()).disabled(
@@ -225,7 +229,7 @@ struct Macs: View {
                     cameraIssue = ""
                     pasted = ""
                 }.tiltLink()
-                Text("Code expired? Cancel pairing on your Mac and choose Pair Duo again.").font(.footnote)
+                Text("Pairing requires the latest Tilt on both devices. If your code expires, cancel on the Mac and choose Pair Duo again.").font(.footnote)
                     .foregroundStyle(TiltInk.note).multilineTextAlignment(.center)
                 Button("Back to setup") { go(.prepare) }.tiltLink()
             }
@@ -296,6 +300,7 @@ struct Macs: View {
                     Image(systemName: "chevron.right").foregroundStyle(TiltInk.note)
                 }.tiltPanel()
             }.buttonStyle(.plain)
+            if !cover { LockSetting() }
         }
     }
     func macRow(_ mac: Invitation) -> some View {
@@ -403,7 +408,7 @@ struct Tips: View {
                         )
                         Instruction(
                             symbol: "keyboard.badge.ellipsis", title: "Type in full screen",
-                            text: "Tap an editable field to open the Duo keyboard. If the app doesn’t report a field, choose Show system keyboard in View options. Use the keyboard button to dismiss it. Laptop mode keeps Tilt’s controls."
+                            text: "Tap an editable field to open the Duo keyboard. If the app doesn’t report a field, choose Show system keyboard in View options. Confirm Send Return to submit a line. Use the keyboard button to dismiss it. Laptop mode keeps Tilt’s controls."
                         )
                         Instruction(
                             symbol: "text.cursor", title: "Edit text",
@@ -417,12 +422,12 @@ struct Tips: View {
                         Instruction(
                             symbol: "square.and.pencil", title: "Write before sending",
                             text:
-                                "Tap the globe beside the trackpad to type with your iOS keyboard. For dictation, tap the mic and choose Scribe with the globe or use iOS dictation. Done saves the draft in Write. Insert and Return are separate."
+                                "The globe opens Apple’s secure keyboard for direct typing. To use Scribe, tap the mic and choose Scribe with the globe. You can also use iOS dictation. Done saves the draft in Write. Insert and Return are separate."
                         )
                         Instruction(
                             symbol: "macwindow", title: "Choose a window",
                             text:
-                                "Bring it to the front in Mirror before selecting Window. Return to Mirror for menus or dialogs."
+                                "Bring the window to the front in Mirror before selecting it. Window mode crops the picture. Shortcuts and audio can still reach other apps on the Mac."
                         )
                     }.tiltPanel()
                 }.frame(maxWidth: 500).padding(20)

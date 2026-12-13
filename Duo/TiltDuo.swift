@@ -1,4 +1,5 @@
 import AVFAudio
+import LocalAuthentication
 import SwiftUI
 
 @main struct TiltDuo: App {
@@ -12,10 +13,31 @@ struct ScreenProbe: UIViewRepresentable {
     @Binding var closed: Bool?
     class Probe: UIView {
         var changed: ((CGSize) -> Void)?
+        // Cover the entire app window synchronously, including presented
+        // sheets, before the system takes an app-switcher snapshot.
+        private let curtain = UIView()
         override func didMoveToWindow() {
             super.didMoveToWindow()
+            NotificationCenter.default.removeObserver(self, name: UIScene.willDeactivateNotification, object: nil)
+            NotificationCenter.default.removeObserver(self, name: UIScene.didActivateNotification, object: nil)
+            curtain.removeFromSuperview()
+            guard let scene = window?.windowScene else { return }
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(conceal), name: UIScene.willDeactivateNotification, object: scene)
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(reveal), name: UIScene.didActivateNotification, object: scene)
+            if scene.activationState != .foregroundActive { conceal() }
             measure()
         }
+        @objc private func conceal() {
+            guard let window else { return }
+            curtain.backgroundColor = .black
+            curtain.frame = window.bounds
+            curtain.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            curtain.accessibilityViewIsModal = true
+            window.addSubview(curtain)
+        }
+        @objc private func reveal() { curtain.removeFromSuperview() }
         override func layoutSubviews() {
             super.layoutSubviews()
             measure()
@@ -33,22 +55,112 @@ struct ScreenProbe: UIViewRepresentable {
         // the reserved regions in this particular window.
         p.addInteraction(
             UIHingeInteraction { _, update in
-                guard let hinge = update.hinge else { return }
+                guard let hinge = update.hinge else {
+                    if closed == false { closed = nil }
+                    return
+                }
                 switch hinge.status {
                 case .closed: if closed != true { closed = true }
                 case .fullyOpen, .partiallyOpen: if closed != false { closed = false }
-                default: break
+                default: if closed == false { closed = nil }
                 }
             })
         return p
     }
     func updateUIView(_ uiView: Probe, context: Context) { uiView.measure() }
 }
+@MainActor
+private final class DeviceAuthentication: ObservableObject {
+    @Published private(set) var attempt: LAContext?
+    @Published private(set) var failed = false
+
+    func check(_ reason: String, onSuccess: @escaping () -> Void) {
+        guard attempt == nil else { return }
+        let context = LAContext()
+        attempt = context
+        failed = false
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { [weak self] success, _ in
+            DispatchQueue.main.async {
+                guard let self, self.attempt === context else { return }
+                self.attempt = nil
+                self.failed = !success
+                if success { onSuccess() }
+            }
+        }
+    }
+    func cancel() {
+        attempt?.invalidate()
+        attempt = nil
+    }
+}
+
+struct LockSetting: View {
+    static let key = "tilt.requireUnlock"
+    @AppStorage(LockSetting.key) private var required = false
+    @StateObject private var auth = DeviceAuthentication()
+    @Environment(\.scenePhase) private var phase
+    @Local private var unavailable = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("Lock Tilt", isOn: Binding(
+                get: { required },
+                set: { enabled in
+                    if !enabled {
+                        auth.check("Turn off Lock Tilt") { required = false }
+                    } else if LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) {
+                        required = true
+                    } else {
+                        unavailable = true
+                    }
+                }
+            )).disabled(auth.attempt != nil || phase != .active)
+            Text("Use Face ID, Touch ID or your passcode to open Tilt after switching apps.")
+                .font(.footnote).foregroundStyle(TiltInk.note)
+        }.tiltPanel()
+        .onDisappear { auth.cancel() }
+        .onChange(of: phase) { _, next in if next == .background { auth.cancel() } }
+        .alert("Set a device passcode first", isPresented: $unavailable) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Tilt uses your device’s authentication settings. Check them in Settings and try again.")
+        }
+    }
+}
+
+private struct UnlockTilt: View {
+    @Binding var unlocked: Bool
+    @Environment(\.scenePhase) private var phase
+    @StateObject private var auth = DeviceAuthentication()
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(TiltInk.action)
+            Text("Tilt is locked").font(.title2.bold())
+            if auth.failed {
+                Text("Tilt stayed locked. Try again or check your device passcode settings.")
+                    .foregroundStyle(TiltInk.note).multilineTextAlignment(.center)
+            }
+            Button("Unlock Tilt") {
+                auth.check("Open your Macs in Tilt") { unlocked = true }
+            }.buttonStyle(TiltAction()).disabled(auth.attempt != nil || phase != .active)
+        }.frame(maxWidth: 360).padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .foregroundStyle(TiltInk.text).background(TiltInk.canvas.ignoresSafeArea())
+        .onDisappear { auth.cancel() }
+        .onChange(of: phase) { _, next in if next == .background { auth.cancel() } }
+    }
+}
+
 struct Home: View {
     @ObservedObject var c: Client
     @Environment(\.scenePhase) var phase
     @Local var screen: CGSize = .zero
     @Local var closed: Bool? = nil
+    @AppStorage(LockSetting.key) private var requireUnlock = false
+    @Local private var unlocked = false
+    private var locked: Bool { requireUnlock && !unlocked }
+
     var body: some View {
         GeometryReader { g in
             let division = g.reservedRegions(kind: .division).first?.frame
@@ -56,7 +168,9 @@ struct Home: View {
             let pose = Pose.resolve(size: g.size, screen: screen, division: division, closed: closed)
             ZStack {
                 Color.black.ignoresSafeArea()
-                if phase == .active || (phase == .inactive && !c.connected) {
+                if locked {
+                    if c.writingFor == nil { UnlockTilt(unlocked: $unlocked) }
+                } else if phase == .active || (phase == .inactive && !c.connected) {
                     if pose == .cover || !c.connected {
                         Macs(c: c, cover: pose == .cover, division: division)
                     } else {
@@ -78,14 +192,22 @@ struct Home: View {
             }
             .onChange(of: division) { _, _ in c.cancelGesture() }
             .onChange(of: g.size) { _, _ in c.cancelGesture() }
-        }.ignoresSafeArea(.keyboard, edges: c.connected ? .bottom : []).onAppear {
-            if !c.macs.isEmpty { c.discover() }
+        }.ignoresSafeArea(.keyboard, edges: c.connected ? .bottom : [])
+        .onChange(of: locked, initial: true) { _, locked in
+            if !locked && !c.macs.isEmpty { c.discover() }
         }
+        .onChange(of: requireUnlock) { _, _ in unlocked = false }
         .sheet(item: $c.writingFor) { target in
-            Composer(c: c, target: target)
-                .environment(\.colorScheme, .dark)
+            if locked {
+                UnlockTilt(unlocked: $unlocked).interactiveDismissDisabled()
+            } else {
+                Composer(c: c, target: target)
+                    .environment(\.colorScheme, .dark)
+            }
         }
         .onChange(of: phase) { _, value in
+            // Authentication itself temporarily makes the scene inactive.
+            if value == .background { unlocked = false }
             if value == .background || (value == .inactive && c.connected) {
                 c.leave("Session paused. Select a Mac to resume.")
             }
@@ -111,7 +233,8 @@ struct Session: View {
     let division: CGRect?
     let pose: Pose
     let occlusion: CGRect?
-    @Local private var keyboardInset: CGFloat = 0
+    @Local private var keyboardMeasurement: (id: UUID, height: CGFloat)?
+    @Local private var returnRequest: UUID?
     @Local private var help = false
     @Local private var confirmSound = false
     var barClearance: CGFloat {
@@ -123,6 +246,7 @@ struct Session: View {
         if let id = c.typingID, !c.controls {
             // Use the selected system keyboard in any pose on explicit request.
             // Leave the Mac above the horizontal fold when there is room.
+            let keyboardInset = keyboardMeasurement?.id == id ? keyboardMeasurement?.height ?? 0 : 0
             let available = max(0, size.height - keyboardInset)
             let height = pose == .laptop ? min(top, available) : available
             VStack(spacing: 0) {
@@ -149,7 +273,15 @@ struct Session: View {
             }
             .padding(.bottom, keyboardInset)
             .frame(width: size.width, height: size.height, alignment: .top)
-            .background { SystemKeyboard(c: c, session: id, inset: $keyboardInset).id(id) }
+            .background {
+                SystemKeyboard(c: c, session: id) { height in
+                    if keyboardMeasurement?.id != id || keyboardMeasurement?.height != height {
+                        keyboardMeasurement = (id, height)
+                    }
+                } requestReturn: { pending in
+                    returnRequest = pending ? id : nil
+                }.id(id)
+            }
         } else if pose == .laptop {
             VStack(spacing: 0) {
                 remote.frame(height: top)
@@ -224,7 +356,9 @@ struct Session: View {
     var displays: some View {
         Menu {
             Section("Mirror") { ForEach(c.sources.filter { !$0.window }) { item in sourceButton(item) } }
-            Section("Window") { ForEach(c.sources.filter(\.window)) { item in sourceButton(item) } }
+            Section("Window · Controls and audio can reach other apps") {
+                ForEach(c.sources.filter(\.window)) { item in sourceButton(item) }
+            }
             Button("Wake Mac display", systemImage: "sun.max") { c.wakeDisplay() }
             Button("Refresh list", systemImage: "arrow.clockwise") { c.refresh() }
         } label: {
@@ -353,7 +487,20 @@ struct Session: View {
                         }
                     }.padding(.horizontal, 14)
                 }
-                if c.lagging {
+                if let id = c.typingID, returnRequest == id {
+                    HStack(spacing: 14) {
+                        Button("Send Return") {
+                            returnRequest = nil
+                            c.type(.key("return", []), session: id)
+                        }.disabled(!c.canInput)
+                        Button("Keep in Write") {
+                            returnRequest = nil
+                            c.type(.insert("\n"), session: id)
+                        }
+                        Button("Cancel", role: .cancel) { returnRequest = nil }
+                    }.buttonStyle(.bordered).padding(10)
+                        .background(TiltInk.raised, in: RoundedRectangle(cornerRadius: 14))
+                } else if c.lagging {
                     Label("Waiting for the Mac · input paused", systemImage: "wifi.exclamationmark").padding()
                         .background(.regularMaterial, in: Capsule())
                 } else if !c.notice.isEmpty {

@@ -18,12 +18,9 @@ enum Pose: Equatable {
     case cover, laptop, desktop, book
     static func resolve(size: CGSize, screen: CGSize, division: CGRect?, closed: Bool? = nil) -> Pose {
         if closed == true { return .cover }
-        // During initial attachment, use physical bounds as a fallback only.
-        if closed == nil && screen.width > 0 && screen.height > 0 && min(screen.width, screen.height) < 500
-            && max(screen.width, screen.height) > 1.65 * min(screen.width, screen.height)
-        {
-            return .cover
-        }
+        // Stay on the Mac list until the hinge or physical display confirms
+        // the Duo is open. Its 466 × 678 cover can rotate in either direction.
+        if closed == nil && min(screen.width, screen.height) < 500 { return .cover }
         if let r = division { return r.width >= r.height ? .laptop : .book }
         return size.width > size.height ? .desktop : .laptop
     }
@@ -31,6 +28,15 @@ enum Pose: Equatable {
         let mid = size.height / 2
         guard let r = division, r.width > r.height else { return (mid, mid) }
         return (max(0, min(r.minY, size.height)), max(0, min(size.height, size.height - r.maxY)))
+    }
+}
+enum KeyboardGeometry {
+    static func inset(for guide: CGRect, in bounds: CGRect, safeBottom: CGFloat) -> CGFloat {
+        // UIKit tracks docked keyboards only. Their visible width can be
+        // smaller than the view’s in landscape or with a split layout.
+        guard !bounds.isEmpty, !guide.isEmpty, guide.maxY >= bounds.maxY - 1 else { return 0 }
+        let overlap = bounds.intersection(guide).height
+        return overlap > safeBottom ? overlap : 0
     }
 }
 struct Viewport: Codable, Equatable {

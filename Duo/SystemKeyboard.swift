@@ -6,17 +6,28 @@ import UIKit
 struct SystemKeyboard: UIViewRepresentable {
     let c: Client
     let session: UUID
-    @Binding var inset: CGFloat
+    let measure: (CGFloat) -> Void
+    let requestReturn: (Bool) -> Void
 
     func makeUIView(context: Context) -> Receiver {
         let view = Receiver()
-        view.deliver = { [weak c] input in c?.type(input, session: session) }
+        // A newly focused field gets a fresh Receiver. Manual entry and
+        // unknown fields use the system’s secure keyboard from the first tap.
+        view.isSecureTextEntry = c.secureKeyboard
+        view.deliver = { [weak c] input in
+            guard let c, c.typingID == session else { return }
+            // A keyboard extension or dictation can commit a lone newline
+            // through the same API as a tap on the system Return key.
+            let newline = input == .insert("\n")
+            requestReturn(newline)
+            if !newline { c.type(input, session: session) }
+        }
         view.dismiss = { [weak c] in
             if c?.typingID == session { c?.dismissKeyboard() }
         }
         view.resize = { [weak c] height in
-            guard c?.typingID == session, inset != height else { return }
-            inset = height
+            guard c?.typingID == session else { return }
+            measure(height)
         }
         return view
     }
@@ -59,6 +70,8 @@ struct SystemKeyboard: UIViewRepresentable {
 
             // The outer view measures the entire fold even while typing. Only
             // shrink the picture for the docked keyboard, never change pose.
+            keyboardLayoutGuide.followsUndockedKeyboard = false
+            keyboardLayoutGuide.usesBottomSafeArea = false
             let spacer = UIView()
             addSubview(spacer)
             spacer.translatesAutoresizingMaskIntoConstraints = false
@@ -81,9 +94,8 @@ struct SystemKeyboard: UIViewRepresentable {
         }
         override func layoutSubviews() {
             super.layoutSubviews()
-            let keyboard = keyboardLayoutGuide.layoutFrame
-            guard keyboard.width > 0, bounds.height > 0 else { return }
-            let height = max(0, bounds.maxY - keyboard.minY)
+            let height = KeyboardGeometry.inset(
+                for: keyboardLayoutGuide.layoutFrame, in: bounds, safeBottom: safeAreaInsets.bottom)
             DispatchQueue.main.async { [weak self] in self?.resize?(height) }
         }
         func textViewDidEndEditing(_ textView: UITextView) {
@@ -97,23 +109,17 @@ struct SystemKeyboard: UIViewRepresentable {
                 super.deleteBackward()
             }
         }
-        override func insertText(_ text: String) {
-            if text == "\n" && markedTextRange == nil {
-                deliver?(.key("return", []))
-            } else {
-                super.insertText(text)
-            }
-        }
         override func unmarkText() {
             super.unmarkText()
             flush()
         }
         func textViewDidChange(_ textView: UITextView) { flush() }
         private func flush() {
-            guard markedTextRange == nil, let committed = text, !committed.isEmpty else { return }
+            guard markedTextRange == nil, let committed = text, !committed.isEmpty, let deliver else { return }
+            // Client validates the complete commit and keeps rejected text
+            // in this Mac’s draft before this temporary buffer is cleared.
+            deliver(.insert(committed))
             text = ""
-            let action = Input.insert(committed)
-            if action.valid { deliver?(action) }
         }
     }
 }

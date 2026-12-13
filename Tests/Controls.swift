@@ -1,6 +1,26 @@
 import Foundation
 
 func keyboardChecks() {
+    let inner = CGSize(width: 912, height: 640)
+    let cover = CGSize(width: 466, height: 678)
+    let landscapeCover = CGSize(width: 678, height: 466)
+    for screen in [CGSize.zero, cover, landscapeCover] {
+        expect(Pose.resolve(size: inner, screen: screen, division: nil) == .cover,
+               "unknown hinge protects cover and initial attachment")
+    }
+    expect(Pose.resolve(size: cover, screen: inner, division: nil) == .laptop, "narrow inner window")
+    expect(Pose.resolve(size: inner, screen: inner, division: nil) == .desktop, "open Duo")
+    let bounds = CGRect(origin: .zero, size: inner)
+    func inset(_ guide: CGRect) -> CGFloat {
+        KeyboardGeometry.inset(for: guide, in: bounds, safeBottom: 20)
+    }
+    expect(inset(CGRect(x: 0, y: 360, width: 912, height: 280)) == 280, "docked keyboard")
+    expect(inset(CGRect(x: 40, y: 360, width: 832, height: 280)) == 280, "docked with safe margins")
+    expect(inset(CGRect(x: 0, y: 360, width: 0, height: 280)) == 0, "hardware keyboard")
+    expect(inset(CGRect(x: 0, y: 620, width: 912, height: 20)) == 0, "only the home indicator")
+    expect(inset(CGRect(x: 80, y: 360, width: 320, height: 180)) == 0, "floating keyboard")
+    expect(inset(.zero) == 0, "dismissed keyboard")
+
     for size in [
         CGSize(width: 340, height: 154), CGSize(width: 608, height: 192), CGSize(width: 912, height: 205),
     ] {
