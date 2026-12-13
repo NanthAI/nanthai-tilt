@@ -205,7 +205,7 @@ struct Session: View {
                         if let s = c.source { c.choose(s, sound: c.listening) }
                     } label: {
                         Label(
-                            level.rawValue + " · " + String(level.pixels) + " px",
+                            level.label + " · " + String(level.pixels) + " px",
                             systemImage: c.quality == level ? "checkmark" : "display")
                     }
                 }
@@ -217,7 +217,7 @@ struct Session: View {
         } label: {
             Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44)
         }
-        .accessibilityLabel("View options").accessibilityValue(c.quality.rawValue)
+        .accessibilityLabel("View options").accessibilityValue(c.quality.label)
     }
     var remote: some View {
         VStack(spacing: 0) {
@@ -268,7 +268,7 @@ struct Session: View {
                 HStack {
                     Text(
                         check.typed
-                            ? "Did your typing appear on this Mac?" : "Away test · Type in a blank document.")
+                            ? "Did your typing appear on this Mac?" : "Tailscale test · Type in a blank document.")
                     if check.typed { Button("Confirm") { c.confirmTyping() } }
                 }.font(.callout).padding(8).frame(maxWidth: .infinity).background(TiltInk.deck)
             } else if c.showTips && c.pictureReady {
@@ -331,42 +331,19 @@ struct Session: View {
 struct Display: View {
     @ObservedObject var c: Client
     @ObservedObject var picture: Picture
-    @Local var previousScale: CGFloat = 1
-    @Local var translation: CGSize = .zero
     var body: some View {
         GeometryReader { g in
             if let image = picture.image {
                 let content = CGSize(width: image.width, height: image.height)
                 let rect = c.view.rect(g.size, content)
-                let stamp = c.gestures
                 ZStack {
                     Image(decorative: image, scale: 1).resizable().frame(width: rect.width, height: rect.height)
                         .position(x: rect.midX, y: rect.midY)
-                }.frame(width: g.size.width, height: g.size.height).clipped().contentShape(Rectangle())
-                    .gesture(
-                        MagnifyGesture().onChanged { v in
-                            c.view.scale(v.magnification / previousScale)
-                            previousScale = v.magnification
-                        }.onEnded { _ in previousScale = 1 }
-                            .exclusively(
-                                before: DragGesture(minimumDistance: 6).onChanged { v in
-                                    let d = v.translation
-                                    c.view.pan(
-                                        CGSize(
-                                            width: d.width - translation.width,
-                                            height: d.height - translation.height), in: g.size, content: content
-                                    )
-                                    translation = d
-                                }.onEnded { _ in translation = .zero }
-                            )
-                            .exclusively(
-                                before: SpatialTapGesture().onEnded { v in
-                                    if stamp == c.gestures,
-                                        let input = c.view.hit(v.location, in: g.size, content: content)
-                                    {
-                                        c.send(input)
-                                    }
-                                }))
+                    TouchPad(client: c, compact: false, display: content)
+                        .frame(width: g.size.width, height: g.size.height)
+                        .onChange(of: g.size, initial: true) { _, size in c.displayArea = size }
+                        .accessibilityLabel("Mac display")
+                }.frame(width: g.size.width, height: g.size.height).clipped()
             }
         }
     }

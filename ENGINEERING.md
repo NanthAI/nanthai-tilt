@@ -15,6 +15,12 @@ Run these in the project directory on Apple silicon with the macOS 27.2 command-
 
 The tests use synthetic pixels with known colours, an actual VideoToolbox encode and decode, QR generation and decoding, PCM conversion, a stub speaker, a simulated screen catalog and isolated loopback connections. One test uses the production Client against a scripted peer. Another enrols the production Client with two production Host instances using empty capture catalogs. The suite checks an incorrect TLS key, approval number agreement, credential rotation, a large stale packet, frame credits, stale control rejection, draft isolation, ten stream changes, ten host switches and revocation. Input is inspected as messages. The test cannot establish that macOS accepted an event or that a Duo rendered the picture.
 
+## Touch input
+
+The Duo uses the available keyboard height in each pose. Like Scribe’s [key resolver](https://github.com/thevarsek/nanthai-scribe/blob/main/iOS/Keyboard/TypingKeyResolver.swift) and [touch tracker](https://github.com/thevarsek/nanthai-scribe/blob/main/iOS/Keyboard/TypingTouchTracker.swift), Tilt separates visible caps from hit areas and preserves touch-down order. Direct typing has no language model or text history. Repeat is limited to unmodified character deletion because the remote text context is unknown.
+
+The full-screen picture and both trackpad sizes share one gesture classifier. Lifting fingers after a scroll or a swipe cannot start a pointer movement. One swipe sends one Control–arrow shortcut. Pinching changes the local viewport. The existing wire messages and saved quality strings are compatible with 0.2.2.
+
 ## Design and onboarding
 
 Both apps use [Edge’s NanthPrimary](https://github.com/thevarsek/nanthai-edge/blob/main/NanthAi-Edge/NanthAi-Edge/Assets.xcassets/NanthPrimary.colorset/Contents.json) (#FF6B3D) for primary fills on white and [Scribe’s compiled coral](https://github.com/thevarsek/nanthai-scribe/blob/main/Sources/ScribeUI/Brand.swift) (#FF7A59) on dark surfaces. Tilt chooses between them by appearance. Edge defaults to its orange in both appearances. [Scribe on iOS](https://github.com/thevarsek/nanthai-scribe/blob/main/iOS/App/ScribeApp.swift) and [Mac onboarding](https://github.com/thevarsek/nanthai-scribe/blob/main/Sources/ScribeMac/Onboarding.swift) use Brand.coral. Remote controls stay dark even when onboarding uses a light appearance.
@@ -42,7 +48,7 @@ A big-endian length prefixes a typed packet. The Mac accepts only bounded contro
 
 | Quality | Long side | Target frame rate | Video bitrate target |
 | --- | --- | --- | --- |
-| Travel | 960 px | 12 fps | 0.75 Mbps |
+| Low bandwidth | 960 px | 12 fps | 0.75 Mbps |
 | Balanced | 1440 px | 24 fps | 2.4 Mbps |
 | Sharp | 1920 px | 30 fps | 5 Mbps |
 

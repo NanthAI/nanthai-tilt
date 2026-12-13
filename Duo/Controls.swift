@@ -4,75 +4,105 @@ import UIKit
 struct TouchPad: UIViewRepresentable {
     let client: Client
     let compact: Bool
-    func makeUIView(context: Context) -> UIView {
-        let surface = UIView()
-        surface.backgroundColor = .clear
+    var display: CGSize? = nil
+
+    func makeUIView(context: Context) -> Surface {
+        let surface = Surface(frame: .zero)
         surface.isMultipleTouchEnabled = true
-        let c = context.coordinator
-        let tap = UITapGestureRecognizer(target: c, action: #selector(Driver.tap(_:)))
-        let secondary = UITapGestureRecognizer(target: c, action: #selector(Driver.secondary))
-        secondary.numberOfTouchesRequired = 2
-        let pan = UIPanGestureRecognizer(target: c, action: #selector(Driver.pan(_:)))
-        pan.maximumNumberOfTouches = 2
-        tap.require(toFail: pan)
-        secondary.require(toFail: pan)
-        [tap, secondary, pan].forEach { surface.addGestureRecognizer($0) }
-        surface.accessibilityLabel = compact ? "Expand trackpad" : "Trackpad"
+        surface.client = client
+        surface.stamp = client.gestures
+        surface.compact = compact
+        surface.display = display
         return surface
     }
-    func updateUIView(_ uiView: UIView, context: Context) {}
-    func makeCoordinator() -> Driver { Driver(client, compact) }
-    final class Driver: NSObject {
-        let c: Client
-        let compact: Bool
-        let stamp: UUID
-        var scroll = false
-        init(_ c: Client, _ compact: Bool) {
-            self.c = c
-            self.compact = compact
-            self.stamp = c.gestures
-        }
-        @objc func tap(_ recognizer: UITapGestureRecognizer) {
-            guard stamp == c.gestures else { return }
-            if compact {
-                c.expanded = true
-                c.cancelGesture()
-            } else if c.drag {
-                c.cancelGesture()
-            } else {
-                c.send(.click(false))
-            }
-        }
-        @objc func secondary() {
-            guard stamp == c.gestures else { return }
-            if compact {
-                c.expanded = true
-                c.cancelGesture()
-            } else {
-                c.send(.click(true))
-            }
-        }
-        @objc func pan(_ p: UIPanGestureRecognizer) {
-            guard stamp == c.gestures else { return }
-            if p.state == .cancelled || p.state == .failed {
+    func updateUIView(_ surface: Surface, context: Context) {
+        surface.display = display
+    }
+
+    final class Surface: UIView {
+        weak var client: Client?
+        var stamp = UUID()
+        var compact = false
+        var display: CGSize?
+        private var fingers = Set<UITouch>()
+        private var motion = TrackpadMotion()
+        private var positions: [CGPoint] { fingers.map { $0.location(in: self) } }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let c = client, c.gestures == stamp else { return }
+            fingers.formUnion(touches)
+            if c.drag && fingers.count > 1 {
                 c.cancelGesture()
                 return
             }
-            if p.state == .began { scroll = false }
-            if p.numberOfTouches >= 2 { scroll = true }
-            let d = p.translation(in: p.view)
-            p.setTranslation(.zero, in: p.view)
-            if scroll {
-                c.send(.scroll(d.x * 2, d.y * 2))
-            } else {
-                let speed = p.velocity(in: p.view)
-                let gain = 1.1 + min(3, hypot(speed.x, speed.y) / 500)
-                c.send(.move(d.x * gain, d.y * gain))
+            motion.begin(positions, at: event?.timestamp ?? ProcessInfo.processInfo.systemUptime)
+        }
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+            processMotion(event)
+        }
+        private func processMotion(_ event: UIEvent?) {
+            guard let c = client, c.gestures == stamp, !c.lagging else { return }
+            let t = event?.timestamp ?? ProcessInfo.processInfo.systemUptime
+            for effect in motion.move(positions, at: t, dragging: c.drag, viewOnly: !c.interactive) {
+                apply(effect, to: c)
             }
-            if p.state == .ended && c.drag { c.cancelGesture() }
+        }
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let c = client, c.gestures == stamp else { return }
+            // A fast flick may arrive with its last displacement only at lift.
+            processMotion(event)
+            fingers.subtract(touches)
+            let t = event?.timestamp ?? ProcessInfo.processInfo.systemUptime
+            let effect = motion.end(remaining: fingers.count, at: t)
+            if c.drag {
+                c.cancelGesture()
+                return
+            }
+            if let effect { apply(effect, to: c) }
+        }
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+            fingers.removeAll()
+            motion = TrackpadMotion()
+            if let c = client, c.gestures == stamp, c.drag { c.cancelGesture() }
+        }
+
+        private func apply(_ effect: TrackpadMotion.Effect, to c: Client) {
+            switch effect {
+            case .startDrag:
+                guard c.canInput else { return }
+                c.send(.drag(true))
+                c.drag = true
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            case .input(let input): c.send(input)
+            case .tap(let p):
+                if compact {
+                    c.expanded = true
+                    c.cancelGesture()
+                } else if let display {
+                    if let input = c.view.hit(p, in: bounds.size, content: display) { c.send(input) }
+                } else {
+                    c.send(.click(false))
+                }
+            case .pan(let d):
+                if let display { c.view.pan(d, in: bounds.size, content: display) }
+            case .zoom(let factor, let from, let to):
+                if let display {
+                    c.view.pinch(factor, from: from, to: to, in: bounds.size, content: display)
+                } else if let image = c.picture.image, c.displayArea != .zero {
+                    // Pinches on the separate pad start at the centre of the picture.
+                    let centre = CGPoint(x: c.displayArea.width / 2, y: c.displayArea.height / 2)
+                    let next = CGPoint(x: centre.x + to.x - from.x, y: centre.y + to.y - from.y)
+                    c.view.pinch(
+                        factor, from: centre, to: next, in: c.displayArea,
+                        content: CGSize(width: image.width, height: image.height))
+                } else {
+                    c.view.scale(factor)
+                }
+            }
         }
     }
 }
+
 struct Composer: View {
     @Binding var draft: String
     let name: String

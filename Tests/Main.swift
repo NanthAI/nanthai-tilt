@@ -28,6 +28,8 @@ func waitFor(_ description: String, seconds: Double = 5, until: () -> Bool) {
 }
 func units() throws {
     paletteChecks()
+    keyboardChecks()
+    gestureChecks()
     var practice = PracticeState()
     let start = practice.position
     practice.slide(CGSize(width: 100, height: 50), from: start, within: .zero)

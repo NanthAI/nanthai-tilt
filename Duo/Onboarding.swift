@@ -55,7 +55,7 @@ struct Macs: View {
     @Local private var paste = false
     @Local private var pasted = ""
     @Local private var cameraIssue = ""
-    @Local private var travel = false
+    @Local private var remoteAccess = false
     @Local private var help = false
     @Local private var localHelp = false
     @Local private var selected: UUID?
@@ -83,7 +83,7 @@ struct Macs: View {
             .onChange(of: cover) { _, closed in
                 if closed {
                     clearEntry()
-                    travel = false
+                    remoteAccess = false
                     help = false
                     editing = nil
                     confirm = nil
@@ -93,7 +93,7 @@ struct Macs: View {
             .onChange(of: c.busy) { old, new in
                 if old && !new && !c.connected && c.retryMac != nil { step = .welcome }
             }
-            .sheet(isPresented: $travel) { TravelSetup(c: c, cover: cover) }
+            .sheet(isPresented: $remoteAccess) { RemoteAccessSetup(c: c, cover: cover) }
             .sheet(isPresented: $help) { Tips(c: c) }
             .alert(
                 "Add a network address",
@@ -158,7 +158,7 @@ struct Macs: View {
                     .accessibilityHidden(true)
                 TiltHeading(
                     "Start on your Mac.",
-                    "Connect both devices to the same Wi-Fi. You can set up access away from home later.")
+                    "Connect both devices to the same Wi-Fi. You can set up remote access later.")
             }
         } actions: {
             VStack(spacing: 16) {
@@ -287,12 +287,12 @@ struct Macs: View {
             }
         } actions: {
             Button {
-                travel = true
+                remoteAccess = true
             } label: {
                 HStack {
                     Instruction(
-                        symbol: "airplane", title: "Before you leave",
-                        text: "Set up Tailscale and test each Mac on mobile data.")
+                        symbol: "network", title: "Remote access",
+                        text: "Use Tailscale to connect from another network.")
                     Image(systemName: "chevron.right").foregroundStyle(TiltInk.note)
                 }.tiltPanel()
             }.buttonStyle(.plain)
@@ -312,7 +312,7 @@ struct Macs: View {
             }.accessibilityHint(cover ? "Select this Mac for later" : "Connect to this Mac")
             Menu {
                 if !cover {
-                    Button("Test via Tailscale", systemImage: "airplane") { c.connect(mac, away: true) }
+                    Button("Test via Tailscale", systemImage: "point.3.connected.trianglepath.dotted") { c.connect(mac, away: true) }
                 }
                 Button("Add network address", systemImage: "network") {
                     address = ""
@@ -327,7 +327,7 @@ struct Macs: View {
     }
 }
 
-struct TravelSetup: View {
+struct RemoteAccessSetup: View {
     @ObservedObject var c: Client
     var cover: Bool
     @Environment(\.dismiss) private var dismiss
@@ -335,8 +335,8 @@ struct TravelSetup: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Kicker("Access away from home")
-                    TravelGuide()
+                    Kicker("Tailscale")
+                    RemoteAccessGuide()
                     if let url = URL(
                         string:
                             "https://tailscale.com/docs/features/access-control/device-management/how-to/set-up"
@@ -367,7 +367,7 @@ struct TravelSetup: View {
                     }
                 }.frame(maxWidth: 500).padding(20)
             }.frame(maxWidth: .infinity).background(TiltInk.canvas)
-                .navigationTitle("Before you leave").navigationBarTitleDisplayMode(.inline)
+                .navigationTitle("Remote access").navigationBarTitleDisplayMode(.inline)
                 .toolbar { Button("Done") { dismiss() } }
         }
     }
@@ -385,14 +385,25 @@ struct Tips: View {
                     Text("Practice here stays on your Duo.").font(.footnote).foregroundStyle(TiltInk.note)
                     VStack(spacing: 20) {
                         Instruction(
-                            symbol: "hand.draw", title: "Move and click",
-                            text:
-                                "Slide one finger, then tap to click. Two fingers scroll or tap for a right-click. Choose Drag, move, then lift to release."
+                            symbol: "hand.draw", title: "Point and click",
+                            text: "Slide one finger on the picture or trackpad to move the pointer. Tap the picture to click there, or tap the trackpad to click at the pointer. For a drag, position the pointer first. Hold one finger still for a moment, slide, then lift."
                         )
                         Instruction(
                             symbol: "rectangle.expand.vertical", title: "Get a closer look",
                             text:
-                                "Pinch the picture to zoom and drag to reframe. Tap the picture to click directly. Choose Fit to reset."
+                                "Pinch to zoom on either surface. Slide both fingers during the pinch to reframe. Choose Fit to reset."
+                        )
+                        Instruction(
+                            symbol: "hand.tap", title: "Use two fingers",
+                            text: "Slide to scroll in either direction. Tap to right-click at the pointer."
+                        )
+                        Instruction(
+                            symbol: "rectangle.3.group", title: "Swipe with three fingers",
+                            text: "Swipe left or right to switch Spaces, up for Mission Control or down for app windows. These use your Mac’s standard Control–arrow shortcuts."
+                        )
+                        Instruction(
+                            symbol: "text.cursor", title: "Edit text",
+                            text: "Double-tap Shift for Caps Lock. Hold Delete to repeat. Hold the space bar and slide left or right to move the text cursor."
                         )
                         Instruction(
                             symbol: "keyboard", title: "Make room for the trackpad",

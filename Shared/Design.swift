@@ -283,7 +283,7 @@ struct PrepareMac: View {
     }
 }
 
-struct TravelGuide: View {
+struct RemoteAccessGuide: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Instruction(
@@ -297,9 +297,9 @@ struct TravelGuide: View {
                     "Leave Tilt Mac sharing. A locked or sleeping Mac can’t be controlled. Keep your usual lock settings and a backup way to connect."
             )
             Instruction(
-                symbol: "antenna.radiowaves.left.and.right", title: "Try mobile data",
+                symbol: "antenna.radiowaves.left.and.right", title: "Test another network",
                 text:
-                    "Turn off Wi-Fi on the Duo. Test each Mac, open a blank document and check that you can type."
+                    "Switch the Duo to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document."
             )
         }.tiltPanel(20)
     }

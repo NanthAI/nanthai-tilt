@@ -2,7 +2,7 @@
 
 Tilt turns an iPhone Duo into a remote screen, keyboard and trackpad for your Mac. It mirrors your existing desktop or a window, with controls below the fold. Pair on your local network and use an existing Tailscale network for remote access.
 
-**0.2.2 · Private development build.** Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
+**0.2.3 · Private development build.** Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
 
 ## First run
 
@@ -15,10 +15,10 @@ Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.h
 | Check | Result |
 | --- | --- |
 | Mac companion | Built for Apple silicon with the command-line SDK. Local ad-hoc signature verified. |
-| Duo client | Xcode 27.2 built the unsigned iPhone and Simulator targets. A standard Xcode build ran on the iPhone Duo simulator. |
-| Automated suite | 176 checks passed, including 33 palette checks. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
+| Duo client | Xcode 27.2 built the unsigned iPhone and Simulator targets. The earlier 0.2.2 build also ran on the iPhone Duo simulator. |
+| Automated suite | 274 checks passed, including keyboard and gesture coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
 | Project | Both schemes, build file references, source membership and property lists checked. Xcode also built the unsigned Mac target. |
-| Live environment | No real desktop capture, input injection, mic use, production pairing, network exposure or changes to system permissions were required. |
+| Live environment | The 0.2.2 build paired a physical Duo with a Mac mini and streamed the main display. Signed 0.2.3 builds installed on both devices. The Mac retained its pairing. The new gestures still need hands-on testing. |
 
 The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the provisional prefix `tech.nanthai.tilt`. Signing team and artwork are intentionally unset.
 
@@ -26,7 +26,7 @@ The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift 
 
 On iOS 27.2, build `24B91016s` supplies the iPhone Duo runtime. Build `24B8117` supports other phones and tablets. Check the supported device types with `xcrun simctl list runtimes -j` before downloading a runtime. Run the Tilt scheme with normal Simulator signing. The unsigned builds from `Scripts/check-xcode.sh` are compile checks. Installing one directly caused a Keychain access error.
 
-In Device Hub the closed display showed the Mac list, and opening revealed the practice screen. A practice click changed the heading to “You’ve got it.” The setup steps led to the scan and paste options. The paste screen survived opening and rotation, and closing the phone hid it. Pairing and remote control on a physical Duo still need verification.
+In Device Hub the closed display showed the Mac list, and opening revealed the practice screen. A practice click changed the heading to “You’ve got it.” The setup steps led to the scan and paste options. The paste screen survived opening and rotation, and closing the phone hid it. The new touch handling is covered by synthetic tests. Repeat the checks below on hardware.
 
 ## Run on your own devices
 
@@ -47,24 +47,26 @@ In Device Hub the closed display showed the Mac list, and opening revealed the p
 ## First physical session
 
 - **Laptop** uses the horizontal fold. Fully open portrait keeps the desktop above the controls. Flat landscape gives the desktop the full area with a keyboard button. A vertical fold uses a basic side-by-side fallback. Closing the hinge should hide the desktop and require a new selection.
-- **Trackpad** moves the pointer. Tap to click, use a two-finger tap for secondary click and two fingers to scroll. Tap Drag, move, then lift to release. Pinch the picture to zoom, pan to reframe and tap a location to click. Fit resets framing.
-- **Keyboard** uses an iOS-style custom layout. Slide on the narrow pad to move the pointer. A tap expands it without clicking. A subsequent tap clicks. The Keyboard button restores the keys. **Keys** provides one-shot Mac modifiers, navigation and Return. The physical key mapping assumes a US-style Mac keyboard.
+- **Trackpad and desktop** both move the pointer with one finger. Tap the trackpad to click at the pointer or tap the picture to click at a location. To drag, place the pointer first, hold for a moment, slide and lift. The Drag button is also available.
+- **Two fingers** scroll in either direction or tap for a secondary click. Pinch to zoom the local view and move the pinch to reframe. Fit resets framing.
+- **Three fingers** swipe left or right for Spaces, up for Mission Control and down for app windows. These send the default macOS Control–arrow shortcuts. Custom Mac settings and focus can change the result.
+- **Keyboard** accepts overlapping taps and lets you slide to another letter before lifting. Double-tap Shift to lock capitals, hold Delete to repeat, or hold Space and slide to move the insertion point. Choose 123 then #+= for symbols. Slide on the narrow pad to move the pointer. A tap expands it without clicking. A subsequent tap clicks. The Keyboard button restores the keys. **Keys** provides one-shot Mac modifiers, navigation and Return. The physical key mapping assumes a US-style Mac keyboard.
 - **Write** lets the system keyboard handle composition and dictation. Tap Done to review, then Insert. Replace line breaks and tabs explicitly before insertion. Inspect the Mac before pressing Return. Insertion is a request, with no automatic retry or guarantee that an app accepted the text. Avoid passwords and destructive commands during the trial.
 - **Listen** starts muted. Allow audio on the Mac first, then use the speaker icon. All captured apps can be audible, including in Window mode. The Mac speakers are unchanged. Switching machines or displays resets listening. The phone microphone is not routed into macOS.
 
-## Travel checklist
+## Remote access checklist
 
-Check each Mac separately. A listed Tailscale device is insufficient evidence of remote control. Use a separate fallback for the trip until a session survives the actual travel conditions.
+Check each Mac separately. A listed Tailscale device is insufficient evidence of remote control. Keep a separate way to connect until you have tested the networks you plan to use.
 
-- [ ] No other keyboard or pointing activity on the Mac. Open a blank TextEdit document. Move, click, right-click, scroll, drag and release. Verify that Copy, Paste, Undo, arrows, Shift and Command work.
+- [ ] No other keyboard or pointing activity on the Mac. Open a blank TextEdit document. Move, click, right-click, scroll, drag and release. Verify that Copy, Paste, Undo, arrows, Shift and Command work. Try three-finger swipes on both the picture and the pad. Type quickly with both thumbs and test holding Space and Delete.
 - [ ] Enter a safe phrase with dictation. Check emoji, punctuation and multiple lines. Insert once and verify that no Return appears. Test the real agent field only after TextEdit.
 - [ ] Switch displays and focus a window. Move or close that window. Confirm input stops when the target is no longer valid. Change another monitor's resolution and repeat.
 - [ ] Expand the pad, arm Shift, start a drag and fold or rotate. Repeat with a draft and with the system keyboard. Expect no stray click, text, modifier or held mouse. Test portrait, flat landscape, a narrow split window, the cover and the inner camera region.
 - [ ] Switch ten times between the mini and MacBook. Check the name, picture, saved framing and draft before each input. Disconnect mid-drag and reconnect. Confirm no replay and no audio from the previous Mac.
 - [ ] Turn off Wi-Fi on the phone. In each Mac's menu choose **Test via Tailscale**. If needed, add the Mac's Tailscale IPv4 address or full `.ts.net` name. The test restricts destinations by address. It cannot certify the underlying VPN or mobile route. Confirm only after seeing the text on that Mac. Results are per Mac for the current app run.
-- [ ] Check listening with an agent reply, mute, headphones and a disconnect. Test dictation and Scribe separately. Test Travel quality in poor reception.
+- [ ] Check listening with an agent reply, mute, headphones and a disconnect. Test dictation and Scribe separately. Test Low bandwidth quality in poor reception.
 - [ ] Try a display that has turned off while the Mac is still awake and unlocked. Use **Wake Mac display**. Repeat after ordinary lock, system sleep and the MacBook's intended lid/power arrangement. The optional keep-awake control only requests prevention of idle system sleep while sharing. It does not remove the normal lock, wake a sleeping computer, bypass FileVault or restart Tilt after a reboot.
 
-**Known limits.** A locked or sleeping host is the main travel blocker. Do not weaken the lock to work around it. Adaptive virtual displays, a virtual Mac microphone, remote unlock, full system wake, dedicated Scribe changes and final branding are out of this build. Window focus checks are conservative. Physical gestures, accessibility behaviour, camera permissions, actual Keychain storage, Tailscale reachability, audio quality and battery use still need hands-on testing.
+**Known limits.** A locked or sleeping host prevents remote control. Do not weaken the lock to work around it. Adaptive virtual displays, a virtual Mac microphone, remote unlock, full system wake, dedicated Scribe changes and final branding are out of this build. Window focus checks are conservative. Physical gestures, accessibility behaviour, camera permissions, actual Keychain storage, Tailscale reachability, audio quality and battery use still need hands-on testing.
 
 For engineering details see [Implementation and verification](ENGINEERING.md).

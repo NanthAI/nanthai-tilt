@@ -1,0 +1,142 @@
+import Foundation
+
+func keyboardChecks() {
+    for size in [
+        CGSize(width: 340, height: 154), CGSize(width: 608, height: 192), CGSize(width: 912, height: 205),
+    ] {
+        for page in [TypingLayout.Page.letters, .digits, .symbols] {
+            let layout = TypingLayout(size: size, page: page)
+            expect(Set(layout.cells.map(\.id)).count == layout.cells.count, "stable unique keyboard keys")
+            expect(
+                layout.cells.allSatisfy { $0.hit.insetBy(dx: -0.001, dy: -0.001).contains($0.cap) },
+                "key belongs to its hit area")
+            for row in 0..<4 {
+                let y = (CGFloat(row) + 0.5) * size.height / 4
+                let covered = (0..<Int(size.width)).allSatisfy {
+                    layout.key(at: CGPoint(x: CGFloat($0) + 0.5, y: y)) != nil
+                }
+                expect(covered, "no untappable gutters")
+            }
+            if page == .letters {
+                let last = layout.cells.first { $0.id == .delete }!.cap
+                expect(
+                    layout.key(at: CGPoint(x: last.minX - 1, y: last.midY)) == .character("m"),
+                    "M owns gap before Delete")
+                expect(
+                    layout.key(at: CGPoint(x: 0, y: size.height * 0.4)) == .character("a"), "A owns left edge")
+            }
+        }
+    }
+    var keys = KeyTouches<Int>()
+    _ = keys.begin(1, key: .character("a"), x: 0)
+    expect(keys.begin(2, key: .character("b"), x: 0) == .character("a"), "overlap commits earlier tap")
+    expect(
+        keys.finish(2) == .character("b") && keys.finish(1) == nil,
+        "reverse lift cannot transpose or double type")
+    _ = keys.begin(3, key: .character("x"), x: 0)
+    _ = keys.move(3, to: .character("c"), x: 40)
+    expect(keys.finish(3) == .character("c"), "correct by sliding before lift")
+    _ = keys.begin(4, key: .character("m"), x: 0)
+    _ = keys.move(4, to: .enter, x: 40)
+    expect(keys.finish(4) == nil, "no slide into Return")
+    _ = keys.begin(5, key: .delete, x: 0)
+    expect(
+        keys.hold(5) && keys.hold(5) && keys.finish(5) == nil && !keys.hold(5),
+        "delete repeat ends without extra key")
+    _ = keys.begin(6, key: .space, x: 50)
+    expect(
+        keys.hold(6) && keys.move(6, to: nil, x: 25) == -2 && keys.move(6, to: .space, x: 50) == 2,
+        "space scrubs in both directions")
+    expect(keys.finish(6) == nil, "scrub adds no space")
+    _ = keys.begin(7, key: .enter, x: 10)
+    expect(
+        keys.begin(8, key: .character("z"), x: 35) == nil && keys.finish(7) == nil,
+        "an overlapping touch cannot submit a command")
+    var typing = TypingState()
+    var mods = Set<Modifier>()
+    func press(_ key: TypingKey, _ time: Double = 1) -> Input? { typing.press(key, mods: &mods, at: time) }
+    expect(
+        press(.shift) == nil && press(.character("z")) == .key("z", [.shift]) && mods.isEmpty, "one-shot Shift")
+    _ = press(.shift, 2)
+    _ = press(.shift, 2.2)
+    expect(
+        typing.locked && press(.character("a")) == .key("a", [.shift])
+            && press(.character("b")) == .key("b", [.shift]), "local Caps Lock")
+    mods = [.command]
+    expect(press(.character("z")) == .key("z", [.command]), "Caps Lock does not turn Undo into Redo")
+    _ = press(.shift, 3)
+    expect(!typing.locked && mods.isEmpty, "tap Shift to unlock")
+    _ = press(.shift, 4)
+    _ = press(.page)
+    expect(mods.isEmpty, "no hidden Shift on number page")
+    _ = press(.symbols)
+    expect(typing.page == .symbols && press(.character("|")) == .insert("|"), "literal shell symbol")
+    mods = [.command]
+    expect(
+        press(.character("+")) == .key("=", [.command, .shift]) && mods.isEmpty,
+        "physical shortcut for shifted symbol")
+    expect(press(.space) == .key("space", []) && typing.page == .letters, "space restores letters")
+    print("PASS · keyboard layout, overlap, correction, holds, modifiers and symbols")
+}
+
+func gestureChecks() {
+    let start = CGPoint(x: 100, y: 90)
+    func contacts(_ count: Int, _ x: CGFloat = 0, _ y: CGFloat = 0) -> [CGPoint] {
+        (0..<count).map { CGPoint(x: start.x + CGFloat($0) * 40 + x, y: start.y + y) }
+    }
+    var pad = TrackpadMotion()
+    pad.begin([start], at: 0)
+    expect(pad.end(remaining: 0, at: 0.12) == .tap(start), "tap retains display position")
+    pad.begin([start], at: 0)
+    expect(pad.move(contacts(1, 3), at: 0.02).isEmpty, "touch slop")
+    expect(pad.move(contacts(1, 10), at: 0.1) == [.input(.move(13, 0))], "one finger drives pointer")
+    expect(pad.end(remaining: 0, at: 0.12) == nil, "movement never clicks")
+    pad.begin([start], at: 0)
+    expect(pad.move(contacts(1, 12), at: 0.4).first == .startDrag, "hold before sliding starts drag")
+    expect(pad.move(contacts(1, 16), at: 0.5).count == 1, "only one drag start")
+    _ = pad.end(remaining: 0, at: 0.6)
+    pad.begin(contacts(2), at: 0)
+    expect(
+        pad.end(remaining: 1, at: 0.08) == nil && pad.end(remaining: 0, at: 0.1) == .input(.click(true)),
+        "two-finger tap right-clicks once")
+    pad.begin(contacts(2), at: 0)
+    expect(pad.move(contacts(2, 9, -11), at: 0.1) == [.input(.scroll(18, -22))], "two-axis scroll")
+    _ = pad.end(remaining: 1, at: 0.2)
+    expect(
+        pad.move(contacts(1, 60), at: 0.3).isEmpty && pad.end(remaining: 0, at: 0.32) == nil,
+        "lifting one finger never moves or taps")
+    pad.begin(contacts(2), at: 0)
+    let mid = CGPoint(x: 120, y: 90)
+    expect(
+        pad.move([CGPoint(x: 80, y: 90), CGPoint(x: 160, y: 90)], at: 0.1) == [.zoom(2, mid, mid)],
+        "pinch never scrolls")
+    _ = pad.end(remaining: 0, at: 0.2)
+    pad.begin(contacts(2), at: 0)
+    _ = pad.move(contacts(2, 0, 20), at: 0.1)
+    pad.begin(contacts(3), at: 0.2)
+    expect(
+        pad.move(contacts(3, 70), at: 0.25).isEmpty && pad.end(remaining: 0, at: 0.3) == nil,
+        "late third finger cannot promote scrolling to a shortcut")
+    var view = Viewport()
+    let size = CGSize(width: 400, height: 300)
+    view.pinch(2, from: mid, to: mid, in: size, content: size)
+    expect(view.hit(mid, in: size, content: size) == .point(0.3, 0.3, false), "keep content under pinch centre")
+    for (x, y, key) in [(-60, 0, "right"), (60, 0, "left"), (0, -60, "up"), (0, 60, "down")] {
+        for n in 1...3 { pad.begin(contacts(n), at: 0) }
+        expect(
+            pad.move(contacts(3, CGFloat(x), CGFloat(y)), at: 0.1) == [.input(.key(key, [.control]))],
+            "three-finger \(key)")
+        expect(
+            pad.move(contacts(3, 90), at: 0.2).isEmpty && pad.end(remaining: 0, at: 0.3) == nil,
+            "one shortcut per swipe")
+    }
+    pad.begin(contacts(3), at: 0)
+    expect(
+        pad.move(contacts(3, 60, 60), at: 0.1).isEmpty && pad.end(remaining: 0, at: 0.2) == nil,
+        "ignore ambiguous diagonal")
+    pad.begin(contacts(1), at: 0)
+    expect(
+        pad.move(contacts(1, 10), at: 0.6, viewOnly: true) == [.pan(CGSize(width: 10, height: 0))],
+        "view-only pans without dragging")
+    print("PASS · taps, pointer, drag, scroll, anchored zoom and three-finger shortcuts")
+}

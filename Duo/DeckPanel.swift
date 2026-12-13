@@ -2,7 +2,6 @@ import SwiftUI
 
 struct DeckPanel: View {
     @ObservedObject var c: Client
-    @Local var numbers = false
     @Local var composing = false
     var body: some View {
         VStack(spacing: 5) {
@@ -11,7 +10,7 @@ struct DeckPanel: View {
                 strip.id(c.gestures)
                 switch c.deck {
                 case .type where !c.expanded:
-                    letters.id(c.gestures)
+                    TypingKeyboard(c: c).id(c.gestures)
                     pad(true).frame(height: 44)
                 case .keys: special.id(c.gestures)
                 default: pad(false)
@@ -57,7 +56,7 @@ struct DeckPanel: View {
             } else {
                 key("esc") { c.press("esc") }
                 key("tab") { c.press("tab") }
-                mod(.shift)
+                mod(c.deck == .type && !c.expanded ? .control : .shift)
                 mod(.command)
                 chord("Copy", "c")
                 chord("Paste", "v")
@@ -65,33 +64,6 @@ struct DeckPanel: View {
             }
             key(c.shortcuts ? "Back" : "More", c.shortcuts) { c.shortcuts.toggle() }
         }.frame(height: 40).font(.system(.subheadline, design: .monospaced, weight: .medium))
-    }
-    var letters: some View {
-        let rows = numbers ? ["1234567890", "-/:;()$&@", ".,?!'"] : ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
-        return VStack(spacing: 5) {
-            ForEach(0..<3, id: \.self) { row in
-                HStack(spacing: 5) {
-                    if row == 2 { mod(.shift) }
-                    ForEach(rows[row].map(String.init), id: \.self) { s in
-                        key(c.mods.contains(.shift) ? s.uppercased() : s) {
-                            if numbers && (c.mods.isEmpty || !s.allSatisfy({ $0.isNumber })) {
-                                c.send(.insert(s))
-                                c.mods = []
-                            } else {
-                                c.press(s)
-                            }
-                        }
-                    }
-                    if row == 2 { key("⌫") { c.press("delete") } }
-                }.padding(.horizontal, row == 1 ? 18 : 0)
-            }
-            HStack(spacing: 5) {
-                key(numbers ? "ABC" : "123") { numbers.toggle() }.frame(maxWidth: 85)
-                mod(.option).frame(maxWidth: 54)
-                key("space") { c.press("space") }
-                key("return") { c.press("return") }.frame(maxWidth: 110)
-            }
-        }.font(.title3)
     }
     var special: some View {
         VStack(spacing: 6) {

@@ -38,7 +38,7 @@ import SwiftUI
                         TiltInk.action)
                     TiltHeading(
                         "Start on your Mac.",
-                        "Connect both devices to the same Wi-Fi. You can set up access away from home later.")
+                        "Connect both devices to the same Wi-Fi. You can set up remote access later.")
                     PrepareMac()
                     Button("I can see the code") {}.buttonStyle(TiltAction())
                     Text("Where do I get Tilt Mac?").tiltLink()
@@ -94,17 +94,17 @@ import SwiftUI
                     Label("Pair another Mac", systemImage: "plus").tiltLink()
                     HStack {
                         Instruction(
-                            symbol: "airplane", title: "Before you leave",
-                            text: "Set up Tailscale and test each Mac on mobile data.")
+                            symbol: "network", title: "Remote access",
+                            text: "Use Tailscale to connect from another network.")
                         Image(systemName: "chevron.right").foregroundStyle(TiltInk.note)
                     }.tiltPanel()
                 }
             }
             try render("Travel" + suffix, 405, scheme: scheme) {
                 VStack(alignment: .leading, spacing: 18) {
-                    Kicker("Access away from home")
-                    Text("Before you leave").font(.system(.title, design: .monospaced, weight: .bold))
-                    TravelGuide()
+                    Kicker("Tailscale")
+                    Text("Remote access").font(.system(.title, design: .monospaced, weight: .bold))
+                    RemoteAccessGuide()
                     Text("Tailscale setup guide ↗").foregroundStyle(TiltInk.link)
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Mac mini").font(.headline)

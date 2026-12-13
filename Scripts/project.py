@@ -42,13 +42,13 @@ for platform, title in [("Mac","Tilt Mac"),("Duo","Tilt")]:
     mac = platform=="Mac"
     info = dict(CFBundleName="$(PRODUCT_NAME)",CFBundleDisplayName=title,
         CFBundleExecutable="$(EXECUTABLE_NAME)",CFBundleIdentifier="$(PRODUCT_BUNDLE_IDENTIFIER)",
-        CFBundlePackageType="APPL", CFBundleShortVersionString="0.2.2",CFBundleVersion="4",
+        CFBundlePackageType="APPL", CFBundleShortVersionString="0.2.3",CFBundleVersion="5",
         CFBundleDevelopmentRegion="en",CFBundleInfoDictionaryVersion="6.0",
         NSLocalNetworkUsageDescription="Tilt connects your Duo and your paired Macs over your local network.",
         NSBonjourServices=["_nanthaitilt._tcp"])
     settings = dict(SWIFT_VERSION="5.0",PRODUCT_NAME=title,PRODUCT_BUNDLE_IDENTIFIER="tech.nanthai.tilt."+platform.lower(),
         INFOPLIST_FILE="Config/"+platform+".plist",GENERATE_INFOPLIST_FILE="NO",CODE_SIGN_STYLE="Automatic",
-        SDKROOT="macosx" if mac else "iphoneos",CURRENT_PROJECT_VERSION="4",MARKETING_VERSION="0.2.2",
+        SDKROOT="macosx" if mac else "iphoneos",CURRENT_PROJECT_VERSION="5",MARKETING_VERSION="0.2.3",
         ENABLE_USER_SCRIPT_SANDBOXING="YES")
     if mac:
         settings.update(MACOSX_DEPLOYMENT_TARGET="15.0",ENABLE_HARDENED_RUNTIME="YES",ENABLE_APP_SANDBOX="NO")

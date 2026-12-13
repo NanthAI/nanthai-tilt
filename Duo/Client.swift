@@ -73,6 +73,7 @@ final class Client: ObservableObject {
         checks[id]?.confirmed = true
     }
     let picture = Picture()
+    var displayArea: CGSize = .zero
     private var vault: Vault
     private let loopbackOnly: Bool
     private var browser: NWBrowser?

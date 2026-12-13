@@ -80,7 +80,7 @@ struct Setup: View {
                                     ).monospaced().textSelection(.enabled)
                                 }
                                 Text(
-                                    "For away access, run Test via Tailscale on your Duo before leaving. Locking this Mac ends the session."
+                                    "To check remote access, choose Test via Tailscale on your Duo. Locking this Mac ends the session."
                                 ).foregroundStyle(TiltInk.note)
                                 Button("Forget Duo", role: .destructive) { confirm = true }
                                     .confirmationDialog(

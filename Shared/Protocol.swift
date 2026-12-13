@@ -58,6 +58,9 @@ enum Quality: String, Codable, CaseIterable {
     case travel = "Travel"
     case balanced = "Balanced"
     case sharp = "Sharp"
+
+    // Preserve the existing wire value and saved per-Mac preference.
+    var label: String { self == .travel ? "Low bandwidth" : rawValue }
     var pixels: Int {
         switch self {
         case .travel: 960

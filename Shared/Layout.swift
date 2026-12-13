@@ -57,6 +57,16 @@ struct Viewport: Codable, Equatable {
             y = 0
         }
     }
+    mutating func pinch(_ factor: CGFloat, from: CGPoint, to: CGPoint, in size: CGSize, content: CGSize) {
+        let old = rect(size, content)
+        guard old.width > 0, old.height > 0 else { return }
+        let u = (from.x - old.minX) / old.width
+        let v = (from.y - old.minY) / old.height
+        scale(factor)
+        let new = rect(size, content)
+        pan(CGSize(width: to.x - (new.minX + u * new.width),
+                   height: to.y - (new.minY + v * new.height)), in: size, content: content)
+    }
     func hit(_ point: CGPoint, in size: CGSize, content: CGSize) -> Input? {
         let r = rect(size, content)
         guard r.contains(point), r.width > 0, r.height > 0 else { return nil }
