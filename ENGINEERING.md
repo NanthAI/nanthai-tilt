@@ -19,7 +19,7 @@ The tests use synthetic pixels with known colours, an actual VideoToolbox encode
 
 The account holder classifies Tilt’s current iOS encryption as **exempt from App Store Connect encryption documentation**. Tilt uses Apple’s Network and Security frameworks for TLS and Apple CryptoKit for the encrypted channel described below. The app supplies its own pairing protocol and uses the system implementations of the cryptographic algorithms.
 
-For version 1.0 build 17, the declaration was recorded directly in App Store Connect as `usesNonExemptEncryption = false`. For subsequent builds, `Scripts/project.py` writes the Boolean `ITSAppUsesNonExemptEncryption = false` into `Config/Duo.plist`. The project check verifies that setting. This declaration leaves encryption enabled. Review it when changing the protocol, cryptographic dependencies or their implementation.
+For iOS 1.0 builds 16 and 17, the declaration was recorded directly in App Store Connect as `usesNonExemptEncryption = false`. For subsequent builds, `Scripts/project.py` writes the Boolean `ITSAppUsesNonExemptEncryption = false` into `Config/Duo.plist`. The project check verifies that setting. This declaration leaves encryption enabled. Review it when changing the protocol, cryptographic dependencies or their implementation.
 
 See [Apple’s Info.plist reference](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) and [encryption documentation table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/).
 

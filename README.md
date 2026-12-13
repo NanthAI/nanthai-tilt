@@ -2,7 +2,9 @@
 
 Tilt turns an iPhone Duo into a remote screen, keyboard and trackpad for your Mac. It mirrors your existing desktop or a window, with controls below the fold. Pair on your local network and use an existing Tailscale network for remote access.
 
-**0.3.0 · Private development build.** Install both signed apps together when you have physical access to the Mac. Version 0.3 uses a new protocol and a separate Keychain account. Older invitations and pairings are ignored. For a clean upgrade, revoke the old pairing from both old apps before replacing them, then pair again. Leave the old builds in place if you need remote access while away.
+**Tilt 1.0** pairs the iOS app (build 17) with the [signed and notarised Mac companion](https://tilt.nanthai.tech/download/mac) (build 16). See [App Store export compliance](ENGINEERING.md#app-store-export-compliance) for the exempt encryption declaration and the setting for future iOS builds.
+
+**Upgrading from a build before 0.3** requires physical access to the Mac. Version 0.3 introduced a new protocol and a separate Keychain account. Earlier invitations and pairings are ignored. For a clean upgrade, revoke the old pairing from both old apps before replacing them, then pair again. Leave the old builds in place if you need remote access while away.
 
 Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
 
@@ -23,7 +25,7 @@ Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.h
 | Desktop shortcuts | On the Mac mini, the build 14 input code opened and closed Mission Control and App Windows. The same live test with build 13’s flags showed no change. This test exercised the host directly. Duo button taps and moving between multiple Spaces still need live checks. |
 | Live environment | Signed 0.3.0 builds on a physical Duo (9) and Mac mini (8) paired via Paste. Both screens showed the same six digits. The Mac confirmed a live connection and remote control permission. Keyboard switching and Scribe handoff still need hands-on testing. |
 
-The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the provisional prefix `tech.nanthai.tilt`. Both targets share the Canopy Fade icon. Select your own signing team in Xcode.
+The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the prefix `tech.nanthai.tilt`. Both targets share the Canopy Fade icon. Select your own signing team in Xcode.
 
 ## Duo simulator check
 
