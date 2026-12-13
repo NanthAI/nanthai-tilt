@@ -18,11 +18,11 @@ Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.h
 | --- | --- |
 | Mac companion | Built and verified with Apple Development signing. An isolated signed test exercised Keychain creation, readback and removal. |
 | Duo client | Xcode 27.2 built the signed iPhone target. The earlier 0.2.2 build also ran on the iPhone Duo simulator. |
-| Automated suite | 377 checks passed, including keyboard, gesture and per-Mac draft coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
+| Automated suite | 438 checks passed, including keyboard, gesture and per-Mac draft coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
 | Project | Both schemes, build file references, source membership and property lists checked. Xcode also built the unsigned Mac target. |
 | Live environment | The 0.2.2 build paired a physical Duo with a Mac mini and streamed the main display. Signed 0.2.4 builds installed on both devices. The Mac retained its pairing. 0.3.0 needs hands-on testing, including keyboard switching and Scribe handoff. |
 
-The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the provisional prefix `tech.nanthai.tilt`. Signing team and artwork are intentionally unset.
+The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the provisional prefix `tech.nanthai.tilt`. Both targets share the Canopy Fade icon. Select your own signing team in Xcode.
 
 ## Duo simulator check
 
@@ -37,6 +37,10 @@ In Device Hub the closed display showed the Mac list, and opening revealed the p
 3. Open [Tilt.xcodeproj](Tilt.xcodeproj). In Signing & Capabilities choose the development team for both targets. If an App ID is unavailable, change that target's bundle identifier before granting permissions. Select the **Tilt** scheme and the physical Duo. Use Xcode's normal device trust and development signing flow.
 4. Build the **Tilt Mac** scheme with the same signing team on each Mac. Use a registered Mac and a matching provisioning profile for the protected Keychain. The ad-hoc verification bundle from `Scripts/build-mac.sh` is for compilation checks only.
 5. Launch Tilt Mac. Grant Screen & System Audio Recording for video and Accessibility for input. In the Accessibility pane use the add button if Tilt Mac is absent. Reopen the Mac app if macOS asks. Use **Check access**. Keep standard screen lock enabled.
+
+## Menu bar
+
+Click the Canopy Fade mark and choose **Show Tilt** to reopen the Mac window. A dim mark means sharing is off. A ring means the Mac is listening. An eye means your Duo is connected in view-only mode, and a pointer means it can control this Mac. Use **Stop sharing** in the menu to disconnect.
 
 ## Pair and connect
 
@@ -85,6 +89,6 @@ Check each Mac separately. A listed Tailscale device is insufficient evidence of
 - [ ] Check listening with an agent reply, mute, headphones and a disconnect. Test dictation and Scribe separately. Test Low bandwidth quality in poor reception.
 - [ ] Try a display that has turned off while the Mac is still awake and unlocked. Use **Wake Mac display**. Repeat after ordinary lock, system sleep and the MacBook's intended lid/power arrangement. The optional keep-awake control only requests prevention of idle system sleep while sharing. It does not remove the normal lock, wake a sleeping computer, bypass FileVault or restart Tilt after a reboot.
 
-**Known limits.** A locked or sleeping host prevents remote control. Do not weaken the lock to work around it. Adaptive virtual displays, a virtual Mac microphone, remote unlock, full system wake, dedicated Scribe changes and final branding are out of this build. Window focus checks are conservative. Physical gestures, accessibility behaviour, camera permissions, actual Keychain storage, Tailscale reachability, audio quality and battery use still need hands-on testing.
+**Known limits.** A locked or sleeping host prevents remote control. Do not weaken the lock to work around it. Adaptive virtual displays, a virtual Mac microphone, remote unlock, full system wake, and dedicated Scribe changes are out of this build. Window focus checks are conservative. Physical gestures, accessibility behaviour, camera permissions, actual Keychain storage, Tailscale reachability, audio quality and battery use still need hands-on testing.
 
 For engineering details see [Implementation and verification](ENGINEERING.md).

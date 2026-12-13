@@ -1,0 +1,18 @@
+{
+  "fill": { "solid": "srgb:0.03922,0.04706,0.06275,1.00000" },
+  "groups": [
+    {
+      "name": "Canopy Fade",
+      "layers": [
+        {
+          "name": "Canopy",
+          "image-name": "Canopy.svg",
+          "glass": false
+        }
+      ],
+      "specular": false,
+      "shadow": { "kind": "neutral", "opacity": 0.12 }
+    }
+  ],
+  "supported-platforms": { "squares": "shared" }
+}

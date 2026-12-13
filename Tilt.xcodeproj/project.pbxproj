@@ -220,11 +220,18 @@
 			sourceTree = "<group>";
 			lastKnownFileType = "text.plist.xml";
 		};
+		7DA0AB573617EEF72103FD4F = {
+			isa = "PBXFileReference";
+			path = "Tilt.icon";
+			sourceTree = "<group>";
+			lastKnownFileType = "folder.iconcomposer.icon";
+		};
 		87E89ABB4C1C551FE08D355D = {
 			isa = "PBXGroup";
 			children = (
 				"E91F7DEFE3FA3B99A8754ACF",
 				"535FB5052FB79798B0A93B03",
+				"7DA0AB573617EEF72103FD4F",
 			);
 			path = "Config";
 			sourceTree = "<group>";
@@ -293,6 +300,10 @@
 			isa = "PBXBuildFile";
 			fileRef = "A78FF3CFA857BAA78E3405D3";
 		};
+		6140CDAB6E3F9AE5487B922D = {
+			isa = "PBXBuildFile";
+			fileRef = "7DA0AB573617EEF72103FD4F";
+		};
 		B5345265D778AE3C52C5B376 = {
 			isa = "PBXSourcesBuildPhase";
 			buildActionMask = 2147483647;
@@ -327,6 +338,7 @@
 			isa = "PBXResourcesBuildPhase";
 			buildActionMask = 2147483647;
 			files = (
+				"6140CDAB6E3F9AE5487B922D",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -350,6 +362,7 @@
 				SDKROOT = "macosx";
 				CURRENT_PROJECT_VERSION = "8";
 				MARKETING_VERSION = "0.3.0";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
 				CODE_SIGN_ENTITLEMENTS = "Config/Mac.entitlements";
 				MACOSX_DEPLOYMENT_TARGET = "15.0";
@@ -372,6 +385,7 @@
 				SDKROOT = "macosx";
 				CURRENT_PROJECT_VERSION = "8";
 				MARKETING_VERSION = "0.3.0";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
 				CODE_SIGN_ENTITLEMENTS = "Config/Mac.entitlements";
 				MACOSX_DEPLOYMENT_TARGET = "15.0";
@@ -483,6 +497,10 @@
 			isa = "PBXBuildFile";
 			fileRef = "EC6C2A9DEA191571A03080FF";
 		};
+		6195F2C51D08E1F9826BA574 = {
+			isa = "PBXBuildFile";
+			fileRef = "7DA0AB573617EEF72103FD4F";
+		};
 		D2EF20762EC37ACED8FF573A = {
 			isa = "PBXSourcesBuildPhase";
 			buildActionMask = 2147483647;
@@ -520,6 +538,7 @@
 			isa = "PBXResourcesBuildPhase";
 			buildActionMask = 2147483647;
 			files = (
+				"6195F2C51D08E1F9826BA574",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -543,6 +562,7 @@
 				SDKROOT = "iphoneos";
 				CURRENT_PROJECT_VERSION = "8";
 				MARKETING_VERSION = "0.3.0";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
 				IPHONEOS_DEPLOYMENT_TARGET = "27.1";
 				TARGETED_DEVICE_FAMILY = "1";
@@ -565,6 +585,7 @@
 				SDKROOT = "iphoneos";
 				CURRENT_PROJECT_VERSION = "8";
 				MARKETING_VERSION = "0.3.0";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
 				IPHONEOS_DEPLOYMENT_TARGET = "27.1";
 				TARGETED_DEVICE_FAMILY = "1";

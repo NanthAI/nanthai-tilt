@@ -18,7 +18,7 @@ for gid in obj[root['mainGroup']]['children']:
         continue
     for identifier in group['children']:
         path = Path(group['path']) / obj[identifier]['path']
-        assert path.is_file(), path
+        assert (path / "icon.json").is_file() if path.suffix == ".icon" else path.is_file(), path
         files[identifier] = path
 for tid in root['targets']:
     target = obj[tid]
@@ -29,11 +29,15 @@ for tid in root['targets']:
     assert len(refs)>=2 and all(r.get('BlueprintIdentifier')==tid for r in refs)
     sources = [files[obj[f]['fileRef']] for phase in target['buildPhases']
                if obj[phase]['isa']=='PBXSourcesBuildPhase' for f in obj[phase]['files']]
+    resources = [files[obj[f]['fileRef']] for phase in target['buildPhases']
+                 if obj[phase]['isa']=='PBXResourcesBuildPhase' for f in obj[phase]['files']]
+    assert Path('Config/Tilt.icon') in resources
     expected = [*Path('Shared').glob('*.swift'),*Path(folder).glob('*.swift')]
     assert sorted(expected) == sorted(sources), (name, expected, sources)
     assert sum('@main' in f.read_text() for f in sources)==1
     for config in obj[target['buildConfigurationList']]['buildConfigurations']:
         settings = obj[config]['buildSettings']
         assert Path(settings['INFOPLIST_FILE']).is_file()
+        assert settings['ASSETCATALOG_COMPILER_APPICON_NAME'] == 'Tilt'
         assert settings['SDKROOT'] == ('macosx' if folder=='Mac' else 'iphoneos')
     print(f'PASS · {name} scheme and {len(sources)} sources')

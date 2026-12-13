@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
+  <defs>
+    <linearGradient id="deck" gradientUnits="userSpaceOnUse" x1="33" y1="59" x2="59" y2="85">
+      <stop stop-color="#00baff"/>
+      <stop offset=".2" stop-color="#23cbff"/>
+      <stop offset=".72" stop-color="#f4f8ff"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2=".3" y2="1">
+      <stop stop-color="#ae1432"/>
+      <stop offset=".75" stop-color="#ff4754"/>
+    </linearGradient>
+    <linearGradient id="lid" x1=".45" y1="0" x2=".55" y2="1">
+      <stop stop-color="#ffe35a"/>
+      <stop offset=".29" stop-color="#ffcf30"/>
+      <stop offset=".63" stop-color="#ff9e14"/>
+      <stop offset="1" stop-color="#ff7021"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#deck)" d="M30.17 61.83Q33 59 37 59H85L67.24 76.76Q63 81 57 81H16Q11 81 14.54 77.46Z"/>
+  <path fill="url(#wall)" d="M59 19H64.2Q69 19 71.57 24.42L85.43 53.58Q88 59 82 59H36Z"/>
+  <path fill="url(#lid)" d="M43.64 23.12Q48 19 54 19H64Q71 19 67.53 25.08L53.98 48.79Q51 54 45 54H16Q11 54 14.63 50.56Z"/>
+</svg>

@@ -17,9 +17,9 @@ import UserNotifications
     }
 
     private var mode: String { host.control && host.access ? "Remote control" : "View only" }
-    private var icon: String {
-        if host.live { return host.control && host.access ? "cursorarrow.rays" : "eye.fill" }
-        return host.online ? "macbook.and.iphone" : "macbook"
+    private var icon: MenuMark {
+        if host.live { return host.control && host.access ? .control : .view }
+        return host.online ? .ready : .idle
     }
 
     var body: some Scene {
@@ -38,9 +38,55 @@ import UserNotifications
                 NSApp.terminate(nil)
             }.keyboardShortcut("q")
         } label: {
-            Image(systemName: icon)
+            Image(nsImage: icon.image)
                 .accessibilityLabel(host.live ? "Tilt connected · " + mode : "Tilt · " + host.status)
         }
+    }
+}
+
+/// MenuBarExtra accepts an image label. Rasterize the same Canopy artwork once per state.
+@MainActor
+private enum MenuMark: CaseIterable {
+    case idle, ready, view, control
+
+    private static let images = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.render()) })
+    var image: NSImage { Self.images[self]! }
+
+    private func render() -> NSImage {
+        let mark = CanopyMark()
+            .frame(width: 23, height: 23)
+            .frame(width: 18, height: 18)
+            .opacity(self == .idle ? 0.75 : 1)
+        let light = ImageRenderer(content: mark.environment(\.colorScheme, .light))
+        let dark = ImageRenderer(content: mark.environment(\.colorScheme, .dark))
+        light.scale = 2
+        dark.scale = 2
+        let day = light.nsImage
+        let night = dark.nsImage
+        let badge: NSImage? = switch self {
+        case .idle: nil
+        case .ready: NSImage(systemSymbolName: "circle", accessibilityDescription: nil)
+        case .view: NSImage(systemSymbolName: "eye.fill", accessibilityDescription: nil)
+        case .control: NSImage(systemSymbolName: "cursorarrow.rays", accessibilityDescription: nil)
+        }
+        let width: CGFloat = self == .idle ? 18 : self == .ready ? 26 : 33
+        let image = NSImage(size: NSSize(width: width, height: 18), flipped: false) { _ in
+            let isDark = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            (isDark ? night : day)?.draw(in: NSRect(x: 0, y: 0, width: 18, height: 18))
+            if let badge, let context = NSGraphicsContext.current?.cgContext {
+                let size = width - 20
+                let height = size * badge.size.height / badge.size.width
+                let rect = NSRect(x: 20, y: (18 - height) / 2, width: size, height: height)
+                context.beginTransparencyLayer(auxiliaryInfo: nil)
+                badge.draw(in: rect)
+                NSColor.labelColor.setFill()
+                rect.fill(using: .sourceAtop)
+                context.endTransparencyLayer()
+            }
+            return true
+        }
+        image.isTemplate = false
+        return image
     }
 }
 
