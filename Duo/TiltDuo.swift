@@ -197,7 +197,8 @@ struct Home: View {
             .onChange(of: g.size) { _, _ in c.cancelGesture() }
         }.ignoresSafeArea(.keyboard, edges: c.connected ? .bottom : [])
         .statusBarHidden(c.connected && !locked)
-        .ignoresSafeArea(.container, edges: c.connected && !locked ? .top : [])
+        // On a standard portrait iPhone the sensor housing sits over the toolbar.
+        .ignoresSafeArea(.container, edges: c.connected && !locked && !Pose.isPhoneDisplay(screen) ? .top : [])
         .onChange(of: locked, initial: true) { _, locked in
             if !locked && !c.macs.isEmpty { c.discover() }
         }
@@ -261,7 +262,7 @@ struct Session: View {
             UIPasteboard.general.setItems([[UTType.png.identifier: png]], options: [.localOnly: true])
             copied = true
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            UIAccessibility.post(notification: .announcement, argument: L10n.text("Screenshot copied to Duo"))
+            UIAccessibility.post(notification: .announcement, argument: L10n.text("Screenshot copied to iPhone"))
         } label: {
             Image(systemName: copied ? "checkmark" : "camera")
                 .foregroundStyle(copied ? TiltInk.sky : TiltInk.paper)
@@ -414,7 +415,7 @@ struct Session: View {
                 }
                 Button("Reset input", systemImage: "arrow.counterclockwise", action: c.cancelGesture)
             }
-            Section("Duo keyboard") {
+            Section("iPhone keyboard") {
                 Button("Type directly on Mac", systemImage: "keyboard", action: c.useDirectKeyboard)
                     .disabled(!c.canInput)
                 Button("Compose a draft", systemImage: "globe", action: c.useDraftKeyboard)

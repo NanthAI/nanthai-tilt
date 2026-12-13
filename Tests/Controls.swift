@@ -11,6 +11,15 @@ func keyboardChecks() {
     }
     expect(Pose.resolve(size: cover, screen: inner, division: nil) == .laptop, "narrow inner window")
     expect(Pose.resolve(size: inner, screen: inner, division: nil) == .desktop, "open Duo")
+    for (w,h) in [(375,667), (390,844), (402,874), (430,932), (440,956)] {
+        let portrait = CGSize(width: w, height: h)
+        let wide = CGSize(width: h, height: w)
+        expect(Pose.resolve(size: portrait, screen: portrait, division: nil) == .laptop, "iPhone portrait")
+        expect(Pose.resolve(size: wide, screen: wide, division: nil) == .desktop, "iPhone landscape")
+        expect(Pose.resolve(size: wide, screen: portrait, division: nil) == .desktop, "rotating iPhone")
+        expect(Pose.resolve(size: portrait, screen: portrait, division: nil, closed: true) == .cover,
+               "a closed hinge overrides size during transitions")
+    }
     func insetForBar(_ x: CGFloat, _ y: CGFloat) -> (CGFloat, CGFloat, CGFloat) {
         SessionBar.clearance(width: 640, occlusion: CGRect(x: x, y: y, width: 60, height: 30))
     }

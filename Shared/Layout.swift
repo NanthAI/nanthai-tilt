@@ -16,11 +16,19 @@ enum Deck: String, CaseIterable {
 }
 enum Pose: Equatable {
     case cover, laptop, desktop, book
+    // Use the physical display, never the app window. Standard iPhones are
+    // taller than the Duo cover, including in Display Zoom. A reported
+    // hinge status takes priority during a fold or screen transition.
+    static func isPhoneDisplay(_ screen: CGSize) -> Bool {
+        let short = min(screen.width, screen.height)
+        return short > 0 && max(screen.width, screen.height) >= short * 1.7
+    }
+
     static func resolve(size: CGSize, screen: CGSize, division: CGRect?, closed: Bool? = nil) -> Pose {
         if closed == true { return .cover }
-        // Stay on the Mac list until the hinge or physical display confirms
-        // the Duo is open. Its 466 × 678 cover can rotate in either direction.
-        if closed == nil && min(screen.width, screen.height) < 500 { return .cover }
+        if closed == nil && min(screen.width, screen.height) < 500 && !isPhoneDisplay(screen) {
+            return .cover
+        }
         if let r = division { return r.width >= r.height ? .laptop : .book }
         return size.width > size.height ? .desktop : .laptop
     }

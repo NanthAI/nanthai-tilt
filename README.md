@@ -1,8 +1,8 @@
 # Tilt
 
-Tilt turns an iPhone Duo into a remote screen, keyboard and trackpad for your Mac. It mirrors your existing desktop or a window, with controls below the fold. Pair on your local network and use an existing Tailscale network for remote access.
+Tilt turns an iPhone into a remote screen, keyboard and trackpad for your Mac. It mirrors your existing desktop or a window. In portrait the controls sit below the picture. On iPhone Duo they fit below the fold. Pair on your local network and use an existing Tailscale network for remote access.
 
-**Tilt 1.0** pairs the iOS app (build 17) with the [signed and notarised Mac companion](https://tilt.nanthai.tech/download/mac) (build 16). See [App Store export compliance](ENGINEERING.md#app-store-export-compliance) for the exempt encryption declaration and the setting for future iOS builds.
+**Tilt 1.0** pairs the iOS app (build 18) with the [signed and notarised Mac companion](https://tilt.nanthai.tech/download/mac) (build 18). See [App Store export compliance](ENGINEERING.md#app-store-export-compliance) for the exempt encryption declaration and the setting for future iOS builds.
 
 **Upgrading from a build before 0.3** requires physical access to the Mac. Version 0.3 introduced a new protocol and a separate Keychain account. Earlier invitations and pairings are ignored. For a clean upgrade, revoke the old pairing from both old apps before replacing them, then pair again. Leave the old builds in place if you need remote access while away.
 
@@ -10,7 +10,7 @@ Try a blank TextEdit document first. Test on mobile data before relying on remot
 
 ## First run
 
-The new welcome screen lets you practise moving the pointer and clicking entirely on your Duo. It requests no camera access and starts no connection. Choose **Set up my Mac** for guided setup, or **I have a pairing code** to go straight to the scanner. A Mac already paired with this phone opens in **Your Macs** next time. The question mark reopens practice and the controls guide.
+The new welcome screen lets you practise moving the pointer and clicking entirely on your iPhone. It requests no camera access and starts no connection. Choose **Set up my Mac** for guided setup, or **I have a pairing code** to go straight to the scanner. A Mac already paired with this phone opens in **Your Macs** next time. The question mark reopens practice and the controls guide.
 
 Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.html). The images are generated locally.
 
@@ -20,16 +20,18 @@ Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.h
 | --- | --- |
 | Mac companion | Built and verified with Apple Development signing. An isolated signed test exercised Keychain creation, readback and removal. |
 | Duo client | Xcode 27.2 built the signed iPhone target. The earlier 0.2.2 build also ran on the iPhone Duo simulator. |
-| Automated suite | 915 checks passed, including keyboard, gesture and per-Mac draft coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
+| Automated suite | 945 checks passed, including keyboard, gesture and per-Mac draft coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
 | Project | Both schemes, build file references, source membership and property lists checked. Xcode also built the unsigned Mac target. |
 | Desktop shortcuts | On the Mac mini, the build 14 input code opened and closed Mission Control and App Windows. The same live test with build 13’s flags showed no change. This test exercised the host directly. Duo button taps and moving between multiple Spaces still need live checks. |
 | Live environment | Signed 0.3.0 builds on a physical Duo (9) and Mac mini (8) paired via Paste. Both screens showed the same six digits. The Mac confirmed a live connection and remote control permission. Keyboard switching and Scribe handoff still need hands-on testing. |
 
 The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the prefix `tech.nanthai.tilt`. Both targets share the Canopy Fade icon. Select your own signing team in Xcode.
 
-## Duo simulator check
+## iPhone simulator checks
 
-On iOS 27.2, build `24B91016s` supplies the iPhone Duo runtime. Build `24B8117` supports other phones and tablets. Check the supported device types with `xcrun simctl list runtimes -j` before downloading a runtime. Run the Tilt scheme with normal Simulator signing. The unsigned builds from `Scripts/check-xcode.sh` are compile checks. Installing one directly caused a Keychain access error.
+On iOS 27.2, build `24B91016s` supplies the iPhone Duo runtime. Build `24B114` was used for the iPhone 17 and 18 Pro Max checks. Check the supported device types with `xcrun simctl list runtimes -j` before downloading a runtime. Run the Tilt scheme with normal Simulator signing. The unsigned builds from `Scripts/check-xcode.sh` are compile checks. Installing one directly caused a Keychain access error.
+
+On iPhone 17 and 18 Pro Max, check onboarding with the normal app. For layout checks, use an isolated fixture with a fictional desktop and in-memory devices. Portrait must show the Mac and controls together. Landscape must give the picture the full area below the toolbar. These checks do not exercise a physical Mac connection.
 
 In Device Hub the closed display showed the Mac list, and opening revealed the practice screen. A practice click changed the heading to “You’ve got it.” The setup steps led to the scan and paste options. The paste screen survived opening and rotation, and closing the phone hid it. The new touch handling is covered by synthetic tests. Repeat the checks below on hardware.
 
@@ -50,18 +52,18 @@ Click the Canopy Fade mark and choose **Show Tilt** to reopen the Mac window. A 
 Enable **Lock Tilt** on Duo to require device authentication on launch and after returning from another app. If enrollment is interrupted, check whether the Mac shows a saved Duo. Retry connecting if both sides saved. If only one did, use Forget there and create a new invitation.
 
 1. Start Tailscale on the Duo and mini using your existing network. Leave the Mac awake. Allow local network access on both devices. Ensure Tailscale policies and the Mac firewall allow the selected port between them.
-2. On the mini choose **Pair a device**. On the open Duo, tap **I have a pairing code** and scan the QR. If you already have the invitation on the Duo clipboard, tap **Paste**. Neither method needs a keyboard. Confirm the named Mac. Compare the six digits on both screens and approve on the Mac only if they match. Cancel and start again if they differ. The QR expires after two minutes. Copy invitation uses the Mac’s local clipboard, so it won’t transfer through Universal Clipboard. Keep the invitation out of chat and screenshots.
+2. On the mini choose **Pair a device**. On the open Duo, tap **I have a pairing code** and scan the QR. If you already have the invitation on the Duo clipboard, tap **Paste**. Neither method needs a keyboard. Confirm the named Mac. Compare the six digits on both screens. Only if they match, tap **The digits match** on the iPhone and **Approve device** on the Mac. Cancel and start again if they differ. The QR expires after two minutes. Copy invitation uses the Mac’s local clipboard, so it won’t transfer through Universal Clipboard. Keep the invitation out of chat and screenshots.
 3. The phone reconnects and opens a display. New pairings start view-only. Enable **Allow remote control** on the Mac and grant Accessibility to use the pointer, keyboard or display wake. That choice persists per pairing. Window selection and audio each require separate permission. Enabling windows reveals window titles. Window mode changes the picture only. Shortcuts and audio can still cross apps.
 4. Repeat on the MacBook. The phone keeps several Macs. Each Mac remembers several approved devices and accepts one active controller at a time. Switch from the Mac name menu. Each Mac has its own draft, monitor, zoom and control choice. Drafts stay in memory and disappear when the phone app terminates.
 5. **Stop sharing** closes all incoming listeners and keeps your pairings. **Forget device** revokes just that device. To re-pair, also remove the old record from the phone. If saving a pairing is interrupted, forget on both sides before starting again.
 
 ## Using another Mac as the controller
 
-In the development build, open **Share this Mac** on the host. Choose **Pair a device** or, if already paired, **Start sharing** and then **Pair another device** while idle. Copy the invitation and transfer it privately. On the other Mac choose **My Macs → Pair a Mac**, paste the invitation and choose **Pair**. Compare both screens before approving. Give each controller a distinct name and grant control individually. Repeat in the opposite direction only if both Macs need to act as hosts.
+Open **Share this Mac** on the host. Choose **Pair a device** or, if already paired, **Start sharing** and then **Pair another device** while idle. Copy the invitation and transfer it privately. On the other Mac choose **My Macs → Pair a Mac**, paste the invitation and choose **Pair**. Compare the six digits. Only if they agree, choose **The digits match** on the viewer and **Approve device** on the host. Give each controller a distinct name and grant control individually. Repeat in the opposite direction only if both Macs need to act as hosts.
 
 Closing **My Macs** ends the outgoing session. Closing **Share this Mac** keeps the host in the menu bar. **Quit Tilt** ends both. In **Startup**, **Open Tilt at login** registers the app with macOS. **Start sharing when Tilt opens** is a separate opt-in after pairing and requires screen recording permission. Test with the signed application in its permanent installation location.
 
-### Pending two-Mac checks
+### Two-Mac regression checklist
 
 - Pair the MacBook with the mini while keeping the Duo pairing. Confirm a second controller cannot take over an active connection.
 - Test view-only first. Enable control for the MacBook and check pointing, drag release, scroll, text, keyboard modifiers, audio and screenshots. Switch windows, displays and network routes.

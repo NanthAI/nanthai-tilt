@@ -20,6 +20,7 @@ func multiHostChecks() throws {
     waitFor("first invitation") { host.invitation != nil }
     duo.pair(host.invitation!.text)
     waitFor("approve first controller") { host.approval != nil }
+    duo.confirmDigits(duo.approvalCode!)
     host.approve()
     waitFor("first controller live") { duo.connected && host.live }
     let phone = duo.macs[0]
@@ -62,6 +63,7 @@ func multiHostChecks() throws {
     waitFor("saved device waits for pairing") { !duo.busy }
     expect(!duo.connected && host.approval == book.approvalCode && host.approval != nil,
            "existing controller cannot replace pending approval")
+    book.confirmDigits(book.approvalCode!)
     host.newDeviceName = "  Air\n13  "
     host.approve()
     expect(host.ownsPairing(invite.id), "self-pairing guard remains during commit")

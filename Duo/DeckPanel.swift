@@ -163,7 +163,7 @@ struct DeckPanel: View {
     var write: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Kicker("Draft on Duo")
+                Kicker("Draft on iPhone")
                 Spacer()
                 Text("Focus a field on your Mac first").font(.caption).foregroundStyle(TiltInk.note)
             }.padding(.top, 6)

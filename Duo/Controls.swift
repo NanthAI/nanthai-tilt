@@ -195,7 +195,7 @@ struct Composer: View {
                     .autocorrectionDisabled(false).focused($writing).font(.body).scrollContentBackground(.hidden)
                     .padding(12).background(TiltInk.surface, in: RoundedRectangle(cornerRadius: 14))
                     .accessibilityLabel("Local draft")
-            }.padding().background(TiltInk.canvas).navigationTitle("Draft on Duo")
+            }.padding().background(TiltInk.canvas).navigationTitle("Draft on iPhone")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                 .onAppear { writing = true }

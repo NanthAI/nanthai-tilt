@@ -32,7 +32,7 @@
 "Release" = "放す";
 "Drag" = "ドラッグ";
 "Right-click" = "右クリック";
-"Draft on Duo" = "Duoの下書き";
+"Draft on iPhone" = "iPhoneの下書き";
 "Focus a field on your Mac first" = "先にMacの入力欄を選択してください";
 "Tap to type or dictate a prompt…" = "タップして指示を入力または音声入力…";
 "Replace line breaks and tabs" = "改行とタブを置換";
@@ -53,7 +53,7 @@
 "You’ve got it." = "できました！";
 "Your Mac, right here." = "手元に、あなたのMac。";
 "That was a practice click. Pair your Mac to pick up where you left off." = "クリックの練習ができました。Macをペアリングして作業を再開しましょう。";
-"See your Mac above the fold. Use the space below to point, type or dictate." = "折り目の上にMacを表示します。下ではポインタの操作や文字入力、音声入力ができます。";
+"See your Mac at the top of the screen. Use the space below to point, type or dictate." = "画面の上部にMacを表示します。下ではポインタの操作や文字入力、音声入力ができます。";
 "Set up my Mac" = "Macを設定";
 "Open Tilt Mac" = "Tilt Macを開く";
 "Use the companion app on the Mac you want to control. Keep it awake and unlocked." = "操作するMacで専用アプリを開きます。Macのロックを解除し、スリープさせないでください。";
@@ -62,11 +62,11 @@
 "Choose Pair a device" = "「デバイスをペアリング」を選択";
 "A private code appears for two minutes. Keep this window open." = "専用コードが2分間表示されます。このウインドウは開いたままにします。";
 "Connect both devices" = "両方のデバイスを接続";
-"Sign in to the same Tailscale network on this Duo and your Mac. Already connected? You’re ready for the next step." = "このDuoとMacで同じTailscaleネットワークにサインインします。接続済みなら次に進んでください。";
+"Sign in to the same Tailscale network on this iPhone and your Mac. Already connected? You’re ready for the next step." = "このiPhoneとMacで同じTailscaleネットワークにサインインします。接続済みなら次に進んでください。";
 "Check the Mac" = "Macを確認";
 "Leave Tilt Mac sharing. A locked or sleeping Mac can’t be controlled. Keep your usual lock settings and a backup way to connect." = "Tilt Macで共有を続けます。ロック中やスリープ中は操作できません。いつものロック設定を保ち、予備の接続手段も用意してください。";
 "Test another network" = "別のネットワークでテスト";
-"Switch the Duo to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document." = "Duoをモバイルデータ通信か別のWi-Fiに切り替え、各Macに接続して空の書類に入力してみてください。";
+"Switch the iPhone to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document." = "iPhoneをモバイルデータ通信か別のWi-Fiに切り替え、各Macに接続して空の書類に入力してみてください。";
 "Your Macs" = "自分のMac";
 "%@ nearby · %@ paired" = "近くに%@台 · ペアリング済み%@台";
 "Slide to move  ·  Tap to expand" = "なぞって移動 · タップで拡大";
@@ -97,7 +97,7 @@
 "Unlock Tilt" = "Tiltのロックを解除";
 "Open your Macs in Tilt" = "Tiltで自分のMacを開く";
 "Couldn’t copy the screenshot. Try again." = "スクリーンショットをコピーできません。やり直してください。";
-"Screenshot copied to Duo" = "Duoにスクリーンショットをコピーしました";
+"Screenshot copied to iPhone" = "iPhoneにスクリーンショットをコピーしました";
 "Copy Mac screenshot" = "Macのスクリーンショットをコピー";
 "Copies the full display or window to this device’s clipboard." = "ディスプレイまたはウインドウ全体をこのデバイスのクリップボードにコピーします。";
 "Esc" = "Esc";
@@ -116,7 +116,7 @@
 "Fit to screen" = "画面に合わせる";
 "Mac desktop" = "Macのデスクトップ";
 "Reset input" = "入力をリセット";
-"Duo keyboard" = "Duoキーボード";
+"iPhone keyboard" = "iPhoneキーボード";
 "Compose a draft" = "下書きを作成";
 "Open on text fields" = "入力欄で開く";
 "Video quality" = "ビデオ画質";
@@ -162,7 +162,7 @@
 "Forget %@" = "%@の登録を解除";
 "This removes the pairing and draft here. Use Forget device on the Mac to revoke access." = "このデバイスからペアリングと下書きが削除されます。アクセスを取り消すにはMacで「デバイスの登録を解除」を選びます。";
 "Update Tilt on both devices and create a new invitation on your Mac." = "両方のデバイスでTiltを更新し、Macで新しい招待を作成してください。";
-"Practice stays on this Duo. No account needed." = "練習はこのDuo内で完結します。アカウントは不要です。";
+"Practice stays on this iPhone. No account needed." = "練習はこのiPhone内で完結します。アカウントは不要です。";
 "I have a pairing code" = "ペアリングコードを持っています";
 "Start on your Mac." = "まずMacで設定します。";
 "Update Tilt on both devices and connect them to the same Wi-Fi. You can set up remote access later." = "両方のデバイスでTiltを更新し、同じWi-Fiに接続します。リモートアクセスは後で設定できます。";
@@ -173,7 +173,7 @@
 "Scan the Mac’s code" = "Macのコードをスキャン";
 "Pair with your Mac" = "Macとペアリング";
 "Point the camera at the code in Tilt Mac." = "Tilt Macのコードにカメラを向けます。";
-"Scan the code on your Mac or paste a Tilt invitation from this Duo’s clipboard." = "Macのコードをスキャンするか、このDuoのクリップボードからTiltの招待をペーストします。";
+"Scan the code on your Mac or paste a Tilt invitation from this iPhone’s clipboard." = "Macのコードをスキャンするか、このiPhoneのクリップボードからTiltの招待をペーストします。";
 "Open Settings" = "設定を開く";
 "Stop camera" = "カメラを停止";
 "Open camera" = "カメラを開く";
@@ -206,11 +206,11 @@
 "Tailscale setup guide ↗" = "Tailscale設定ガイド ↗";
 "Open Duo to run the test." = "Duoを開いてテストします。";
 "In Your Macs, open the menu beside this Mac and choose Add network address. Enter its Tailscale IP." = "「自分のMac」でこのMacの横のメニューから「ネットワークアドレスを追加」を選び、Tailscale IPを入力します。";
-"Practice here stays on your Duo." = "練習はこのDuo内で完結します。";
+"Practice here stays on your iPhone." = "練習はこのiPhone内で完結します。";
 "Point and click" = "ポインタ移動とクリック";
 "Slide one finger to move the pointer. In full screen, lift and quickly tap anywhere to click at the pointer. Wait half a second to tap a location directly. The trackpad always clicks at the pointer. To drag, hold still for a moment, slide, then lift." = "指1本でなぞってポインタを動かします。フルスクリーンでは指を離してすぐにどこかをタップするとポインタの位置でクリックします。0.5秒待つとタップした場所でクリックします。トラックパッドでは常にポインタの位置でクリックします。ドラッグするには指を少し止め、動かしてから離します。";
 "Copy a screenshot" = "スクリーンショットをコピー";
-"Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on Duo. Come back within five minutes to reconnect automatically." = "カメラをタップするとTiltの操作ボタンを除いてMacの画面またはウインドウ全体をコピーします。Duoの別のアプリにペーストできます。5分以内に戻ると自動的に再接続します。";
+"Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on iPhone. Come back within five minutes to reconnect automatically." = "カメラをタップするとTiltの操作ボタンを除いてMacの画面またはウインドウ全体をコピーします。iPhoneの別のアプリにペーストできます。5分以内に戻ると自動的に再接続します。";
 "Get a closer look" = "拡大して見る";
 "Pinch to zoom on either surface. Slide both fingers during the pinch to reframe. Choose Fit to reset." = "どちらの面でもピンチで拡大縮小できます。そのまま2本指を動かすと表示位置が変わります。「全体」で元に戻します。";
 "Use two fingers" = "2本指で操作";
@@ -455,3 +455,5 @@
 "return" = "改行";
 "tab" = "タブ";
 "esc" = "esc";
+"The digits match" = "数字が一致しています";
+"Confirm the digits on your other device." = "もう一方のデバイスで数字を確認してください。";

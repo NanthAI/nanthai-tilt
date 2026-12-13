@@ -32,7 +32,7 @@
 "Release" = "Loslassen";
 "Drag" = "Ziehen";
 "Right-click" = "Rechtsklick";
-"Draft on Duo" = "Entwurf auf Duo";
+"Draft on iPhone" = "Entwurf auf iPhone";
 "Focus a field on your Mac first" = "Wähle zuerst ein Feld auf dem Mac";
 "Tap to type or dictate a prompt…" = "Tippe, um eine Anfrage einzugeben oder zu diktieren…";
 "Replace line breaks and tabs" = "Zeilenumbrüche und Tabulatoren ersetzen";
@@ -53,7 +53,7 @@
 "You’ve got it." = "Geschafft!";
 "Your Mac, right here." = "Dein Mac, direkt hier.";
 "That was a practice click. Pair your Mac to pick up where you left off." = "Das war ein Probeklick. Kopple deinen Mac, um dort weiterzumachen, wo du aufgehört hast.";
-"See your Mac above the fold. Use the space below to point, type or dictate." = "Oberhalb des Scharniers siehst du deinen Mac. Unten kannst du den Zeiger bewegen, tippen oder diktieren.";
+"See your Mac at the top of the screen. Use the space below to point, type or dictate." = "Oben siehst du deinen Mac. Unten kannst du den Zeiger bewegen, tippen oder diktieren.";
 "Set up my Mac" = "Meinen Mac einrichten";
 "Open Tilt Mac" = "Tilt Mac öffnen";
 "Use the companion app on the Mac you want to control. Keep it awake and unlocked." = "Öffne die zugehörige App auf dem Mac, den du steuern willst. Lass ihn aktiv und entsperrt.";
@@ -62,11 +62,11 @@
 "Choose Pair a device" = "„Gerät koppeln“ wählen";
 "A private code appears for two minutes. Keep this window open." = "Ein privater Code erscheint für zwei Minuten. Lass das Fenster geöffnet.";
 "Connect both devices" = "Beide Geräte verbinden";
-"Sign in to the same Tailscale network on this Duo and your Mac. Already connected? You’re ready for the next step." = "Melde dich auf diesem Duo und deinem Mac im selben Tailscale-Netz an. Schon verbunden? Dann geht’s weiter.";
+"Sign in to the same Tailscale network on this iPhone and your Mac. Already connected? You’re ready for the next step." = "Melde dich auf diesem iPhone und deinem Mac im selben Tailscale-Netz an. Schon verbunden? Dann geht’s weiter.";
 "Check the Mac" = "Mac prüfen";
 "Leave Tilt Mac sharing. A locked or sleeping Mac can’t be controlled. Keep your usual lock settings and a backup way to connect." = "Lass die Freigabe in Tilt Mac aktiv. Ein gesperrter oder ruhender Mac lässt sich nicht steuern. Behalte deine Sperreinstellungen und einen zweiten Zugangsweg bei.";
 "Test another network" = "Anderes Netz testen";
-"Switch the Duo to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document." = "Wechsle auf Duo zu mobilen Daten oder einem anderen WLAN. Verbinde dich mit jedem Mac und tippe in ein leeres Dokument.";
+"Switch the iPhone to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document." = "Wechsle auf iPhone zu mobilen Daten oder einem anderen WLAN. Verbinde dich mit jedem Mac und tippe in ein leeres Dokument.";
 "Your Macs" = "Deine Macs";
 "%@ nearby · %@ paired" = "In der Nähe %@ · Gekoppelt %@";
 "Slide to move  ·  Tap to expand" = "Streichen zum Bewegen · Tippen zum Vergrößern";
@@ -97,7 +97,7 @@
 "Unlock Tilt" = "Tilt entsperren";
 "Open your Macs in Tilt" = "Deine Macs in Tilt öffnen";
 "Couldn’t copy the screenshot. Try again." = "Bildschirmfoto konnte nicht kopiert werden. Versuche es erneut.";
-"Screenshot copied to Duo" = "Bildschirmfoto auf Duo kopiert";
+"Screenshot copied to iPhone" = "Bildschirmfoto auf iPhone kopiert";
 "Copy Mac screenshot" = "Mac-Bildschirmfoto kopieren";
 "Copies the full display or window to this device’s clipboard." = "Kopiert den ganzen Bildschirm oder das Fenster in die Zwischenablage dieses Geräts.";
 "Esc" = "Esc";
@@ -116,7 +116,7 @@
 "Fit to screen" = "An Bildschirm anpassen";
 "Mac desktop" = "Mac-Schreibtisch";
 "Reset input" = "Eingabe zurücksetzen";
-"Duo keyboard" = "Duo-Tastatur";
+"iPhone keyboard" = "iPhone-Tastatur";
 "Compose a draft" = "Entwurf schreiben";
 "Open on text fields" = "Bei Textfeldern öffnen";
 "Video quality" = "Videoqualität";
@@ -162,7 +162,7 @@
 "Forget %@" = "%@ entfernen";
 "This removes the pairing and draft here. Use Forget device on the Mac to revoke access." = "Kopplung und Entwurf werden hier gelöscht. Wähle auf dem Mac „Gerät entfernen“, um den Zugriff zu entziehen.";
 "Update Tilt on both devices and create a new invitation on your Mac." = "Aktualisiere Tilt auf beiden Geräten und erstelle eine neue Einladung auf dem Mac.";
-"Practice stays on this Duo. No account needed." = "Die Übung bleibt auf diesem Duo. Kein Konto nötig.";
+"Practice stays on this iPhone. No account needed." = "Die Übung bleibt auf diesem iPhone. Kein Konto nötig.";
 "I have a pairing code" = "Ich habe einen Kopplungscode";
 "Start on your Mac." = "Beginne auf deinem Mac.";
 "Update Tilt on both devices and connect them to the same Wi-Fi. You can set up remote access later." = "Aktualisiere Tilt auf beiden Geräten und verbinde sie mit demselben WLAN. Fernzugriff kannst du später einrichten.";
@@ -173,7 +173,7 @@
 "Scan the Mac’s code" = "Code des Mac scannen";
 "Pair with your Mac" = "Mac koppeln";
 "Point the camera at the code in Tilt Mac." = "Richte die Kamera auf den Code in Tilt Mac.";
-"Scan the code on your Mac or paste a Tilt invitation from this Duo’s clipboard." = "Scanne den Code auf dem Mac oder füge eine Tilt-Einladung aus der Zwischenablage dieses Duo ein.";
+"Scan the code on your Mac or paste a Tilt invitation from this iPhone’s clipboard." = "Scanne den Code auf dem Mac oder füge eine Tilt-Einladung aus der Zwischenablage dieses iPhone ein.";
 "Open Settings" = "Einstellungen öffnen";
 "Stop camera" = "Kamera stoppen";
 "Open camera" = "Kamera öffnen";
@@ -206,11 +206,11 @@
 "Tailscale setup guide ↗" = "Tailscale einrichten ↗";
 "Open Duo to run the test." = "Klappe Duo zum Testen auf.";
 "In Your Macs, open the menu beside this Mac and choose Add network address. Enter its Tailscale IP." = "Öffne in „Deine Macs“ das Menü neben diesem Mac, wähle „Netzwerkadresse hinzufügen“ und gib seine Tailscale-IP ein.";
-"Practice here stays on your Duo." = "Diese Übung bleibt auf deinem Duo.";
+"Practice here stays on your iPhone." = "Diese Übung bleibt auf deinem iPhone.";
 "Point and click" = "Zeigen und klicken";
 "Slide one finger to move the pointer. In full screen, lift and quickly tap anywhere to click at the pointer. Wait half a second to tap a location directly. The trackpad always clicks at the pointer. To drag, hold still for a moment, slide, then lift." = "Streiche mit einem Finger, um den Zeiger zu bewegen. Im Vollbild hebe ihn kurz an und tippe sofort irgendwo, um am Zeiger zu klicken. Warte eine halbe Sekunde, um direkt am angetippten Ort zu klicken. Das Trackpad klickt immer am Zeiger. Zum Ziehen kurz stillhalten, streichen und loslassen.";
 "Copy a screenshot" = "Bildschirmfoto kopieren";
-"Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on Duo. Come back within five minutes to reconnect automatically." = "Tippe auf die Kamera, um den ganzen Mac-Bildschirm oder das Fenster ohne Tilt-Steuerung zu kopieren. Wechsle zum Einsetzen auf Duo die App. Kehre innerhalb von fünf Minuten zurück, um dich automatisch neu zu verbinden.";
+"Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on iPhone. Come back within five minutes to reconnect automatically." = "Tippe auf die Kamera, um den ganzen Mac-Bildschirm oder das Fenster ohne Tilt-Steuerung zu kopieren. Wechsle zum Einsetzen auf iPhone die App. Kehre innerhalb von fünf Minuten zurück, um dich automatisch neu zu verbinden.";
 "Get a closer look" = "Ansicht vergrößern";
 "Pinch to zoom on either surface. Slide both fingers during the pinch to reframe. Choose Fit to reset." = "Zoome auf beiden Flächen mit zwei Fingern. Verschiebe dabei beide Finger, um den Ausschnitt zu ändern. „Anpassen“ setzt die Ansicht zurück.";
 "Use two fingers" = "Zwei Finger verwenden";
@@ -455,3 +455,5 @@
 "return" = "Eingabe";
 "tab" = "Tab";
 "esc" = "Esc";
+"The digits match" = "Die Zahlen stimmen überein";
+"Confirm the digits on your other device." = "Bestätige die Zahlen auf dem anderen Gerät.";

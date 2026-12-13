@@ -242,7 +242,7 @@ struct WelcomeCopy: View {
                 done ? "You’ve got it." : "Your Mac, right here.",
                 done
                     ? "That was a practice click. Pair your Mac to pick up where you left off."
-                    : "See your Mac above the fold. Use the space below to point, type or dictate.")
+                    : "See your Mac at the top of the screen. Use the space below to point, type or dictate.")
             Button("Set up my Mac", systemImage: "arrow.right", action: begin).buttonStyle(TiltAction())
         }
     }
@@ -272,7 +272,7 @@ struct RemoteAccessGuide: View {
             Instruction(
                 symbol: "point.3.connected.trianglepath.dotted", title: "Connect both devices",
                 text:
-                    "Sign in to the same Tailscale network on this Duo and your Mac. Already connected? You’re ready for the next step."
+                    "Sign in to the same Tailscale network on this iPhone and your Mac. Already connected? You’re ready for the next step."
             )
             Instruction(
                 symbol: "moon.zzz", title: "Check the Mac",
@@ -282,7 +282,7 @@ struct RemoteAccessGuide: View {
             Instruction(
                 symbol: "antenna.radiowaves.left.and.right", title: "Test another network",
                 text:
-                    "Switch the Duo to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document."
+                    "Switch the iPhone to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document."
             )
         }.tiltPanel(20)
     }

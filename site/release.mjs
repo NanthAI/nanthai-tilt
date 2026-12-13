@@ -2,9 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
 
-export const macFile = 'NanthAi-Tilt-1.0-16.dmg'
+export const macFile = 'NanthAi-Tilt-1.0-18.dmg'
 export const macPath = '/downloads/' + macFile
-export const macHash = 'edf7608da80d906c0281fd1173b3089f0b59dfd8e22f9e268302e2522fcbf836'
+export const macHash = '4537dda71a120f61dd55a162bd02562d4060b7256ab14d8021f1e7e3c8e93999'
 export const storeUrl = 'https://apps.apple.com/app/id6846857047'
 export const storeLive = process.env.TILT_APP_STORE_LIVE === '1'
 

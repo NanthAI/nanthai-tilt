@@ -159,7 +159,13 @@ struct Setup: View {
                             invitationPanel(invitation)
                         }
                     } else if host.committing {
-                        ProgressView("Saving pairing…").frame(maxWidth: .infinity)
+                        VStack(spacing: 20) {
+                            if let code = host.pendingDigits {
+                                Text(code).font(.system(size: 42, weight: .bold, design: .monospaced))
+                                    .tracking(8).accessibilityLabel(code.map(String.init).joined(separator: " "))
+                            }
+                            Text(host.status).multilineTextAlignment(.center)
+                        }.frame(maxWidth: .infinity)
                     } else if host.saved != nil {
                         sharingPanel
                     } else {
@@ -191,6 +197,8 @@ struct Setup: View {
                             host.approve()
                         }.buttonStyle(TiltAction(compact: true))
                     }
+                } else if host.committing {
+                    Button("Cancel pairing") { host.cancelPairing() }
                 } else {
                     Button("My Macs", systemImage: "desktopcomputer") { openWindow(id: "viewer") }
                     Button("Check access", systemImage: "arrow.clockwise") { host.check() }

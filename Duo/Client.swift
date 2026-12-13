@@ -51,6 +51,8 @@ final class Client: ObservableObject {
     @Published var status = ""
     @Published var notice = ""
     @Published private(set) var approvalCode: String?
+    @Published private(set) var confirmedDigits = false
+    private(set) var hostApproved = false
     @Published private(set) var savingPair = false
     @Published private(set) var discoveryIssue = false
     @Published private(set) var retryMac: Invitation?
@@ -376,30 +378,44 @@ final class Client: ObservableObject {
             }
         }
     }
+    func confirmDigits(_ digits: String) {
+        guard pairing, !savingPair, approvalCode == digits, !confirmedDigits else { return }
+        confirmedDigits = true
+        finishComparison()
+    }
+
+    private func finishComparison() {
+        guard pairing, confirmedDigits, hostApproved, !savingPair, var mac = current,
+              let channel = link?.channel, approvalCode == channel.code(mac.id),
+              !macs.contains(where: { $0.id == mac.id }) else { return }
+        mac.key = channel.pairingKey(mac.id)
+        let records = macs + [mac]
+        do {
+            try vault.write(records)
+            macs = records
+        } catch {
+            leave(error.localizedDescription)
+            return
+        }
+        approvalCode = nil
+        savingPair = true
+        handshake = millis()
+        status = L10n.text("Waiting for the Mac to save the pairing…")
+        link?.send(.accepted)
+    }
+
     private func receive(_ packet: Packet) {
         switch packet {
         case .message(let msg):
             switch msg {
             case .paired(let id):
-                guard pairing, !savingPair, var mac = current, mac.id == id, let channel = link?.channel,
+                guard pairing, !savingPair, !hostApproved, let mac = current, mac.id == id, let channel = link?.channel,
                       approvalCode == channel.code(id), !macs.contains(where: { $0.id == id }) else {
                     leave(TiltError.malformed.localizedDescription)
                     return
                 }
-                mac.key = channel.pairingKey(id)
-                let records = macs + [mac]
-                do {
-                    try vault.write(records)
-                    macs = records
-                } catch {
-                    leave(error.localizedDescription)
-                    return
-                }
-                approvalCode = nil
-                savingPair = true
-                handshake = millis()
-                status = L10n.text("Waiting for the Mac to save the pairing…")
-                link?.send(.accepted)
+                hostApproved = true
+                finishComparison()
             case .accepted where pairing && savingPair:
                 guard let mac = macs.first(where: { $0.id == current?.id }) else {
                     leave(TiltError.storage.localizedDescription)
@@ -720,6 +736,8 @@ final class Client: ObservableObject {
         }
         if message.isEmpty { retryMac = nil }
         approvalCode = nil
+        confirmedDigits = false
+        hostApproved = false
         savingPair = false
         showTips = false
         if let mac = current, !pairing {

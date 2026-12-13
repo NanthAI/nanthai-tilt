@@ -75,6 +75,18 @@ func securityChecks() throws {
     defer { host.stop() }
     host.start()
     waitFor("interrupted pairing listener") { host.invitation != nil }
+    let limited = host.invitation!
+    for index in 1...3 {
+        let route = Link(NWConnection(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: limited.port)!,
+                                      using: Transport.parameters(limited.key, localTest: true)), host: false)
+        route.start()
+        waitFor("staggered route \(index)") { route.channel != nil }
+        route.close()
+    }
+    waitFor("unused invitation retires after three reveals") { host.invitation == nil }
+    expect(!host.live && host.saved == nil, "failed routes never create trust")
+    host.start()
+    waitFor("new invitation has a fresh budget") { host.invitation != nil }
     let invite = host.invitation!
     let connection = NWConnection(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: invite.port)!,
                                   using: Transport.parameters(invite.key, localTest: true))

@@ -156,7 +156,7 @@ struct Macs: View {
                 PracticePad(state: $practice).frame(maxWidth: 368)
                 WelcomeCopy(done: practice.clicked) { go(.prepare) }
                 if !c.status.isEmpty { feedback }
-                Text("Practice stays on this Duo. No account needed.").font(.footnote).foregroundStyle(
+                Text("Practice stays on this iPhone. No account needed.").font(.footnote).foregroundStyle(
                     TiltInk.note
                 ).multilineTextAlignment(.center)
                 Button("I have a pairing code") { go(.scan) }.tiltLink()
@@ -207,7 +207,7 @@ struct Macs: View {
                 TiltHeading(
                     scanning ? "Scan the Mac’s code" : "Pair with your Mac",
                     scanning ? "Point the camera at the code in Tilt Mac."
-                        : "Scan the code on your Mac or paste a Tilt invitation from this Duo’s clipboard.")
+                        : "Scan the code on your Mac or paste a Tilt invitation from this iPhone’s clipboard.")
             }
         } actions: {
             VStack(spacing: 12) {
@@ -253,8 +253,11 @@ struct Macs: View {
             }
         } actions: {
             VStack(spacing: 12) {
-                if c.approvalCode != nil {
+                if let digits = c.approvalCode {
                     ApprovalHint()
+                    if !c.confirmedDigits {
+                        Button("The digits match") { c.confirmDigits(digits) }.buttonStyle(TiltAction())
+                    }
                 }
                 Button("Cancel") {
                     c.leave()
@@ -393,7 +396,7 @@ struct Tips: View {
                 VStack(spacing: 18) {
                     MiniDesk(state: practice).frame(maxWidth: 300)
                     PracticePad(state: $practice)
-                    Text("Practice here stays on your Duo.").font(.footnote).foregroundStyle(TiltInk.note)
+                    Text("Practice here stays on your iPhone.").font(.footnote).foregroundStyle(TiltInk.note)
                     VStack(spacing: 20) {
                         Instruction(
                             symbol: "hand.draw", title: "Point and click",
@@ -401,7 +404,7 @@ struct Tips: View {
                         )
                         Instruction(
                             symbol: "camera", title: "Copy a screenshot",
-                            text: "Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on Duo. Come back within five minutes to reconnect automatically."
+                            text: "Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on iPhone. Come back within five minutes to reconnect automatically."
                         )
                         Instruction(
                             symbol: "rectangle.expand.vertical", title: "Get a closer look",

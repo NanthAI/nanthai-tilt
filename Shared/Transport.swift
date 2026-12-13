@@ -36,6 +36,7 @@ enum Transport {
 // across sessions. Closing clears callbacks before cancelling the socket.
 final class Link {
     let connection: NWConnection
+    var allowReveal: (() -> Bool)?
     var ready: (() -> Void)?
     var receive: ((Packet) -> Void)?
     var ended: ((String) -> Void)?
@@ -89,6 +90,10 @@ final class Link {
         connection.send(content: handshake.commitment, completion: .idempotent)
         read(32) { [weak self] commitment in
             guard let self else { return }
+            guard self.allowReveal?() != false else {
+                self.finish(TiltError.malformed.localizedDescription)
+                return
+            }
             self.connection.send(content: handshake.reveal, completion: .idempotent)
             self.read(32) { [weak self] reveal in
                 guard let self else { return }
@@ -161,6 +166,7 @@ final class Link {
     func close() {
         channel = nil
         closed = true
+        allowReveal = nil
         ready = nil
         receive = nil
         ended = nil

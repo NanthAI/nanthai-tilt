@@ -57,7 +57,7 @@ for platform, title in [("Mac","Tilt Mac"),("Duo","Tilt")]:
     mac = platform=="Mac"
     info = dict(CFBundleName="$(PRODUCT_NAME)",CFBundleDisplayName=title,
         CFBundleExecutable="$(EXECUTABLE_NAME)",CFBundleIdentifier="$(PRODUCT_BUNDLE_IDENTIFIER)",
-        CFBundlePackageType="APPL", CFBundleShortVersionString="1.0",CFBundleVersion="16" if mac else "17",
+        CFBundlePackageType="APPL", CFBundleShortVersionString="1.0",CFBundleVersion="18",
         CFBundleDevelopmentRegion="en",CFBundleInfoDictionaryVersion="6.0",
         NSLocalNetworkUsageDescription="Tilt connects to paired devices on your local network.",
         NSBonjourServices=["_nanthaitilt._tcp"])

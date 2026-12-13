@@ -18,7 +18,7 @@ struct InlineComposer: View {
             .textInputAutocapitalization(.sentences)
             .focused($focused).padding(.horizontal, 12).padding(.vertical, 9)
             .background(TiltInk.raised, in: RoundedRectangle(cornerRadius: 12))
-            .accessibilityLabel("Draft on Duo")
+            .accessibilityLabel("Draft on iPhone")
             if !c.draft.isEmpty && !Input.insert(c.draft).valid {
                 Button("Review") { c.beginDraft() }
                     .accessibilityHint("Open Write to edit long text or line breaks")

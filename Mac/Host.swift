@@ -119,6 +119,10 @@ final class Host: ObservableObject {
     private var serviceEpoch: Int?
     private var storageReady = true
     var committing: Bool { waitingForSave }
+    var pendingDigits: String? {
+        guard let record = pendingPair else { return nil }
+        return peer?.channel?.code(record.id)
+    }
     var canPairAnother: Bool {
         saved != nil && online && !live && peer == nil && invitingID == nil && !committing
     }
@@ -215,7 +219,11 @@ final class Host: ObservableObject {
         newDeviceControl = false
         invite()
     }
+    // Charge before revealing our ephemeral key. A route that disconnects
+    // before hello (or even before its own reveal) still spends its slot.
+    private var revealsLeft = 0
     private func invite() {
+        revealsLeft = 3
         expiry = millis() + 120000
         seconds = 120
         newDeviceName = ""
@@ -227,7 +235,7 @@ final class Host: ObservableObject {
         listen(record, port: port)
     }
     func cancelPairing(_ reason: String = L10n.text("Pairing cancelled")) {
-        guard invitingID != nil else { return }
+        guard invitingID != nil || committing else { return }
         drop(reason)
     }
     private func advertise(_ record: Invitation) {
@@ -313,6 +321,14 @@ final class Host: ObservableObject {
         let link = Link(connection, host: true)
         let key = ObjectIdentifier(link)
         candidates[key] = (id, link)
+        if invitingID == id {
+            link.allowReveal = { [weak self] in
+                guard let self, self.invitingID == id, self.peer == nil,
+                      millis() < self.expiry, self.revealsLeft > 0 else { return false }
+                self.revealsLeft -= 1
+                return true
+            }
+        }
         link.ended = { [weak self] _ in self?.candidates.removeValue(forKey: key) }
         // Only the route selected by the viewer sends hello. Completing TLS
         // first on this end does not win the race. Never replace a pending approval.
@@ -359,7 +375,7 @@ final class Host: ObservableObject {
         invitation = nil
         approval = nil
         last = millis()
-        status = L10n.text("Saving pairing…")
+        status = L10n.text("Confirm the digits on your other device.")
         invitingID = nil
         cancelListener(record.id)
         peer?.send(.paired(record.id))
@@ -371,7 +387,7 @@ final class Host: ObservableObject {
         }
         if !live {
             if let record = pendingPair {
-                guard msg == .accepted, id == record.id else { drop(L10n.text("Pairing interrupted")); return }
+                guard msg == .accepted, id == record.id, millis() < expiry else { drop(L10n.text("Pairing interrupted")); return }
                 let updated = devices + [record]
                 do { try vault.write(updated) } catch {
                     pendingPair = nil
@@ -557,8 +573,8 @@ final class Host: ObservableObject {
             devices.forEach(advertise)
             if let invitation { advertise(invitation) }
         }
-        if invitingID != nil {
-            if now >= expiry {
+        if let id = invitingID {
+            if now >= expiry || (revealsLeft == 0 && peer == nil && !candidates.values.contains { $0.id == id }) {
                 cancelPairing(L10n.text("Pairing expired"))
                 return
             }
@@ -570,6 +586,11 @@ final class Host: ObservableObject {
             return
         }
         if approval != nil { return }
+        // The other device may still be comparing the digits after host approval.
+        if pendingPair != nil {
+            if now >= expiry { drop(L10n.text("Pairing expired")) }
+            return
+        }
         if now > last + 8000 || (gate.oldest.map { now > $0 + 8000 } ?? false) {
             drop(TiltError.timeout.localizedDescription)
             return

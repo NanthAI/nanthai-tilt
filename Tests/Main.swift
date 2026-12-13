@@ -136,7 +136,7 @@ func units() throws {
     expect(!gate.permits(UUID(), pulse: 600, now: 800), "old target")
     expect(!gate.permits(id, pulse: 2900, now: 3000), "stalled video")
     let inner = CGSize(width: 650, height: 880)
-    let outer = CGSize(width: 375, height: 840)
+    let outer = CGSize(width: 466, height: 678)
     let horizontal = CGRect(x: 0, y: 420, width: 650, height: 40)
     expect(
         Pose.resolve(size: inner, screen: inner, division: nil, closed: true) == .cover,
@@ -525,6 +525,12 @@ func enrollment() throws {
     expect(client.approvalCode == host.approval && host.approval != nil, "second request preserves approval")
     host.approve()
     expect(host.saved == nil && host.committing, "approval alone never persists a key")
+    waitFor("host approval received") { client.hostApproved }
+    expect(host.pendingDigits == client.approvalCode, "digits remain visible after Mac approval")
+    client.confirmDigits("invalid")
+    expect(client.macs.isEmpty && !client.connected && !client.savingPair && host.saved == nil,
+           "host approval or stale UI cannot save without controller confirmation")
+    client.confirmDigits(client.approvalCode!)
     waitFor("reconnect with rotated secret", seconds: 8) { host.live && client.connected }
     expect(
         host.saved?.key != approved.key && host.saved?.key == client.macs.first?.key,
@@ -544,6 +550,8 @@ func enrollment() throws {
     client.draft = "Only the mini"
     client.pair(second.invitation!.text)
     waitFor("second approval") { second.approval != nil && !host.live }
+    client.confirmDigits(client.approvalCode!)
+    expect(!client.hostApproved && !client.savingPair && client.macs == previous, "viewer approval alone is insufficient")
     second.approve()
     waitFor("second machine saved", seconds: 8) { second.live && client.connected && client.macs.count == 2 }
     expect(client.draft.isEmpty, "initial draft on second host")

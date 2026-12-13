@@ -139,6 +139,9 @@ struct ViewerWindow: View {
                     Instruction(symbol: "checkmark.shield", title: "Approve on the other Mac",
                                 text: "Approve only if all six digits match. Otherwise, cancel here and start again.")
                         .tiltPanel()
+                    if !client.confirmedDigits {
+                        Button("The digits match") { client.confirmDigits(code) }.buttonStyle(.borderedProminent)
+                    }
                 } else {
                     CanopyMark(form: .named(client.current?.name ?? ""), searching: true)
                         .frame(width: 112, height: 112)

@@ -32,7 +32,7 @@
 "Release" = "Release";
 "Drag" = "Drag";
 "Right-click" = "Right-click";
-"Draft on Duo" = "Draft on Duo";
+"Draft on iPhone" = "Draft on iPhone";
 "Focus a field on your Mac first" = "Focus a field on your Mac first";
 "Tap to type or dictate a prompt…" = "Tap to type or dictate a prompt…";
 "Replace line breaks and tabs" = "Replace line breaks and tabs";
@@ -53,7 +53,7 @@
 "You’ve got it." = "You’ve got it.";
 "Your Mac, right here." = "Your Mac, right here.";
 "That was a practice click. Pair your Mac to pick up where you left off." = "That was a practice click. Pair your Mac to pick up where you left off.";
-"See your Mac above the fold. Use the space below to point, type or dictate." = "See your Mac above the fold. Use the space below to point, type or dictate.";
+"See your Mac at the top of the screen. Use the space below to point, type or dictate." = "See your Mac at the top of the screen. Use the space below to point, type or dictate.";
 "Set up my Mac" = "Set up my Mac";
 "Open Tilt Mac" = "Open Tilt Mac";
 "Use the companion app on the Mac you want to control. Keep it awake and unlocked." = "Use the companion app on the Mac you want to control. Keep it awake and unlocked.";
@@ -62,11 +62,11 @@
 "Choose Pair a device" = "Choose Pair a device";
 "A private code appears for two minutes. Keep this window open." = "A private code appears for two minutes. Keep this window open.";
 "Connect both devices" = "Connect both devices";
-"Sign in to the same Tailscale network on this Duo and your Mac. Already connected? You’re ready for the next step." = "Sign in to the same Tailscale network on this Duo and your Mac. Already connected? You’re ready for the next step.";
+"Sign in to the same Tailscale network on this iPhone and your Mac. Already connected? You’re ready for the next step." = "Sign in to the same Tailscale network on this iPhone and your Mac. Already connected? You’re ready for the next step.";
 "Check the Mac" = "Check the Mac";
 "Leave Tilt Mac sharing. A locked or sleeping Mac can’t be controlled. Keep your usual lock settings and a backup way to connect." = "Leave Tilt Mac sharing. A locked or sleeping Mac can’t be controlled. Keep your usual lock settings and a backup way to connect.";
 "Test another network" = "Test another network";
-"Switch the Duo to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document." = "Switch the Duo to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document.";
+"Switch the iPhone to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document." = "Switch the iPhone to mobile data or another Wi-Fi network. Connect to each Mac and try typing in a blank document.";
 "Your Macs" = "Your Macs";
 "%@ nearby · %@ paired" = "%@ nearby · %@ paired";
 "Slide to move  ·  Tap to expand" = "Slide to move  ·  Tap to expand";
@@ -97,7 +97,7 @@
 "Unlock Tilt" = "Unlock Tilt";
 "Open your Macs in Tilt" = "Open your Macs in Tilt";
 "Couldn’t copy the screenshot. Try again." = "Couldn’t copy the screenshot. Try again.";
-"Screenshot copied to Duo" = "Screenshot copied to Duo";
+"Screenshot copied to iPhone" = "Screenshot copied to iPhone";
 "Copy Mac screenshot" = "Copy Mac screenshot";
 "Copies the full display or window to this device’s clipboard." = "Copies the full display or window to this device’s clipboard.";
 "Esc" = "Esc";
@@ -116,7 +116,7 @@
 "Fit to screen" = "Fit to screen";
 "Mac desktop" = "Mac desktop";
 "Reset input" = "Reset input";
-"Duo keyboard" = "Duo keyboard";
+"iPhone keyboard" = "iPhone keyboard";
 "Compose a draft" = "Compose a draft";
 "Open on text fields" = "Open on text fields";
 "Video quality" = "Video quality";
@@ -162,7 +162,7 @@
 "Forget %@" = "Forget %@";
 "This removes the pairing and draft here. Use Forget device on the Mac to revoke access." = "This removes the pairing and draft here. Use Forget device on the Mac to revoke access.";
 "Update Tilt on both devices and create a new invitation on your Mac." = "Update Tilt on both devices and create a new invitation on your Mac.";
-"Practice stays on this Duo. No account needed." = "Practice stays on this Duo. No account needed.";
+"Practice stays on this iPhone. No account needed." = "Practice stays on this iPhone. No account needed.";
 "I have a pairing code" = "I have a pairing code";
 "Start on your Mac." = "Start on your Mac.";
 "Update Tilt on both devices and connect them to the same Wi-Fi. You can set up remote access later." = "Update Tilt on both devices and connect them to the same Wi-Fi. You can set up remote access later.";
@@ -173,7 +173,7 @@
 "Scan the Mac’s code" = "Scan the Mac’s code";
 "Pair with your Mac" = "Pair with your Mac";
 "Point the camera at the code in Tilt Mac." = "Point the camera at the code in Tilt Mac.";
-"Scan the code on your Mac or paste a Tilt invitation from this Duo’s clipboard." = "Scan the code on your Mac or paste a Tilt invitation from this Duo’s clipboard.";
+"Scan the code on your Mac or paste a Tilt invitation from this iPhone’s clipboard." = "Scan the code on your Mac or paste a Tilt invitation from this iPhone’s clipboard.";
 "Open Settings" = "Open Settings";
 "Stop camera" = "Stop camera";
 "Open camera" = "Open camera";
@@ -206,11 +206,11 @@
 "Tailscale setup guide ↗" = "Tailscale setup guide ↗";
 "Open Duo to run the test." = "Open Duo to run the test.";
 "In Your Macs, open the menu beside this Mac and choose Add network address. Enter its Tailscale IP." = "In Your Macs, open the menu beside this Mac and choose Add network address. Enter its Tailscale IP.";
-"Practice here stays on your Duo." = "Practice here stays on your Duo.";
+"Practice here stays on your iPhone." = "Practice here stays on your iPhone.";
 "Point and click" = "Point and click";
 "Slide one finger to move the pointer. In full screen, lift and quickly tap anywhere to click at the pointer. Wait half a second to tap a location directly. The trackpad always clicks at the pointer. To drag, hold still for a moment, slide, then lift." = "Slide one finger to move the pointer. In full screen, lift and quickly tap anywhere to click at the pointer. Wait half a second to tap a location directly. The trackpad always clicks at the pointer. To drag, hold still for a moment, slide, then lift.";
 "Copy a screenshot" = "Copy a screenshot";
-"Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on Duo. Come back within five minutes to reconnect automatically." = "Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on Duo. Come back within five minutes to reconnect automatically.";
+"Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on iPhone. Come back within five minutes to reconnect automatically." = "Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on iPhone. Come back within five minutes to reconnect automatically.";
 "Get a closer look" = "Get a closer look";
 "Pinch to zoom on either surface. Slide both fingers during the pinch to reframe. Choose Fit to reset." = "Pinch to zoom on either surface. Slide both fingers during the pinch to reframe. Choose Fit to reset.";
 "Use two fingers" = "Use two fingers";
@@ -455,3 +455,5 @@
 "return" = "return";
 "tab" = "tab";
 "esc" = "esc";
+"The digits match" = "The digits match";
+"Confirm the digits on your other device." = "Confirm the digits on your other device.";
