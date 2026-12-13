@@ -242,6 +242,7 @@ struct Session: View {
     @Local private var returnRequest: UUID?
     @Local private var help = false
     @Local private var confirmSound = false
+    @Local private var choosingSource = false
     @Local private var copied = false
     private var toolbarWidth: CGFloat {
         pose == .book ? division?.minX ?? size.width : size.width
@@ -391,20 +392,28 @@ struct Session: View {
         }
     }
     var displays: some View {
-        Menu {
-            Section("Mirror") { ForEach(c.sources.filter { !$0.window }) { item in sourceButton(item) } }
-            Section("Window · Controls and audio can reach other apps") {
-                ForEach(c.sources.filter(\.window)) { item in sourceButton(item) }
-            }
-            Button("Wake Mac display", systemImage: "sun.max") { c.wakeDisplay() }
-            Button("Refresh list", systemImage: "arrow.clockwise") { c.refresh() }
+        Button {
+            choosingSource = true
         } label: {
             Image(systemName: c.source?.window == true ? "macwindow" : "display.2").frame(width: 44, height: 44)
-        }.accessibilityLabel("Display or window").accessibilityValue(c.source?.title ?? "Choose a display")
+        }
+        .accessibilityLabel("Display or window").accessibilityValue(c.source?.title ?? "Choose a display")
+        .popover(isPresented: $choosingSource) {
+            SourcePicker(c: c)
+                .frame(idealWidth: 364, idealHeight: 420)
+                .presentationCompactAdaptation(.popover)
+        }
     }
     var settings: some View {
         Menu {
             Button("Fit to screen", systemImage: "arrow.down.right.and.arrow.up.left") { c.view = Viewport() }
+            Section("Mac desktop") {
+                ForEach(DesktopAction.allCases, id: \.self) { action in
+                    Button(action.rawValue, systemImage: action.symbol) { c.perform(action) }
+                        .disabled(!c.canInput)
+                }
+                Button("Reset input", systemImage: "arrow.counterclockwise", action: c.cancelGesture)
+            }
             Section("Duo keyboard") {
                 Button("Type directly on Mac", systemImage: "keyboard", action: c.useDirectKeyboard)
                     .disabled(!c.canInput)
@@ -558,14 +567,66 @@ struct Session: View {
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }.background(.black).sheet(isPresented: $help) { Tips(c: c) }
     }
-    func sourceButton(_ item: Source) -> some View {
-        Button {
-            c.choose(item)
-        } label: {
-            if item.id == c.source?.id { Label(item.title, systemImage: "checkmark") } else { Text(item.title) }
+}
+
+// A Menu snapshots its actions before a round trip to the Mac can finish.
+// Keep the picker observing the catalog until the user chooses a source.
+private struct SourcePicker: View {
+    @ObservedObject var c: Client
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List {
+            Section("Mirror") {
+                ForEach(c.sources.filter { !$0.window }) { row($0) }
+            }
+            Section {
+                let windows = c.sources.filter(\.window)
+                if windows.isEmpty {
+                    Text("Open a window on your Mac and enable window selection in Tilt Mac.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(windows) { row($0) }
+                }
+            } header: {
+                Text("Windows")
+            } footer: {
+                Text("Window selection changes the picture only. Controls and audio can reach other apps.")
+            }
+            Section {
+                Button("Refresh list", systemImage: "arrow.clockwise") { c.refresh() }
+                Button("Wake Mac display", systemImage: "sun.max") {
+                    c.wakeDisplay()
+                    dismiss()
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .tint(TiltInk.coral)
+        .environment(\.colorScheme, .dark)
+        .task {
+            while !Task.isCancelled && c.connected {
+                c.refresh()
+                do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            }
         }
     }
+
+    private func row(_ item: Source) -> some View {
+        let selected = item.id == c.source?.id
+        return Button {
+            c.choose(item)
+            dismiss()
+        } label: {
+            HStack {
+                Text(item.title).foregroundStyle(TiltInk.paper).lineLimit(2)
+                Spacer(minLength: 8)
+                if selected { Image(systemName: "checkmark").foregroundStyle(TiltInk.sky) }
+            }.frame(minHeight: 32).contentShape(Rectangle())
+        }.accessibilityAddTraits(selected ? .isSelected : [])
+    }
 }
+
 struct Display: View {
     @ObservedObject var c: Client
     @ObservedObject var picture: Picture

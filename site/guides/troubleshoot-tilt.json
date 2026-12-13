@@ -1,0 +1,48 @@
+{
+  "title": "Tilt won’t connect or control your Mac from iPhone Duo",
+  "description": "Work out why a Mac is missing, a pairing expired, the screen stopped updating or clicks and typing stopped working in Tilt.",
+  "category": "Troubleshooting",
+  "intro": "Start with the last thing that worked. If you can already see a live picture, skip the pairing checks and go straight to permissions or window focus. Keep the saved pairing while you check the connection.",
+  "sections": [
+    {
+      "heading": "The Mac is paired but won’t connect",
+      "body": [
+        "Paired means the Duo remembers the Mac. The computer may still be asleep, locked or no longer sharing."
+      ],
+      "steps": [
+        "On the Mac, click Tilt in the menu bar and choose Share this Mac. If it isn’t in the menu bar, open Tilt Mac. Confirm the Mac is awake and unlocked, then choose Start sharing if needed. If another trusted device is already connected, disconnect it before trying the Duo.",
+        "For a local connection, check that both devices are on the same network and that Tilt has Local Network access. If the Duo offers Check Local Network access, tap it to open Settings.",
+        "Try the saved computer again. If it works locally but fails on mobile data, choose Test via Tailscale beside the Mac and check its saved Tailscale address."
+      ]
+    },
+    {
+      "heading": "The code expired or only one side saved the pairing",
+      "body": [
+        "An invitation lasts two minutes. Cancel the expired request on the Mac and generate a new one. Keep Tilt open on the Duo through approval. Decline if the six digits differ.",
+        "If the save was interrupted, check both devices. When both list each other, try connecting first. If only one saved the pairing, remove that incomplete entry while you’re beside the Mac and pair again."
+      ]
+    },
+    {
+      "heading": "You can see the Mac but can’t click or type",
+      "body": [
+        "If the Duo shows View only, enable Allow remote control for this device in Tilt Mac. In System Settings → Privacy & Security → Accessibility, enable Tilt Mac. Choose Check access on the Mac and Check again on the Duo.",
+        "If you’re viewing a window, return to Mirror. Bring the window to the front, then select it again. For a pointer on a different monitor, slide on Trackpad to move it onto the current display before clicking.",
+        "If a button or modifier feels stuck, open View options → Reset input. Test a single click in a blank document. If the keyboard stays closed, choose Type directly on Mac."
+      ]
+    },
+    {
+      "heading": "The picture is missing or frozen",
+      "body": [
+        "If you’ve just connected a monitor or changed its resolution, tap Refresh displays and select a screen again. If a window has closed, choose a display under Mirror. For a new setup, check screen recording access on the Mac and reopen Tilt Mac if macOS asks.",
+        "When you see Waiting for the Mac, input is paused. Wait for the picture to respond before trying again. If the connection is slow, open View options and try Low bandwidth. Check the active field before repeating a keystroke."
+      ]
+    },
+    {
+      "heading": "The session stopped when you switched apps",
+      "body": [
+        "Return to Tilt within five minutes with the Duo open. If the original screen or window is available, Tilt will try to reconnect. Closing the cover cancels automatic return. In that case, open the phone and select the Mac again."
+      ]
+    }
+  ],
+  "related": ["pair-iphone-duo-with-mac", "macbook-sleep-and-display-wake", "remote-mac-with-tailscale"]
+}

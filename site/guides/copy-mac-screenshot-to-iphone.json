@@ -1,0 +1,37 @@
+{
+  "title": "Copy a Mac screenshot to iPhone Duo with Tilt",
+  "description": "Capture a full Mac display or one window on your Duo, paste it into Notes and return to your session. Leave the Tilt toolbar and keyboard out of the image.",
+  "category": "Controls",
+  "intro": "Want to keep an error message or a chart from the Mac? Tap the camera in Tilt’s session toolbar. It copies the current Mac picture to the Duo’s clipboard, ready to paste into another app.",
+  "sections": [
+    {
+      "heading": "Choose what belongs in the image",
+      "body": [
+        "The camera copies the entire selected display or window, including parts beyond the edges of your zoomed view. It leaves out Tilt’s controls, keyboard and local draft. Tap Fit first to check what the image will include."
+      ],
+      "steps": [
+        "Open Display or window in the toolbar. Choose a screen under Mirror, or select one window under Windows to keep the rest of the desktop out.",
+        "For a window, bring it to the front first. If there are no windows in the picker, enable Share window titles and allow window selection in Tilt Mac.",
+        "Wait for the picture to settle and check for private details, especially notifications and other windows on a mirrored display."
+      ]
+    },
+    {
+      "heading": "Paste into Notes",
+      "body": [
+        "Copying a screenshot replaces what was on the Duo’s clipboard. Tilt keeps this copy local to the phone. It won’t appear in Photos or move to the Mac through Universal Clipboard."
+      ],
+      "steps": [
+        "Tap the camera icon above the Mac picture. A checkmark briefly replaces the camera when the copy succeeds.",
+        "Switch to Notes, open a note, tap where you want the image and choose Paste.",
+        "Return to Tilt with the Duo open within five minutes. Unlock Tilt if prompted. It will try to reconnect to the same Mac and source. If that window has closed, choose another source."
+      ]
+    },
+    {
+      "heading": "Make small text clearer",
+      "body": [
+        "Tilt copies the frame at the current stream resolution. Pinching to zoom won’t add pixels to the saved image. Try selecting the window on its own and choosing Sharp under View options → Video quality. Wait for the updated picture before copying again."
+      ]
+    }
+  ],
+  "related": ["imac-mac-studio-multiple-displays", "remote-access-privacy", "iphone-duo-trackpad-gestures"]
+}

@@ -1,5 +1,16 @@
 import SwiftUI
 
+extension DesktopAction {
+    var symbol: String {
+        switch self {
+        case .previousSpace: "arrow.left"
+        case .missionControl: "rectangle.3.group"
+        case .appWindows: "macwindow.on.rectangle"
+        case .nextSpace: "arrow.right"
+        }
+    }
+}
+
 struct DeckPanel: View {
     @ObservedObject var c: Client
     var body: some View {
@@ -79,6 +90,19 @@ struct DeckPanel: View {
     var special: some View {
         VStack(spacing: 6) {
             HStack {
+                ForEach(DesktopAction.allCases, id: \.self) { action in
+                    Button {
+                        c.perform(action)
+                    } label: {
+                        VStack(spacing: 2) {
+                            Image(systemName: action.symbol).foregroundStyle(TiltInk.link)
+                            Text(action.rawValue).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+                        }.frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
+                    }.buttonStyle(CapStyle(active: false)).accessibilityLabel(action.rawValue)
+                        .disabled(!c.canInput)
+                }
+            }.font(.body)
+            HStack {
                 mod(.control)
                 mod(.option)
                 mod(.command)
@@ -128,11 +152,6 @@ struct DeckPanel: View {
                                 c.cancelGesture()
                             } else {
                                 c.send(.drag(true))
-                                c.drag = true
-                                let stamp = c.gestures
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) {
-                                    if c.gestures == stamp && c.drag { c.cancelGesture() }
-                                }
                             }
                         }
                         Button("Right-click") { c.send(.click(true)) }

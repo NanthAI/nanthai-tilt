@@ -3,10 +3,12 @@ import SwiftUI
 import UserNotifications
 
 @main struct TiltMac: App {
+    @NSApplicationDelegateAdaptor(TiltAppDelegate.self) private var delegate
     @StateObject private var host: Host
     @Environment(\.openWindow) private var openWindow
     private let clipboard: InvitationClipboard
     private let alerts: SessionAlerts
+    private let startInMenuBar: Bool
 
     init() {
         let host = Host()
@@ -14,6 +16,10 @@ import UserNotifications
         clipboard = InvitationClipboard(
             board: .general, invitations: host.$invitation.map { $0?.id }.eraseToAnyPublisher())
         alerts = SessionAlerts(host: host)
+        startInMenuBar = host.saved != nil && host.screen && UserDefaults.standard.bool(forKey: "shareOnLaunch")
+        if startInMenuBar {
+            host.start()
+        }
     }
 
     private var mode: String { host.control && host.access ? "Remote control" : "View only" }
@@ -23,12 +29,22 @@ import UserNotifications
     }
 
     var body: some Scene {
-        Window("Tilt for Mac", id: "settings") { Setup(host: host, clipboard: clipboard) }
+        Window("Share this Mac", id: "settings") { Setup(host: host, clipboard: clipboard) }
             .windowResizability(.contentSize)
+            .restorationBehavior(.disabled)
+            .defaultLaunchBehavior(startInMenuBar ? .suppressed : .presented)
+        Window("My Macs", id: "viewer") { ViewerWindow(host: host) }
+            .restorationBehavior(.disabled)
+            .defaultSize(width: 1060, height: 700)
+            .defaultLaunchBehavior(.suppressed)
         MenuBarExtra {
-            Text(host.live ? "Duo connected · " + mode : host.status)
-            if !host.live { Text(mode) }
-            Button("Show Tilt") {
+            Text(host.live ? host.connectedName + " connected · " + mode : host.status)
+            if !host.live && host.devices.count == 1 { Text(mode) }
+            Button("My Macs") {
+                openWindow(id: "viewer")
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            Button("Share this Mac") {
                 openWindow(id: "settings")
                 NSApp.activate(ignoringOtherApps: true)
             }
@@ -36,7 +52,7 @@ import UserNotifications
             Button("Quit Tilt") {
                 host.stop()
                 NSApp.terminate(nil)
-            }.keyboardShortcut("q")
+            }
         } label: {
             Image(nsImage: icon.image)
                 .accessibilityLabel(host.live ? "Tilt connected · " + mode : "Tilt · " + host.status)
@@ -98,9 +114,9 @@ private final class SessionAlerts: NSObject, UNUserNotificationCenterDelegate {
     init(host: Host) {
         super.init()
         UNUserNotificationCenter.current().delegate = self
-        host.$live.removeDuplicates().filter { $0 }.sink { _ in
+        host.$live.removeDuplicates().filter { $0 }.sink { [weak host] _ in
             let content = UNMutableNotificationContent()
-            content.title = "Duo connected"
+            content.title = (host?.connectedName ?? "Device") + " connected"
             content.body = "Open Tilt on this Mac to review access or stop sharing."
             let request = UNNotificationRequest(identifier: "tilt.connection", content: content, trigger: nil)
             UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
@@ -120,7 +136,7 @@ private final class SessionAlerts: NSObject, UNUserNotificationCenterDelegate {
 struct Setup: View {
     @ObservedObject var host: Host
     let clipboard: InvitationClipboard
-    @Local private var confirm = false
+    @Environment(\.openWindow) private var openWindow
     @Local private var copied = false
     @Local private var details = false
 
@@ -135,72 +151,21 @@ struct Setup: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if let invitation = host.invitation {
                         if let code = host.approval {
-                            MacApproval(code: code, seconds: host.seconds, control: host.control && host.access)
+                            MacApproval(code: code, seconds: host.seconds, control: host.newDeviceControl && host.access)
+                            TextField("Device nickname (optional)", text: $host.newDeviceName)
+                                .textFieldStyle(.roundedBorder)
+                            controlOption
                         } else {
-                            HStack(spacing: 22) {
-                                if let image = PairCode.qr(invitation.text) {
-                                    Image(decorative: image, scale: 1).interpolation(.none).resizable().frame(
-                                        width: 218, height: 218
-                                    ).padding(16).background(.white, in: RoundedRectangle(cornerRadius: 16))
-                                }
-                                VStack(alignment: .leading, spacing: 14) {
-                                    Text("Scan on Duo").font(
-                                        .system(.title2, design: .monospaced, weight: .bold))
-                                    Text("Open Tilt and choose I have a pairing code, then Open camera.")
-                                        .fixedSize(horizontal: false, vertical: true)
-                                    Label("Expires in \(host.seconds)s", systemImage: "timer").monospacedDigit()
-                                        .foregroundStyle(TiltInk.link)
-                                    Button(copied ? "Copied" : "Copy invitation", systemImage: "doc.on.doc") {
-                                        copied = clipboard.copy(invitation.text, id: invitation.id, seconds: host.seconds)
-                                    }
-                                    Text("Keep this private. Universal Clipboard won’t transfer the invitation.")
-                                        .font(.callout).foregroundStyle(TiltInk.note)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
-                            Text("Next, compare the number on both screens.").foregroundStyle(TiltInk.note)
+                            invitationPanel(invitation)
                         }
-                    } else if let pairing = host.saved {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(
-                                host.live ? "Duo connected" : host.online ? "Ready for your Duo" : "Duo paired"
-                            )
-                            .font(.system(.title, design: .monospaced, weight: .bold))
-                            Text(host.status).foregroundStyle(TiltInk.note).textSelection(.enabled)
-                            Label(
-                                host.control && host.access ? "Remote control allowed" : "View only",
-                                systemImage: host.control && host.access ? "cursorarrow.rays" : "eye"
-                            ).font(.headline)
-                            if let date = host.lastConnected {
-                                Text("Last connected \(date.formatted(date: .abbreviated, time: .shortened))")
-                                    .font(.callout).foregroundStyle(TiltInk.note)
-                            }
-                        }
-                        if !host.screen || (host.control && !host.access) { permissions }
-                        optionsPanel
-                        DisclosureGroup("Network & pairing", isExpanded: $details) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("Saved port " + String(pairing.port)).monospaced()
-                                ForEach(Array(Set(routes())).sorted(), id: \.self) { address in
-                                    Text(
-                                        (Invitation.tailAddress(address) ? "Tailscale  " : "Local  ") + address
-                                    ).monospaced().textSelection(.enabled)
-                                }
-                                Text(
-                                    "To check remote access, choose Test via Tailscale on your Duo. Locking this Mac ends the session."
-                                ).foregroundStyle(TiltInk.note)
-                                Button("Forget Duo", role: .destructive) { confirm = true }
-                                    .confirmationDialog(
-                                        "Stop sharing and revoke this Duo’s access?", isPresented: $confirm
-                                    ) {
-                                        Button("Forget Duo", role: .destructive) { host.forget() }
-                                    }
-                            }.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
-                        }.tiltPanel()
+                    } else if host.committing {
+                        ProgressView("Saving pairing…").frame(maxWidth: .infinity)
+                    } else if host.saved != nil {
+                        sharingPanel
                     } else {
                         Text("Set up this Mac").font(.system(.title, design: .monospaced, weight: .bold))
                         Text(
-                            "Keep Tilt open on the same network as your Duo. Only a device you approve can connect."
+                            "To share this Mac, keep Tilt open on the same network as your other Mac or Duo. Only a device you approve can connect."
                         ).foregroundStyle(TiltInk.note)
                         permissions
                         if !host.screen {
@@ -210,27 +175,31 @@ struct Setup: View {
                         }
                         if host.status != "Sharing is off" { Text(host.status).foregroundStyle(TiltInk.link) }
                     }
+                    if host.invitation == nil && !host.committing {
+                        StartupOptions(paired: host.saved != nil)
+                    }
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(22)
             }
             Divider()
             HStack(spacing: 16) {
                 if host.invitation != nil {
-                    Button(host.approval == nil ? "Cancel pairing" : "Decline") { host.stop() }
+                    Button(host.approval == nil ? "Cancel pairing" : "Decline") { host.cancelPairing() }
                     Spacer()
                     if host.approval != nil {
-                        Button("Approve Duo") {
+                        Button("Approve device") {
                             clipboard.clear()
                             host.approve()
                         }.buttonStyle(TiltAction(compact: true))
                     }
                 } else {
+                    Button("My Macs", systemImage: "desktopcomputer") { openWindow(id: "viewer") }
                     Button("Check access", systemImage: "arrow.clockwise") { host.check() }
                     Spacer()
                     if host.live || host.online {
                         Button("Stop sharing") { host.stop() }.buttonStyle(
                             TiltAction(destructive: true, compact: true))
                     } else {
-                        Button(host.saved == nil ? "Pair Duo" : "Start sharing") {
+                        Button(host.saved == nil ? "Pair a device" : "Start sharing") {
                             UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
                             host.start()
                         }.buttonStyle(TiltAction(compact: true)).disabled(!host.screen || host.committing)
@@ -241,6 +210,71 @@ struct Setup: View {
             .background(TiltInk.canvas).foregroundStyle(TiltInk.text).tint(TiltInk.link)
             .onChange(of: host.invitation?.id) { _, _ in copied = false }
             .onChange(of: phase) { _, value in if value == .active { host.check() } }
+    }
+    private func invitationPanel(_ invitation: Invitation) -> some View {
+        HStack(spacing: 22) {
+            if let image = PairCode.qr(invitation.text) {
+                Image(decorative: image, scale: 1).interpolation(.none).resizable().frame(
+                    width: 200, height: 200
+                ).padding(16).background(.white, in: RoundedRectangle(cornerRadius: 16))
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Pair a device").font(.system(.title2, design: .monospaced, weight: .bold))
+                Text("On Duo, choose I have a pairing code, then Open camera.")
+                Text("On another Mac, open My Macs and paste the invitation.")
+                Label("Expires in \(host.seconds)s", systemImage: "timer").monospacedDigit()
+                    .foregroundStyle(TiltInk.link)
+                HStack {
+                    Button(copied ? "Copied" : "Copy invitation", systemImage: "doc.on.doc") {
+                        copied = clipboard.copy(invitation.text, id: invitation.id, seconds: host.seconds)
+                    }
+                    if let share = NSSharingService(named: .sendViaAirDrop),
+                        share.canPerform(withItems: [invitation.text]) {
+                        Button("AirDrop…") { share.perform(withItems: [invitation.text]) }
+                    }
+                }
+                Text("Transfer privately. Universal Clipboard won’t copy this to another device.")
+                    .font(.callout).foregroundStyle(TiltInk.note)
+            }.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+    @ViewBuilder private var sharingPanel: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(host.live ? host.connectedName + " connected" : "Trusted devices")
+                .font(.system(.title, design: .monospaced, weight: .bold))
+            Text(host.status).foregroundStyle(TiltInk.note).textSelection(.enabled)
+            if let date = host.lastConnected {
+                Text("Last connected \(date.formatted(date: .abbreviated, time: .shortened))")
+                    .font(.callout).foregroundStyle(TiltInk.note)
+            }
+        }
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(host.devices) { device in
+                TrustedDevice(host: host, id: device.id)
+                Divider()
+            }
+            Button("Pair another device", systemImage: "plus") { host.pairAnother() }
+                .disabled(!host.canPairAnother)
+            Text(host.live ? "Disconnect first to pair another device."
+                : host.online ? "One device can connect at a time." : "Start sharing to pair another device.")
+                .font(.callout).foregroundStyle(TiltInk.note)
+        }.tiltPanel()
+        if !host.screen || (!host.access && host.devices.contains(where: { host.allowsControl($0.id) })) {
+            permissions
+        }
+        optionsPanel
+        DisclosureGroup("Network & pairing", isExpanded: $details) {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(host.devices) { device in
+                    Text(host.deviceName(device.id) + " · Port " + String(device.port)).monospaced()
+                }
+                ForEach(Array(Set(routes())).sorted(), id: \.self) { address in
+                    Text((Invitation.tailAddress(address) ? "Tailscale  " : "Local  ") + address)
+                        .monospaced().textSelection(.enabled)
+                }
+                Text("Locking this Mac ends the session.").foregroundStyle(TiltInk.note)
+            }.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
+        }.tiltPanel()
     }
     var permissions: some View {
         VStack(spacing: 16) {
@@ -261,22 +295,22 @@ struct Setup: View {
     }
     var controlOption: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Toggle("Allow remote control", isOn: $host.control).toggleStyle(.switch)
-            if host.control && !host.access {
+            Toggle("Allow remote control", isOn: $host.newDeviceControl).toggleStyle(.switch)
+            if host.newDeviceControl && !host.access {
                 Text("View only until you grant Accessibility access.").font(.callout).foregroundStyle(TiltInk.note)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
     var optionsPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
-            controlOption
+            Kicker("All trusted devices")
             Toggle("Share window titles and allow window selection", isOn: $host.allowWindows)
             Text(host.allowWindows
-                ? "Duo sees window titles. Selecting a window limits the picture only. Shortcuts and clicks can affect other apps."
-                : "Duo lists displays only. Everything visible on a shared display can be seen.")
+                ? "Devices see window titles. Selecting a window limits the picture only. Shortcuts and clicks can affect other apps."
+                : "Devices list displays only. Everything visible on a shared display can be seen.")
                 .font(.callout).foregroundStyle(TiltInk.note)
             Divider()
-            Toggle("Allow Duo to request audio", isOn: $host.allowAudio)
+            Toggle("Allow devices to request audio", isOn: $host.allowAudio)
             Text("Includes other apps, even when viewing one window. The Mac’s speakers stay unchanged.").font(
                 .callout
             ).foregroundStyle(TiltInk.note)
@@ -297,6 +331,49 @@ struct Setup: View {
     func privacy(_ page: String) {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_" + page) {
             NSWorkspace.shared.open(url)
+        }
+    }
+}
+
+private struct TrustedDevice: View {
+    @ObservedObject var host: Host
+    let id: UUID
+    @Local private var confirm = false
+    @Local private var rename = false
+    @Local private var nickname = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label(host.deviceName(id), systemImage: host.activeID == id ? "record.circle.fill" : "checkmark.shield")
+                    .font(.headline).lineLimit(1)
+                if host.activeID == id { Text("Live").foregroundStyle(TiltInk.caution) }
+                Spacer()
+                Menu {
+                    Button("Rename…") {
+                        nickname = host.deviceName(id)
+                        rename = true
+                    }
+                    Button("Forget device", role: .destructive) { confirm = true }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }.menuStyle(.borderlessButton).fixedSize().accessibilityLabel("Manage " + host.deviceName(id))
+                    .confirmationDialog("Revoke access for " + host.deviceName(id) + "?", isPresented: $confirm) {
+                        Button("Forget device", role: .destructive) { host.forget(id) }
+                    }
+                    .alert("Rename device", isPresented: $rename) {
+                        TextField("Nickname", text: $nickname)
+                        Button("Cancel", role: .cancel) {}
+                        Button("Save") { host.rename(id, to: nickname) }
+                    }
+            }
+            Toggle("Allow remote control", isOn: Binding(
+                get: { host.allowsControl(id) }, set: { host.setControl($0, for: id) }
+            )).toggleStyle(.switch)
+            if host.allowsControl(id) && !host.access {
+                Text("View only until you grant Accessibility access.").font(.callout).foregroundStyle(TiltInk.note)
+            }
+            if let issue = host.routeProblems[id] { Text(issue).foregroundStyle(TiltInk.caution) }
         }
     }
 }

@@ -19,6 +19,22 @@ struct AwayCheck {
     }
 }
 
+enum DesktopAction: String, CaseIterable {
+    case previousSpace = "Previous Space"
+    case missionControl = "Mission Control"
+    case appWindows = "App Windows"
+    case nextSpace = "Next Space"
+
+    var input: Input {
+        switch self {
+        case .previousSpace: .key("left", [.control])
+        case .missionControl: .key("up", [.control])
+        case .appWindows: .key("down", [.control])
+        case .nextSpace: .key("right", [.control])
+        }
+    }
+}
+
 struct DraftTarget: Identifiable {
     let id: UUID
     let name: String
@@ -62,7 +78,8 @@ final class Client: ObservableObject {
     @Published var mods = Set<Modifier>()
     @Published var draft = ""
     @Published var writingFor: DraftTarget?
-    @Published var drag = false
+    @Published private(set) var drag = false
+    private var dragActivity: UInt64 = 0
     @Published var quality: Quality = .balanced
     @Published var view = Viewport()
     @Published var controls = false
@@ -99,6 +116,7 @@ final class Client: ObservableObject {
     var displayArea: CGSize = .zero
     private var vault: Vault
     private let loopbackOnly: Bool
+    private let desktopViewer: Bool
     private var browser: NWBrowser?
     private var endpoints = [UUID: NWEndpoint]()
     var findingMac: Bool { busy && link == nil }
@@ -175,13 +193,20 @@ final class Client: ObservableObject {
         if current != nil { leave("Open Duo and select a Mac to resume.") }
     }
 
-    init(vault: Vault = Vault("duo"), loopbackOnly: Bool = false) {
+    init(vault: Vault = Vault("duo"), loopbackOnly: Bool = false, desktopViewer: Bool = false) {
+        self.desktopViewer = desktopViewer
         self.vault = vault
         self.loopbackOnly = loopbackOnly
         do { macs = try vault.read() } catch { storageReady = false; status = error.localizedDescription }
         let heartbeat = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
         timer = heartbeat
         RunLoop.main.add(heartbeat, forMode: .common)
+    }
+    deinit {
+        timer?.invalidate()
+        browser?.cancel()
+        for candidate in attempts { candidate.close() }
+        link?.close()
     }
     private func resolve(_ results: Set<NWBrowser.Result>) {
         let epoch = Invitation.discoveryEpoch
@@ -226,14 +251,17 @@ final class Client: ObservableObject {
         do {
             try vault.write(remaining)
             macs = remaining
+            if current?.id == mac.id { leave() }
             if retryMac?.id == mac.id { retryMac = nil }
+            near.remove(mac.id)
+            endpoints.removeValue(forKey: mac.id)
             if pendingReturn?.mac == mac.id { pendingReturn = nil }
             if writingFor?.id == mac.id { writingFor = nil }
             drafts[mac.id] = nil
             checks[mac.id] = nil
             for key in prefs.dictionaryRepresentation().keys
             where key.hasPrefix("tilt." + mac.id.uuidString + ".") { prefs.removeObject(forKey: key) }
-            status = "Removed here. Use Forget Duo on the Mac to revoke access."
+            status = "Removed here. Use Forget device on the Mac to revoke access."
         } catch { status = error.localizedDescription }
     }
     func addRoute(_ raw: String, for mac: Invitation) {
@@ -397,8 +425,10 @@ final class Client: ObservableObject {
                 link?.send(.reply(time))
             case .catalog(let items, let canControl) where connected:
                 sources = items
-                interactive = canControl
-                if !canControl { dismissKeyboard() }
+                if interactive != canControl {
+                    cancelGesture()
+                    interactive = canControl
+                }
                 if !firstCatalog {
                     firstCatalog = true
                     if let session = restoring {
@@ -438,6 +468,9 @@ final class Client: ObservableObject {
                 guard pending.expires >= millis(), canInput, !controls, automaticKeyboard else { return }
                 if editable { showKeyboard(.direct) } else { dismissKeyboard() }
             case .notice(let value): notice = value
+            case .problem(let reason) where !connected:
+                // A second trusted controller may already be using this Mac.
+                leave(reason)
             case .problem(let reason):
                 saveFrame()
                 resetStream()
@@ -601,9 +634,26 @@ final class Client: ObservableObject {
             default: break
             }
         }
+        switch input {
+        case .move:
+            if drag { dragActivity = millis() }
+        case .drag(true):
+            dragActivity = millis()
+            drag = true
+            dismissKeyboard()
+        default:
+            if drag { drag = false }
+        }
+        // A modifier armed for a key must not survive an unrelated gesture.
+        if !mods.isEmpty {
+            switch input {
+            case .point, .click, .scroll, .drag, .key, .release: mods = []
+            default: break
+            }
+        }
         var request: UUID?
         switch input {
-        case .point(_, _, true): dismissKeyboard()
+        case .point(_, _, true), .click(true): dismissKeyboard()
         case .point(_, _, false), .click(false):
             dismissKeyboard()
             if checkField && !controls && automaticKeyboard {
@@ -613,8 +663,15 @@ final class Client: ObservableObject {
             }
         default: break
         }
-        link.send(.input(token, pulse, input, directFocus: request))
+        link.send(.input(token, pulse, input, directFocus: request, viewer: desktopViewer ? true : nil))
         return true
+    }
+    func perform(_ action: DesktopAction) {
+        guard inputReady else { return }
+        // Finish a drag or scroll first, including on older hosts. Each button
+        // sends one complete shortcut independent of the keyboard's modifiers.
+        cancelGesture()
+        send(action.input)
     }
     func press(_ name: String) {
         send(.key(name, mods))
@@ -624,6 +681,9 @@ final class Client: ObservableObject {
         guard canInput, Input.insert(draft).valid else { return }
         notice = "Insert requested. Check the Mac before pressing Return."
         send(.insert(draft))
+    }
+    func expireDrag(at now: UInt64) {
+        if drag && now >= dragActivity + 2800 { cancelGesture() }
     }
     func cancelGesture() {
         dismissKeyboard()
@@ -694,6 +754,7 @@ final class Client: ObservableObject {
     private func tick() {
         let now = millis()
         if connected {
+            expireDrag(at: now)
             if now > received + 1600 && !lagging {
                 lagging = true
                 cancelGesture()

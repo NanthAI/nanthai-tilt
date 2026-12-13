@@ -1,0 +1,40 @@
+{
+  "title": "Listen to Mac audio on iPhone Duo with Tilt",
+  "description": "Hear a spoken reply or a video playing on the Mac, control playback on the Duo and switch between listening and dictating a response.",
+  "category": "Controls",
+  "intro": "If an app on your Mac reads a reply aloud, you can hear it through your Duo. Listening starts muted. The Mac decides whether to allow audio and you choose when to listen from the phone.",
+  "sections": [
+    {
+      "heading": "Turn on sound from the Mac",
+      "body": [
+        "Start with a short clip you can replay. Listening on the Duo leaves the Mac’s speakers unchanged. If you’re near the computer, try headphones on the Duo so you can tell which device you’re hearing."
+      ],
+      "steps": [
+        "On the Mac, click the Tilt menu bar icon, choose Share this Mac and enable Allow devices to request audio. In earlier versions, choose Allow Duo to request audio.",
+        "On the Duo, connect to the Mac and wait for the picture. Tap the crossed-out speaker in the toolbar.",
+        "Read the audio notice and tap Listen. Play the clip on the Mac.",
+        "Tap the speaker again to mute playback on the Duo."
+      ]
+    },
+    {
+      "heading": "Check what else is audible",
+      "body": [
+        "Choosing a single window crops the picture. Audio from other Mac apps can still be heard. Pause other media before listening if you only want the reply from one app. To prevent new audio requests, turn off the audio setting in Tilt Mac."
+      ]
+    },
+    {
+      "heading": "Dictate your reply",
+      "body": [
+        "Tilt doesn’t turn the Duo into a microphone for Mac apps. To answer an agent that accepts text, click its input field, choose Write and tap the draft. Start dictation on the phone keyboard.",
+        "Opening a draft mutes Mac playback. After reviewing and inserting your message, tap the speaker and choose Listen again to hear the next response."
+      ]
+    },
+    {
+      "heading": "If playback goes quiet",
+      "body": [
+        "Check the speaker icon after switching Macs or displays, returning to Tilt or unplugging headphones. Each can leave listening off. If Listen still leaves the speaker crossed out, check the audio permission on that Mac and retry with the clip playing."
+      ]
+    }
+  ],
+  "related": ["type-and-dictate-on-mac", "remote-access-privacy", "troubleshoot-tilt"]
+}

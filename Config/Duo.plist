@@ -30,7 +30,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>11</string>
+	<string>14</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_nanthaitilt._tcp</string>
@@ -40,7 +40,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Confirm your identity before connecting to a paired Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Tilt connects your Duo and your paired Macs over your local network.</string>
+	<string>Tilt connects to paired devices on your local network.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

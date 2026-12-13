@@ -111,9 +111,27 @@
 			sourceTree = "<group>";
 			lastKnownFileType = "sourcecode.swift";
 		};
+		C702F0ED07567E5C230665DE = {
+			isa = "PBXFileReference";
+			path = "Startup.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
 		A78FF3CFA857BAA78E3405D3 = {
 			isa = "PBXFileReference";
 			path = "TiltMac.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		4C43722163693A979291FD64 = {
+			isa = "PBXFileReference";
+			path = "ViewerInput.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		F068A30B0ED9EAF6F070326E = {
+			isa = "PBXFileReference";
+			path = "ViewerWindow.swift";
 			sourceTree = "<group>";
 			lastKnownFileType = "sourcecode.swift";
 		};
@@ -126,7 +144,10 @@
 				"E7B84D3BA32EEA3FDC85CC4F",
 				"10B999AA89BE7925B6CBF75C",
 				"0CEC10EB12186C87AF6F1C1C",
+				"C702F0ED07567E5C230665DE",
 				"A78FF3CFA857BAA78E3405D3",
+				"4C43722163693A979291FD64",
+				"F068A30B0ED9EAF6F070326E",
 			);
 			path = "Mac";
 			sourceTree = "<group>";
@@ -296,9 +317,29 @@
 			isa = "PBXBuildFile";
 			fileRef = "0CEC10EB12186C87AF6F1C1C";
 		};
+		FAE26DE4680E502E62271FC0 = {
+			isa = "PBXBuildFile";
+			fileRef = "C702F0ED07567E5C230665DE";
+		};
 		55644F244E7EFE9128BE9CE8 = {
 			isa = "PBXBuildFile";
 			fileRef = "A78FF3CFA857BAA78E3405D3";
+		};
+		ED8A2288BED551C48DC1CAAA = {
+			isa = "PBXBuildFile";
+			fileRef = "4C43722163693A979291FD64";
+		};
+		A2B72E8DCE2CD04529201B13 = {
+			isa = "PBXBuildFile";
+			fileRef = "F068A30B0ED9EAF6F070326E";
+		};
+		92BB2671F890685F720EE02F = {
+			isa = "PBXBuildFile";
+			fileRef = "F1D6206731043C440ACD211C";
+		};
+		3A33F495EE6A03A7A3B97CD3 = {
+			isa = "PBXBuildFile";
+			fileRef = "CF003073E3E72C768A1D6EE0";
 		};
 		6140CDAB6E3F9AE5487B922D = {
 			isa = "PBXBuildFile";
@@ -323,7 +364,12 @@
 				"F742531EB7F8D05A4F5BA702",
 				"3D061CE60E0D1C664691CE18",
 				"76BA542EE182217DCEFE15C2",
+				"FAE26DE4680E502E62271FC0",
 				"55644F244E7EFE9128BE9CE8",
+				"ED8A2288BED551C48DC1CAAA",
+				"A2B72E8DCE2CD04529201B13",
+				"92BB2671F890685F720EE02F",
+				"3A33F495EE6A03A7A3B97CD3",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -360,7 +406,7 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "macosx";
-				CURRENT_PROJECT_VERSION = "11";
+				CURRENT_PROJECT_VERSION = "15";
 				MARKETING_VERSION = "0.3.0";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
@@ -383,7 +429,7 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "macosx";
-				CURRENT_PROJECT_VERSION = "11";
+				CURRENT_PROJECT_VERSION = "15";
 				MARKETING_VERSION = "0.3.0";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
@@ -560,7 +606,7 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "iphoneos";
-				CURRENT_PROJECT_VERSION = "11";
+				CURRENT_PROJECT_VERSION = "14";
 				MARKETING_VERSION = "0.3.0";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
@@ -583,7 +629,7 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "iphoneos";
-				CURRENT_PROJECT_VERSION = "11";
+				CURRENT_PROJECT_VERSION = "14";
 				MARKETING_VERSION = "0.3.0";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";

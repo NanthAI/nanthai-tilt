@@ -1,0 +1,38 @@
+{
+  "title": "Can you wake a MacBook from iPhone Duo?",
+  "description": "Learn when Wake Mac display works in Tilt, what happens when you close a MacBook lid and how to test your desk setup before relying on it.",
+  "category": "Remote access",
+  "intro": "Tilt can ask an awake, unlocked MacBook to turn its display back on. If the computer itself is asleep or locked, the Duo can’t wake or unlock it. A dark screen can mean any of these things.",
+  "sections": [
+    {
+      "heading": "Try waking just the display",
+      "body": [
+        "Use this when you can still connect to Tilt Mac. If you can’t reach the MacBook at all, check its power, lock and network state first."
+      ],
+      "steps": [
+        "Connect to the MacBook from Your Macs. The MacBook must have remote control allowed for this Duo.",
+        "Tap Display or window at the top of the picture and choose Wake Mac display.",
+        "Give the display a moment to respond. If the picture hasn’t returned, reopen the picker, tap Refresh list and select the display under Mirror."
+      ]
+    },
+    {
+      "heading": "Test the lid and dock you actually use",
+      "body": [
+        "Closing the lid can change which screens are available or put the MacBook to sleep. A test with the lid open won’t tell you whether the same setup works docked."
+      ],
+      "steps": [
+        "While you’re beside the MacBook, connect the power adapter and any external monitor you plan to use. Open a blank TextEdit document.",
+        "Set the lid the way you intend to leave it. On the Duo, connect and look for the document on each available display.",
+        "Leave the MacBook idle for the interval that usually causes trouble. Reconnect and try typing a short phrase. If it fails, check the MacBook directly to see whether it slept, locked or changed displays."
+      ]
+    },
+    {
+      "heading": "Keep sharing available during an idle task",
+      "body": [
+        "In Tilt Mac, Keep Mac awake while sharing asks macOS to prevent idle system sleep while sharing is active. It leaves lid behaviour and screen lock settings alone. Turning it on after a MacBook has gone to sleep would require access to the Mac first.",
+        "Keep your normal lock settings. If you need access after a restart, a lock or a period of sleep, plan a separate way to get back in."
+      ]
+    }
+  ],
+  "related": ["remote-mac-with-tailscale", "imac-mac-studio-multiple-displays", "troubleshoot-tilt"]
+}

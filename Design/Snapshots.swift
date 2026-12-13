@@ -55,7 +55,7 @@ import SwiftUI
                         "The camera reads the code. Local Network access lets Tilt reach your Mac.")
                     Button("Open camera", systemImage: "camera") {}.buttonStyle(TiltAction())
                     Text("Paste instead").tiltLink()
-                    Text("Code expired? Cancel pairing on your Mac and choose Pair Duo again.").font(.footnote)
+                    Text("Code expired? Cancel pairing on your Mac and choose Pair a device again.").font(.footnote)
                         .foregroundStyle(TiltInk.note)
                     Text("Back to setup").tiltLink()
                 }
@@ -75,7 +75,7 @@ import SwiftUI
                     HStack {
                         Button("Decline") {}.buttonStyle(.plain)
                         Spacer()
-                        Button("Approve Duo") {}.buttonStyle(TiltAction(compact: true))
+                        Button("Approve device") {}.buttonStyle(TiltAction(compact: true))
                     }.padding(20)
                 }
             }

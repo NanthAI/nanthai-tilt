@@ -1,7 +1,7 @@
 import Foundation
 
-/// One gesture owns the contact sequence until the last finger lifts. A third finger
-/// can promote an undecided scroll, but cannot turn a committed scroll into a swipe.
+/// Ignore an entire contact sequence once a third finger lands. Lifting
+/// fingers one at a time must never turn it back into a two-finger tap.
 struct TrackpadMotion {
     enum Effect: Equatable {
         case input(Input)
@@ -10,7 +10,7 @@ struct TrackpadMotion {
         case pan(CGSize)
         case startDrag
     }
-    private enum Mode { case pending, pointer, scroll, pinch, swipe, finished }
+    private enum Mode { case pending, pointer, scroll, pinch, finished }
     private var mode = Mode.pending
     private var count = 0
     private var start = CGPoint.zero
@@ -22,18 +22,19 @@ struct TrackpadMotion {
     private var lifted = false
     private var movedPointerAt: TimeInterval?
     private var movingPointer = false
+    private var scrolling = false
 
     mutating func begin(_ points: [CGPoint], at time: TimeInterval) {
-        guard !lifted, mode == .pending, (1...3).contains(points.count) else {
+        guard !lifted, mode == .pending, (1...2).contains(points.count) else {
             mode = .finished
             return
         }
+        if count == 0 { startTime = time }
         count = points.count
         start = centre(points)
         previous = start
         initialSpan = span(points)
         lastSpan = initialSpan
-        startTime = time
         lastTime = time
     }
 
@@ -72,7 +73,7 @@ struct TrackpadMotion {
                 } else {
                     return []
                 }
-            default: mode = .swipe
+            default: return []
             }
         }
         let dx = p.x - previous.x
@@ -91,17 +92,10 @@ struct TrackpadMotion {
             let gain = 1.1 + min(3, speed / 500)
             effects.append(.input(.move(dx * gain, dy * gain)))
         case .scroll:
+            scrolling = true
             effects.append(.input(.scroll(dx * 2, dy * 2)))
         case .pinch:
             effects.append(.zoom(max(1, separation) / max(1, lastSpan), previous, p))
-        case .swipe:
-            let x = p.x - start.x
-            let y = p.y - start.y
-            guard !viewOnly, max(abs(x), abs(y)) >= 48, max(abs(x), abs(y)) > 1.35 * min(abs(x), abs(y))
-            else { return [] }
-            let key = abs(x) > abs(y) ? (x < 0 ? "right" : "left") : (y < 0 ? "up" : "down")
-            mode = .finished
-            effects.append(.input(.key(key, [.control])))
         default: break
         }
         return effects
@@ -117,7 +111,8 @@ struct TrackpadMotion {
             self = Self()
             if arm { movedPointerAt = time }
         }
-        guard mode == .pending, time - startTime < 0.38 else { return nil }
+        if scrolling { return .input(.release) }
+        guard mode == .pending, (0..<0.38).contains(time - startTime) else { return nil }
         if count == 1 {
             if fullScreen, let last = movedPointerAt, (0...0.45).contains(startTime - last) {
                 return .input(.click(false))

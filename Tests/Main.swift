@@ -27,6 +27,7 @@ func waitFor(_ description: String, seconds: Double = 5, until: () -> Bool) {
     expect(until(), description)
 }
 func units() throws {
+    try viewerChecks()
     paletteChecks()
     for (name, form) in [("Dino’s Mac mini", CanopyForm.mini), ("Office", .tilt), ("Mac Studio", .studio),
                          ("MacBook Air", .air), ("MacBook Pro", .pro), ("MacBook Neo", .neo),
@@ -202,13 +203,15 @@ func network(_ frame: Data) throws {
     let key = Invitation.newKey()
     let server = try NWListener(using: Transport.parameters(key, localTest: true), on: .any)
     var clients = [Link]()
+    var heartbeat: Timer?
+    defer { heartbeat?.invalidate() }
     var inputs = [Input]()
     var queries = [(UUID, UUID)]()
     var acknowledgements = 0
     var sent: UUID?
     let item = Source(id: "d:test", title: "Synthetic", width: 960, height: 540)
     let window = Source(id: "w:1:2", title: "Window", width: 960, height: 540)
-    var available = [item, window]
+    var available = [item]
     server.newConnectionHandler = { conn in
         let host = Link(conn, host: true)
         clients.append(host)
@@ -218,6 +221,15 @@ func network(_ frame: Data) throws {
             case .hello(2, id):
                 host?.send(.accepted)
                 host?.send(.pulse(millis()))
+                // Like the real host, keep the input gate fresh while switches are exercised.
+                // A single pulse at hello makes this test depend on finishing within 1.6 s.
+                heartbeat?.invalidate()
+                heartbeat = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak host] timer in
+                    guard let host, !host.closed else { timer.invalidate(); return }
+                    host.send(.pulse(millis()))
+                }
+                host?.send(.catalog(available, true))
+            case .refresh:
                 host?.send(.catalog(available, true))
             case .select(let requested, _, let audio, let token):
                 guard let selected = available.first(where: { $0.id == requested }) else { return }
@@ -227,7 +239,7 @@ func network(_ frame: Data) throws {
                 host?.transmit(.video(token, 1, frame))
                 if audio { host?.transmit(.audio(token, Data(count: 256))) }
             case .viewed: acknowledgements += 1
-            case .input(let stream, _, let event, let query):
+            case .input(let stream, _, let event, let query, _):
                 inputs.append(event)
                 if let query { queries.append((stream, query)) }
             default: break
@@ -256,6 +268,41 @@ func network(_ frame: Data) throws {
     client.connect(record)
     waitFor("render decoded frame") { client.picture.image != nil && acknowledgements == 1 }
     expect(client.canInput, "input enabled")
+    let initialStream = sent
+    expect(client.sources == [item], "only the original display at connection")
+    available.append(window)
+    client.refresh()
+    waitFor("window opened after connection appears on refresh") { client.sources == [item, window] }
+    expect(client.source == item && sent == initialStream && client.canInput,
+           "refresh leaves mirroring and input intact")
+    client.mods = [.control]
+    client.send(.click(false))
+    expect(client.mods.isEmpty, "pointer tap clears armed modifiers")
+    client.send(.drag(true))
+    expect(client.drag, "accepted drag arms the client")
+    client.mods = [.command, .shift]
+    client.perform(.missionControl)
+    client.send(.click(false))
+    waitFor("one desktop action between a drag and a normal tap") {
+        inputs.suffix(4).elementsEqual([.drag(true), .release, .key("up", [.control]), .click(false)])
+    }
+    expect(!client.drag && client.mods.isEmpty && client.canInput, "desktop button disarms drag and modifiers")
+    client.send(.drag(true))
+    client.expireDrag(at: millis() + 3100)
+    expect(!client.drag, "a missing lift cannot leave the Duo in drag mode")
+    client.send(.drag(true))
+    client.mods = [.shift]
+    let oldGesture = client.gestures
+    clients.last?.send(.catalog(available, false))
+    waitFor("window becomes view-only") { !client.interactive }
+    expect(!client.drag && client.mods.isEmpty && client.gestures != oldGesture,
+           "permission change disarms pending touches, drag and modifiers")
+    client.send(.drag(true))
+    expect(!client.drag, "rejected drag does not arm the client")
+    client.perform(.appWindows)
+    clients.last?.send(.catalog(available, true))
+    waitFor("control restored") { client.canInput }
+    expect(!inputs.contains(DesktopAction.appWindows.input), "desktop actions disabled in view-only mode")
     expect(client.showTips, "first picture has a guide")
     client.finishTips()
     expect(!client.showTips, "dismiss first session guide")
@@ -531,6 +578,7 @@ func enrollment() throws {
         try units()
         try network(video())
         try enrollment()
+        try multiHostChecks()
         print("PASS · \(passed) checks")
     }
 }

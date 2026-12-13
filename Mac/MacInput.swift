@@ -10,7 +10,13 @@ enum MacKeys {
         "[": 33, "i": 34, "p": 35, "return": 36, "l": 37, "j": 38, "'": 39, "k": 40, ";": 41, "\\": 42, ",": 43,
         "/": 44, "n": 45, "m": 46,
         ".": 47, "tab": 48, "space": 49, "`": 50, "delete": 51, "esc": 53, "home": 115, "end": 119, "left": 123,
-        "right": 124, "down": 125, "up": 126,
+        "right": 124, "down": 125, "up": 126, "pageUp": 116, "pageDown": 121, "forwardDelete": 117,
+        "enter": 76, "clear": 71, "keypadEqual": 81, "keypadMinus": 78, "keypadPlus": 69,
+        "keypadDecimal": 65, "keypadMultiply": 67, "keypadDivide": 75,
+        "keypad0": 82, "keypad1": 83, "keypad2": 84, "keypad3": 85, "keypad4": 86,
+        "keypad5": 87, "keypad6": 88, "keypad7": 89, "keypad8": 91, "keypad9": 92,
+        "f1": 122, "f2": 120, "f3": 99, "f4": 118, "f5": 96, "f6": 97, "f7": 98, "f8": 100,
+        "f9": 101, "f10": 109, "f11": 103, "f12": 111, "iso": 10,
     ]
     static func flags(_ mods: Set<Modifier>) -> CGEventFlags {
         var flags = CGEventFlags()
@@ -26,8 +32,31 @@ final class MacInput {
     private var held: CGPoint?
     private var dragTime: UInt64 = 0
     var dragging: Bool { held != nil }
-    private let src = CGEventSource(stateID: .privateState)
+    private var lastScroll: UInt64?
+    // Keep shortcuts (especially Control–arrow for Spaces) out of pointer state.
+    private let keys = CGEventSource(stateID: .privateState)
+    private let pointer = CGEventSource(stateID: .privateState)
+    // An event originating in a Mac viewer must stop when it arrives at a
+    // second viewer surface. This is a loop guard, not an authentication check.
+    private static let viewerMarker: Int64 = 0x54696c742e4d6163
+    var fromViewer = false
+    static func isViewerEvent(_ event: CGEvent?) -> Bool {
+        event?.getIntegerValueField(.eventSourceUserData) == viewerMarker
+    }
+
+    private let output: (CGEvent) -> Void
+    private func post(_ event: CGEvent) {
+        if fromViewer { event.setIntegerValueField(.eventSourceUserData, value: Self.viewerMarker) }
+        output(event)
+    }
+    private var eventNumber: Int64 = 0
+
+    init(post: @escaping (CGEvent) -> Void = { $0.post(tap: .cghidEventTap) }) {
+        self.output = post
+    }
+
     func release() {
+        endScroll()
         if let p = held {
             mouse(.leftMouseUp, p)
             held = nil
@@ -35,22 +64,51 @@ final class MacInput {
     }
     func expire(_ now: UInt64) {
         if dragging && now > dragTime + 3000 { release() }
+        // A lost lift or an older Duo must not leave a scroll in progress.
+        if let lastScroll, now > lastScroll + 600 { endScroll() }
     }
-    private func mouse(_ type: CGEventType, _ point: CGPoint, right: Bool = false) {
+    private func endScroll() {
+        guard lastScroll != nil else { return }
+        lastScroll = nil
+        scroll(0, 0, phase: .ended)
+    }
+    private func scroll(_ x: Double, _ y: Double, phase: CGScrollPhase) {
+        guard let event = CGEvent(
+            scrollWheelEvent2Source: pointer, units: .pixel, wheelCount: 2,
+            wheel1: Int32(y.rounded()), wheel2: Int32(x.rounded()), wheel3: 0)
+        else { return }
+        event.flags = []
+        event.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+        event.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase.rawValue))
+        post(event)
+    }
+    private func mouse(
+        _ type: CGEventType, _ point: CGPoint, right: Bool = false,
+        modifiers: Set<Modifier> = [], clicks: Int = 1
+    ) {
         guard
             let event = CGEvent(
-                mouseEventSource: src, mouseType: type, mouseCursorPosition: point,
+                mouseEventSource: pointer, mouseType: type, mouseCursorPosition: point,
                 mouseButton: right ? .right : .left)
         else { return }
-        if type == .leftMouseUp || type == .leftMouseDown || type == .rightMouseUp || type == .rightMouseDown {
-            event.setIntegerValueField(.mouseEventClickState, value: 1)
+        event.flags = MacKeys.flags(modifiers)
+        event.timestamp = DispatchTime.now().uptimeNanoseconds
+        if type == .leftMouseDown || type == .rightMouseDown {
+            eventNumber = eventNumber % 65535 + 1
         }
-        event.post(tap: .cghidEventTap)
+        if type != .mouseMoved {
+            event.setIntegerValueField(.mouseEventNumber, value: eventNumber)
+            event.setIntegerValueField(.mouseEventClickState, value: Int64(clicks))
+        }
+        post(event)
     }
+
+    // Only an explicit drag can leave a button down between input messages.
     private func click(_ p: CGPoint, _ right: Bool) {
         mouse(right ? .rightMouseDown : .leftMouseDown, p, right: right)
         mouse(right ? .rightMouseUp : .leftMouseUp, p, right: right)
     }
+
     static func clickPosition(_ x: Double, _ y: Double, in bounds: CGRect) -> CGPoint {
         let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
         return CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
@@ -84,8 +142,22 @@ final class MacInput {
             release()
             return notice
         }
-        let rect = target.bounds.insetBy(dx: 0.5, dy: 0.5)
-        guard let actual = CGEvent(source: nil)?.location else { return "Pointer unavailable." }
+        guard let actual = CGEvent(source: nil)?.location else {
+            release()
+            return "Pointer unavailable."
+        }
+        return deliver(input, bounds: target.bounds, actual: actual, primaryClick: primaryClick)
+    }
+
+    // Called after target and permission checks. Tests inject an event sink
+    // and synthetic coordinates so no input is posted to the user's desktop.
+    func deliver(_ input: Input, bounds: CGRect, actual: CGPoint, primaryClick: (CGPoint) -> Void = { _ in }) -> String? {
+        switch input {
+        case .move, .pointer(_, _, .drag, _, _), .pointer(_, _, .up, _, _): endScroll()
+        case .scroll where !dragging: break
+        default: release()
+        }
+        let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
         func clamp(_ p: CGPoint) -> CGPoint {
             CGPoint(x: max(rect.minX, min(rect.maxX, p.x)), y: max(rect.minY, min(rect.maxY, p.y)))
         }
@@ -101,36 +173,64 @@ final class MacInput {
                 mouse(.mouseMoved, p)
             }
         case .click(let right):
-            guard held == nil, target.bounds.contains(actual) else {
+            guard bounds.contains(actual) else {
                 return "Move the pointer onto this display first."
             }
             click(actual, right)
             if !right { primaryClick(actual) }
         case .point(let x, let y, let right):
-            release()
-            let p = Self.clickPosition(x, y, in: target.bounds)
+            let p = Self.clickPosition(x, y, in: bounds)
             mouse(.mouseMoved, p)
             click(p, right)
             if !right { primaryClick(p) }
+        case .pointer(let x, let y, let phase, let mods, let clicks):
+            let p = Self.clickPosition(x, y, in: bounds)
+            switch phase {
+            case .hover:
+                mouse(.mouseMoved, p)
+            case .secondary:
+                mouse(.mouseMoved, p)
+                mouse(.rightMouseDown, p, right: true, modifiers: mods, clicks: clicks)
+                mouse(.rightMouseUp, p, right: true, modifiers: mods, clicks: clicks)
+            case .down:
+                held = p
+                dragTime = millis()
+                mouse(.mouseMoved, p)
+                mouse(.leftMouseDown, p, modifiers: mods, clicks: clicks)
+            case .drag:
+                guard held != nil else { return nil }
+                held = p
+                dragTime = millis()
+                mouse(.leftMouseDragged, p, modifiers: mods, clicks: clicks)
+            case .up:
+                guard held != nil else { return nil }
+                held = nil
+                mouse(.leftMouseUp, p, modifiers: mods, clicks: clicks)
+            }
         case .drag(let active):
-            if !active {
-                release()
-            } else if held == nil && target.bounds.contains(actual) {
+            if active {
+                guard bounds.contains(actual) else { return "Move the pointer onto this display first." }
                 held = actual
                 dragTime = millis()
                 mouse(.leftMouseDown, actual)
             }
         case .scroll(let x, let y):
-            guard target.bounds.contains(actual) else { return "Move the pointer onto this display first." }
-            CGEvent(
-                scrollWheelEvent2Source: src, units: .pixel, wheelCount: 2, wheel1: Int32(y.rounded()),
-                wheel2: Int32(x.rounded()), wheel3: 0)?.post(tap: .cghidEventTap)
+            guard bounds.contains(actual) else {
+                endScroll()
+                return "Move the pointer onto this display first."
+            }
+            scroll(x, y, phase: lastScroll == nil ? .began : .changed)
+            lastScroll = millis()
         case .key(let name, let mods):
             guard let code = MacKeys.codes[name] else { return "That key isn’t supported." }
             for down in [true, false] {
-                let event = CGEvent(keyboardEventSource: src, virtualKey: code, keyDown: down)
-                event?.flags = MacKeys.flags(mods)
-                event?.post(tap: .cghidEventTap)
+                guard let event = CGEvent(keyboardEventSource: keys, virtualKey: code, keyDown: down) else { continue }
+                // Quartz marks arrow keys as Fn + numeric pad on both edges.
+                // macOS matches Control–arrow system shortcuts using that Fn bit.
+                // Retain only the key's own traits, never ambient user modifiers.
+                let traits = event.flags.intersection([.maskSecondaryFn, .maskNumericPad])
+                event.flags = down ? traits.union(MacKeys.flags(mods)) : traits
+                post(event)
             }
         case .insert(let s):
             // Send pairs of Unicode events without replacing the Mac clipboard.
@@ -139,10 +239,10 @@ final class MacInput {
             func flush() {
                 guard !batch.isEmpty else { return }
                 for down in [true, false] {
-                    let e = CGEvent(keyboardEventSource: src, virtualKey: 0, keyDown: down)
-                    e?.flags = []
-                    e?.keyboardSetUnicodeString(stringLength: batch.count, unicodeString: batch)
-                    e?.post(tap: .cghidEventTap)
+                    guard let event = CGEvent(keyboardEventSource: keys, virtualKey: 0, keyDown: down) else { continue }
+                    event.flags = []
+                    event.keyboardSetUnicodeString(stringLength: batch.count, unicodeString: batch)
+                    post(event)
                 }
                 batch.removeAll(keepingCapacity: true)
             }
@@ -151,7 +251,7 @@ final class MacInput {
                 batch.append(contentsOf: character.utf16)
             }
             flush()
-        case .release: release()
+        case .release: break
         }
         return nil
     }

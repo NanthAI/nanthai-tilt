@@ -1,0 +1,42 @@
+{
+  "title": "How to control a Mac mini from iPhone Duo",
+  "description": "Check a build, read a progress window or answer a prompt on your Mac mini from iPhone Duo. Set up the desktop and test access away from Wi-Fi.",
+  "category": "Remote access",
+  "intro": "Suppose a build is running on the Mac mini in your office. Tilt shows the desktop where you started it. You can check the result from the sofa and, if the build needs attention, use the Duo as a trackpad and keyboard.",
+  "sections": [
+    {
+      "heading": "Leave the desktop ready",
+      "body": [
+        "Tilt needs a display macOS can capture. For this setup, leave a monitor attached and confirm you can see it in Tilt. Tilt doesn’t create a virtual monitor for a headless mini."
+      ],
+      "steps": [
+        "Pair the Duo with the mini while you’re at the desk. Open the app you want to check and leave its progress window visible.",
+        "Click the Tilt menu bar icon on the mini and choose Share this Mac. If sharing is off, choose Start sharing.",
+        "Leave Allow remote control off to watch progress only. To respond to prompts, enable it for your Duo and give Tilt Mac Accessibility access.",
+        "If the job runs for a long time, consider Keep Mac awake while sharing. Your usual screen lock still applies. Once the Mac locks, Tilt disconnects and can’t unlock it."
+      ]
+    },
+    {
+      "heading": "Read a small progress window",
+      "body": [
+        "Open Your Macs on the Duo and tap the mini. Turn the open phone sideways for a wider view. If the desktop spans several monitors, tap Display or window. Under Mirror, pick the screen that shows the job.",
+        "Spread two fingers over the progress text and move them together as you zoom to keep it in view. This changes your view on the Duo. The windows on the desk stay where you left them."
+      ]
+    },
+    {
+      "heading": "Respond when the job needs input",
+      "body": [
+        "If a progress bar seems stuck, tap Fit or choose Fit to screen in View options. A dialog may have appeared outside the area you enlarged. Check the other monitor too.",
+        "Return to portrait to put controls below the picture. Move the pointer over the dialog with Trackpad, tap once and check the result before clicking again. A dialog that belongs to another app may be visible only in Mirror."
+      ]
+    },
+    {
+      "heading": "Check access beyond the house",
+      "body": [
+        "A successful test on home Wi-Fi only proves the local connection. For access from another network, connect both devices to your Tailscale network, turn off Wi-Fi on the Duo and choose Test via Tailscale beside the mini in Your Macs. If you need control, test typing in a blank document as well as seeing the screen.",
+        "Keep another way to reach the mini if access is essential. After a restart, someone needs to sign in. In Share this Mac, turn on Open Tilt at login to launch the app automatically. After pairing, you can also enable Start sharing when Tilt opens. Closing the setup window leaves sharing running. Quit Tilt in the menu bar ends it."
+      ]
+    }
+  ],
+  "related": ["pair-iphone-duo-with-mac", "remote-mac-with-tailscale", "copy-mac-screenshot-to-iphone"]
+}

@@ -1,0 +1,43 @@
+{
+  "title": "Switch between iMac or Mac Studio displays on iPhone Duo",
+  "description": "Find a window on a second monitor, read small text and switch Safari tabs from your Duo without rearranging the Mac desktop.",
+  "category": "Controls",
+  "intro": "An iMac with an external screen and a Mac Studio with two monitors can both put a dialog on a different display from the app you’re watching. Tilt lets you pick one display at a time or concentrate on a single window.",
+  "sections": [
+    {
+      "heading": "Find the right screen",
+      "body": [
+        "Tilt labels the Mac’s main screen Main display. Other screens appear as Display 2, Display 3 and so on. Check the contents of each screen to see which number belongs to which monitor."
+      ],
+      "steps": [
+        "Tap the display icon near the top of the picture to open Display or window.",
+        "Under Mirror, choose Main display. If the window is on the other monitor, open the picker again and choose Display 2.",
+        "If a monitor was unplugged or changed resolution, tap Refresh list and choose the available display again."
+      ]
+    },
+    {
+      "heading": "Make one window fill the picture",
+      "body": [
+        "Window mode is useful when a small editor sits in the corner of a large desktop. It changes what you see on the Duo. Shortcuts can still affect other apps, and listening can include other Mac audio."
+      ],
+      "steps": [
+        "On the Mac, enable Share window titles and allow window selection in Tilt Mac. This also makes the names of eligible windows visible to the connected device.",
+        "In Mirror, bring the window you need to the front. Open Display or window and select it under Windows.",
+        "If the app opens a separate dialog or the window stops accepting input, go back to Mirror and check what’s in front. Bring the original window forward before selecting it again."
+      ]
+    },
+    {
+      "heading": "Find a Safari tab that’s missing from the list",
+      "body": [
+        "The picker lists visible Mac windows. Several tabs can share one Safari window, so each tab won’t have its own entry. With Safari in front, open Keys, tap Control (⌃) and then tab to select the next tab. To go back, tap Control, Shift (⇧) and then tab."
+      ]
+    },
+    {
+      "heading": "Read the detail without moving windows",
+      "body": [
+        "Spread two fingers over the text to zoom locally. For fine detail on a good connection, try Sharp under View options → Video quality. Tap Fit to see the whole source again. Before you type, check the insertion point, especially if another monitor has a text field open."
+      ]
+    }
+  ],
+  "related": ["iphone-duo-trackpad-gestures", "copy-mac-screenshot-to-iphone", "remote-access-privacy"]
+}

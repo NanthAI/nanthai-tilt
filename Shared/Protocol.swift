@@ -3,7 +3,7 @@ import Foundation
 
 enum TiltError: String, Error, LocalizedError {
     case invitation = "This isn’t a valid Tilt invitation. Create a new code on your Mac."
-    case malformed = "The Mac and Duo need compatible versions of Tilt."
+    case malformed = "Both devices need compatible versions of Tilt."
     case disconnected = "Connection ended. Check that both devices are online."
     case timeout = "No fresh response. Check the Mac and Tailscale, then reconnect."
     case storage = "Tilt couldn’t access this device’s Keychain."
@@ -58,6 +58,9 @@ struct Source: Codable, Hashable, Identifiable {
     let title: String
     let width: Int
     let height: Int
+    // Older hosts omit this field. Sending those hosts a new input case would
+    // close their session, so the Mac viewer falls back to point-and-click.
+    var desktopPointer: Bool? = nil
     var window: Bool { id.hasPrefix("w:") }
 }
 enum Quality: String, Codable, CaseIterable {
@@ -101,12 +104,17 @@ enum Modifier: String, Codable, Hashable, CaseIterable {
     case command = "⌘"
     case control = "⌃"
 }
+enum PointerPhase: String, Codable {
+    case hover, down, drag, up, secondary
+}
+
 enum Input: Codable, Equatable {
     case move(Double, Double)
     case click(Bool)
     case drag(Bool)
     case scroll(Double, Double)
     case point(Double, Double, Bool)
+    case pointer(Double, Double, PointerPhase, Set<Modifier>, Int)
     case key(String, Set<Modifier>)
     case insert(String)
     case release
@@ -114,6 +122,8 @@ enum Input: Codable, Equatable {
         switch self {
         case .move(let x, let y), .scroll(let x, let y): return abs(x) <= 8192 && abs(y) <= 8192
         case .point(let x, let y, _): return (0...1).contains(x) && (0...1).contains(y)
+        case .pointer(let x, let y, _, _, let clicks):
+            return (0...1).contains(x) && (0...1).contains(y) && (1...3).contains(clicks)
         case .key(let k, _): return (1...24).contains(k.utf8.count)
         case .insert(let s):
             return !s.isEmpty && s.utf8.count <= 8192 && s.allSatisfy { $0.utf16.count <= 20 }
@@ -140,7 +150,9 @@ enum Message: Codable, Equatable {
     case reply(UInt64)
     // Older Duo versions opened a visible draft on a positive "focus" reply.
     // A distinct optional key keeps mixed-version clicks working without opening an editor.
-    case input(UUID, UInt64, Input, directFocus: UUID? = nil)
+    // Mark events sent from a Mac viewer to avoid feeding them back into
+    // another viewer. Duo and existing clients omit this optional field.
+    case input(UUID, UInt64, Input, directFocus: UUID? = nil, viewer: Bool? = nil)
     case textFocus(UUID, UUID, Bool)
     case problem(String)
     case notice(String)

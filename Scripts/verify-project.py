@@ -33,6 +33,8 @@ for tid in root['targets']:
                  if obj[phase]['isa']=='PBXResourcesBuildPhase' for f in obj[phase]['files']]
     assert Path('Config/Tilt.icon') in resources
     expected = [*Path('Shared').glob('*.swift'),*Path(folder).glob('*.swift')]
+    if folder == 'Mac':
+        expected.extend([Path('Duo/Client.swift'), Path('Duo/Sound.swift')])
     assert sorted(expected) == sorted(sources), (name, expected, sources)
     assert sum('@main' in f.read_text() for f in sources)==1
     for config in obj[target['buildConfigurationList']]['buildConfigurations']:

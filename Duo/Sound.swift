@@ -7,17 +7,30 @@ final class Sound {
     private let format = AVAudioFormat(standardFormatWithSampleRate: 24000, channels: 1)!
     func start() throws {
         stop()
+        #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default)
         try session.setActive(true)
+        #endif
         let engine = AVAudioEngine()
         let player = AVAudioPlayerNode()
         self.engine = engine
         self.player = player
         engine.attach(player)
-        try engine.connectNode(player, to: engine.mainMixerNode, format: format)
-        try engine.start()
-        try player.playAudio()
+        do {
+            if #available(macOS 27, iOS 27, *) {
+                try engine.connectNode(player, to: engine.mainMixerNode, format: format)
+                try engine.start()
+                try player.playAudio()
+            } else {
+                engine.connect(player, to: engine.mainMixerNode, format: format)
+                try engine.start()
+                player.play()
+            }
+        } catch {
+            stop()
+            throw error
+        }
     }
     func stop() {
         guard engine != nil else { return }
@@ -26,7 +39,9 @@ final class Sound {
         engine = nil
         player = nil
         scheduled = 0
+        #if os(iOS)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #endif
     }
     func enqueue(_ bytes: Data) {
         let n = bytes.count / 2

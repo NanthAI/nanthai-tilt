@@ -33,7 +33,14 @@ func routes() -> [String] {
 }
 
 final class Host: ObservableObject {
-    @Published private(set) var saved: Invitation?
+    @Published private(set) var devices = [Invitation]()
+    @Published private(set) var activeID: UUID?
+    @Published private(set) var routeProblems = [UUID: String]()
+    var saved: Invitation? { devices.first }
+    var connectedName: String { activeID.map(deviceName) ?? "Device" }
+    func ownsPairing(_ id: UUID) -> Bool {
+        invitingID == id || pendingPair?.id == id || devices.contains { $0.id == id }
+    }
     @Published private(set) var invitation: Invitation?
     @Published private(set) var online = false
     @Published private(set) var approval: String?
@@ -52,15 +59,40 @@ final class Host: ObservableObject {
         }
     }
     private let preferences: UserDefaults?
-    private var controlKey: String? { saved.map { "allowControl." + $0.id.uuidString } }
-    @Published var control = false {
-        didSet {
-            if let controlKey { preferences?.set(control, forKey: controlKey) }
-            if !control {
+    // Preferences are local to this Mac. The invitation's name always identifies the
+    // Mac to the viewer, never the nickname chosen here for a trusted controller.
+    @Published private var grants = [UUID: Bool]()
+    @Published private var names = [UUID: String]()
+    @Published var newDeviceName = ""
+    @Published var newDeviceControl = false
+    private func controlKey(_ id: UUID) -> String { "allowControl." + id.uuidString }
+    private func nameKey(_ id: UUID) -> String { "controllerName." + id.uuidString }
+    func deviceName(_ id: UUID) -> String { names[id] ?? "Device " + id.uuidString.prefix(6) }
+    func rename(_ id: UUID, to nickname: String) {
+        guard devices.contains(where: { $0.id == id }) else { return }
+        let label = Input.singleLine(nickname).trimmingCharacters(in: .whitespacesAndNewlines)
+        names[id] = label.isEmpty ? "Device " + id.uuidString.prefix(6) : String(label.prefix(60))
+        preferences?.set(names[id], forKey: nameKey(id))
+    }
+    func allowsControl(_ id: UUID) -> Bool { grants[id] == true }
+    func setControl(_ enabled: Bool, for id: UUID) {
+        guard devices.contains(where: { $0.id == id }) else { return }
+        grants[id] = enabled
+        preferences?.set(enabled, forKey: controlKey(id))
+        if activeID == id {
+            if !enabled {
                 focusCheck?.cancel()
                 input.release()
             }
             if live { catalog() }
+        }
+    }
+    private var selectedID: UUID? { activeID ?? (devices.count == 1 ? saved?.id : nil) }
+    var control: Bool {
+        get { selectedID.map(allowsControl) ?? (devices.isEmpty && newDeviceControl) }
+        set {
+            if let id = selectedID { setControl(newValue, for: id) }
+            else if devices.isEmpty { newDeviceControl = newValue }
         }
     }
     @Published var allowAudio = false {
@@ -69,19 +101,27 @@ final class Host: ObservableObject {
     private var vault: Vault
     private let loopbackOnly: Bool
     private let targets: () async throws -> [Target]
-    private var listener: NWListener?
+    // A listener binds exactly one TLS key. Never pick a credential based on
+    // an ID sent by a peer, even after it has authenticated to another port.
+    private var listeners = [UUID: NWListener]()
+    private var readyIDs = Set<UUID>()
+    private var invitingID: UUID?
     private var peer: Link?
     private var expiry: UInt64 = 0
     private var last: UInt64 = 0
     private var pendingPair: Invitation?
     private var waitingForSave: Bool { pendingPair != nil }
     private var latestRefresh: UInt64 = 0
+    private var catalogRequest = UUID()
     private var latestWake: UInt64 = 0
     private var selections = [UInt64]()
     private var selectionGeneration = UUID()
     private var serviceEpoch: Int?
     private var storageReady = true
     var committing: Bool { waitingForSave }
+    var canPairAnother: Bool {
+        saved != nil && online && !live && peer == nil && invitingID == nil && !committing
+    }
     private var gate = StreamGate()
     private var capture: Capture?
     private var sound = false
@@ -114,11 +154,20 @@ final class Host: ObservableObject {
         self.loopbackOnly = loopbackOnly
         self.preferences = preferences ?? (loopbackOnly ? nil : .standard)
         self.targets = targets
-        do { saved = try self.vault.read().first } catch {
+        do {
+            let records = try self.vault.read()
+            guard Set(records.map(\.id)).count == records.count else { throw TiltError.storage }
+            devices = records
+        } catch {
             storageReady = false
             status = error.localizedDescription
         }
-        if let controlKey { control = self.preferences?.bool(forKey: controlKey) ?? false }
+        for device in devices {
+            grants[device.id] = self.preferences?.bool(forKey: controlKey(device.id)) ?? false
+            // Prior releases could only pair with a Duo and had no local nickname.
+            names[device.id] = self.preferences?.string(forKey: nameKey(device.id))
+                ?? (devices.count == 1 ? "iPhone Duo" : nil)
+        }
         check()
         let center = DistributedNotificationCenter.default()
         for (event, state) in [("com.apple.screenIsLocked", true), ("com.apple.screenIsUnlocked", false)] {
@@ -130,7 +179,7 @@ final class Host: ObservableObject {
                         self?.drop("Mac locked")
                     } else if self?.online == true {
                         self?.status =
-                            self?.invitation == nil ? "Ready to connect" : "Scan with Tilt on your Duo"
+                            self?.invitation == nil ? "Ready to connect" : "Waiting for your device"
                     }
                 })
         }
@@ -157,78 +206,104 @@ final class Host: ObservableObject {
         guard storageReady else { status = TiltError.storage.rawValue; return }
         stop()
         check()
-        if saved == nil {
-            expiry = millis() + 120000
-            seconds = 120
-        }
-        let record =
-            saved
-            ?? Invitation(
-                id: UUID(), name: name, addresses: loopbackOnly ? ["127.0.0.1"] : routes(), port: 0,
-                key: Invitation.newKey())
-        listen(record, port: loopbackOnly ? record.port : (record.port == 0 ? 43879 : record.port))
+        if devices.isEmpty { invite() }
+        else { for record in devices { listen(record, port: record.port) } }
+    }
+
+    func pairAnother() {
+        guard canPairAnother else { return }
+        newDeviceControl = false
+        invite()
+    }
+    private func invite() {
+        expiry = millis() + 120000
+        seconds = 120
+        newDeviceName = ""
+        let record = Invitation(id: UUID(), name: name, addresses: loopbackOnly ? ["127.0.0.1"] : routes(),
+                                port: 0, key: Invitation.newKey())
+        invitingID = record.id
+        let used = Set(devices.map(\.port))
+        let port = loopbackOnly ? 0 : (UInt16(43879)...UInt16(43979)).first { !used.contains($0) } ?? 0
+        listen(record, port: port)
+    }
+    func cancelPairing(_ reason: String = "Pairing cancelled") {
+        guard invitingID != nil else { return }
+        drop(reason)
     }
     private func advertise(_ record: Invitation) {
         guard !loopbackOnly else { return }
         let epoch = Invitation.discoveryEpoch
-        serviceEpoch = epoch
-        listener?.service = NWListener.Service(name: record.serviceName(epoch), type: Invitation.service)
+        if serviceEpoch == nil { serviceEpoch = epoch }
+        listeners[record.id]?.service = NWListener.Service(name: record.serviceName(epoch), type: Invitation.service)
+    }
+    private func listenerFailed(_ id: UUID, _ reason: String) {
+        if id == invitingID { cancelPairing(reason); return }
+        cancelListener(id)
+        routeProblems[id] = reason
+        if !live { status = reason }
     }
     private func listen(_ record: Invitation, port: UInt16) {
-        status = "Starting…"
+        if !online { status = "Starting…" }
+        let id = record.id
         do {
             let server = try NWListener(
                 using: Transport.parameters(record.key, localTest: loopbackOnly),
                 on: NWEndpoint.Port(rawValue: port) ?? .any)
-            listener = server
+            listeners[id] = server
             advertise(record)
             server.stateUpdateHandler = { [weak self, weak server] state in
-                guard let self, let server, self.listener === server else { return }
+                guard let self, let server, self.listeners[id] === server else { return }
                 switch state {
                 case .ready:
                     guard let port = server.port, port.rawValue > 1023 else {
-                        self.stop("No listening port available.")
+                        self.listenerFailed(id, "No listening port available.")
                         return
                     }
-                    if self.saved == nil {
+                    if id == self.invitingID {
                         var invitation = record
                         invitation.port = port.rawValue
                         self.invitation = invitation
-                        self.status = "Scan with Tilt on your Duo"
+                        self.status = "Waiting for your device"
                     } else {
-                        self.status = port.rawValue == record.port ? "Ready to connect"
+                        let issue = port.rawValue == record.port ? nil
                             : "Nearby only. Port \(record.port) is busy. Free it and restart sharing for Tailscale."
+                        self.routeProblems[id] = issue
+                        if !self.live && self.invitingID == nil {
+                            self.status = issue ?? "Ready to connect"
+                        }
                     }
+                    self.readyIDs.insert(id)
                     self.online = true
                     self.updatePower()
                 case .waiting(.posix(.EADDRINUSE)) where port != 0,
                      .failed(.posix(.EADDRINUSE)) where port != 0:
-                    self.cancelListener()
+                    self.cancelListener(id)
                     self.listen(record, port: 0)
-                case .failed(let err): self.stop(err.localizedDescription)
+                case .failed(let err): self.listenerFailed(id, err.localizedDescription)
                 default: break
                 }
             }
             server.newConnectionHandler = { [weak self, weak server] connection in
-                guard let self, let server, self.listener === server, self.online, self.unlocked else {
+                guard let self, let server, self.listeners[id] === server, self.readyIDs.contains(id),
+                    self.unlocked else {
                     connection.cancel()
                     return
                 }
-                self.offer(connection, record.id)
+                self.offer(connection, id)
             }
             server.start(queue: .main)
         } catch NWError.posix(.EADDRINUSE) where port != 0 {
             listen(record, port: 0)
-        } catch { stop(error.localizedDescription) }
+        } catch { listenerFailed(id, error.localizedDescription) }
     }
     // Do not let a socket that has not completed TLS reserve the active controller.
-    private var candidates = [ObjectIdentifier: Link]()
+    private var candidates = [ObjectIdentifier: (id: UUID, link: Link)]()
     private func offer(_ connection: NWConnection, _ id: UUID) {
         // A single LAN source must not occupy every pending TLS slot.
-        // Staggered alternatives for this Duo can still compete for the first hello.
+        // Staggered alternatives for this device can still compete for the first hello.
         let fromSameHost = candidates.values.filter {
             guard case .hostPort(let address, _) = connection.endpoint,
-                  case .hostPort(let existing, _) = $0.connection.endpoint else { return false }
+                  case .hostPort(let existing, _) = $0.link.connection.endpoint else { return false }
             return address == existing
         }
         guard candidates.count < 8, fromSameHost.count < 3 else {
@@ -237,15 +312,24 @@ final class Host: ObservableObject {
         }
         let link = Link(connection, host: true)
         let key = ObjectIdentifier(link)
-        candidates[key] = link
+        candidates[key] = (id, link)
         link.ended = { [weak self] _ in self?.candidates.removeValue(forKey: key) }
-        // Only the route actually selected on Duo sends hello. Completing TLS
+        // Only the route selected by the viewer sends hello. Completing TLS
         // first on this end does not win the race. Never replace a pending approval.
         link.receive = { [weak self, weak link] packet in
             guard let self, let link, self.candidates.removeValue(forKey: key) != nil else { return }
-            guard case .message(.hello(2, id)) = packet, self.unlocked,
-                  self.peer == nil || (self.live && self.saved?.id == id) else {
+            guard case .message(.hello(2, let requested)) = packet, requested == id,
+                  self.readyIDs.contains(id), self.unlocked else {
                 link.close()
+                return
+            }
+            if self.invitingID != nil && self.invitingID != id ||
+                self.peer != nil && !(self.live && self.activeID == id) {
+                // An authenticated second device cannot displace a connection or an approval.
+                link.receive = nil
+                link.transmit(.message(.problem("This Mac is in use. Finish pairing or disconnect the other device first."))) {
+                    link.close()
+                }
                 return
             }
             if self.live { self.drop("Reconnecting…") }
@@ -262,8 +346,8 @@ final class Host: ObservableObject {
             self.receive(.hello(2, id), id)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self, weak link] in
-            guard let self, let link, self.candidates[key] === link else { return }
-            self.candidates.removeValue(forKey: key)?.close()
+            guard let self, let link, self.candidates[key]?.link === link else { return }
+            self.candidates.removeValue(forKey: key)?.link.close()
         }
         link.start()
     }
@@ -275,8 +359,9 @@ final class Host: ObservableObject {
         invitation = nil
         approval = nil
         last = millis()
-        status = "Saving pairing on Duo…"
-        cancelListener()
+        status = "Saving pairing…"
+        invitingID = nil
+        cancelListener(record.id)
         peer?.send(.paired(record.id))
     }
     private func receive(_ msg: Message, _ id: UUID) {
@@ -286,35 +371,49 @@ final class Host: ObservableObject {
         }
         if !live {
             if let record = pendingPair {
-                guard msg == .accepted else { stop(); return }
-                do { try vault.write([record]) } catch { stop(error.localizedDescription); return }
-                saved = record
-                if let controlKey { preferences?.set(control, forKey: controlKey) }
+                guard msg == .accepted, id == record.id else { drop("Pairing interrupted"); return }
+                let updated = devices + [record]
+                do { try vault.write(updated) } catch {
+                    pendingPair = nil
+                    drop(error.localizedDescription)
+                    return
+                }
+                devices = updated
+                rename(id, to: newDeviceName)
+                setControl(newDeviceControl, for: id)
+                newDeviceControl = false
+                newDeviceName = ""
                 pendingPair = nil
-                // Confirm persistence before switching the listener to the retained key.
-                peer?.receive = nil
-                peer?.transmit(.message(.accepted)) { [weak self] in self?.start() }
+                // The invitation listener and all stale handshakes were retired on approval.
+                // Keep other credentials listening, even if the final receipt is interrupted.
+                let enrolled = peer
+                peer = nil
+                enrolled?.receive = nil
+                enrolled?.ended = nil
+                enrolled?.transmit(.message(.accepted)) { enrolled?.close() }
+                listen(record, port: record.port)
                 return
             }
             guard case .hello(2, let requestID) = msg, id == requestID, approval == nil else {
                 drop("Incompatible request")
                 return
             }
-            if invitation != nil {
+            if invitation?.id == id {
                 guard let channel = peer?.channel else { drop("Pairing interrupted"); return }
                 approval = channel.code(id)
-                status = "Approve only the Duo in front of you"
+                status = "Compare with the device in front of you"
                 if !loopbackOnly { NSApp.activate(ignoringOtherApps: true) }
                 return
             }
-            guard saved?.id == id else {
+            guard devices.contains(where: { $0.id == id }) else {
                 drop("Unknown Mac")
                 return
             }
+            activeID = id
             live = true
             lastConnected = Date()
             last = millis()
-            status = "Duo connected"
+            status = connectedName + " connected"
             activity = ProcessInfo.processInfo.beginActivity(
                 options: [.userInitiated, .idleSystemSleepDisabled], reason: "Active Tilt session")
             peer?.send(.accepted)
@@ -353,7 +452,7 @@ final class Host: ObservableObject {
             let before = gate.seen
             gate.acknowledge(id, count, now: millis())
             if gate.seen > before { capture?.release(Int(gate.seen - before)) }
-        case .input(let token, let time, let action, let request):
+        case .input(let token, let time, let action, let request, let fromViewer):
             if action == .release && token == gate.token {
                 input.release()
                 return
@@ -361,6 +460,7 @@ final class Host: ObservableObject {
             guard control, access, let capture, gate.permits(token, pulse: time, now: millis()), action.valid else {
                 return
             }
+            input.fromViewer = fromViewer == true
             let warning = input.apply(action, target: capture.target) { point in
                 if let request, !loopbackOnly { checkFocus(request, at: point, token: token) }
             }
@@ -386,13 +486,23 @@ final class Host: ObservableObject {
     }
     func catalog() {
         check()
+        let request = UUID()
+        catalogRequest = request
         Task { @MainActor [weak self, weak peer] in
             do {
                 guard let list = self?.targets else { return }
                 let targets = try await list()
-                guard let self, let peer, self.peer === peer else { return }
+                guard let self, let peer, self.peer === peer, self.catalogRequest == request else { return }
                 peer.send(.catalog(targets.map(\.source).filter { self.allowWindows || !$0.window }, self.control && self.access))
-            } catch { if let peer, self?.peer === peer { self?.problem(error.localizedDescription) } }
+            } catch {
+                guard let self, let peer, self.peer === peer, self.catalogRequest == request else { return }
+                // A transient list failure must not tear down a healthy stream.
+                if self.capture != nil && self.screen {
+                    peer.send(.notice("Couldn’t refresh windows. Try Refresh list again."))
+                } else {
+                    self.problem(error.localizedDescription)
+                }
+            }
         }
     }
     private func select(_ name: String, _ quality: Quality, _ audio: Bool, _ token: UUID) {
@@ -416,7 +526,10 @@ final class Host: ObservableObject {
                     let n = self.gate.queued(at: millis())
                     self.peer?.transmit(.video(token, n, bytes))
                 }
-                stream.audio = { [weak self] bytes in self?.peer?.transmit(.audio(token, bytes)) }
+                stream.audio = { [weak self] bytes in
+                    guard let self, self.selectionGeneration == generation, self.sound else { return }
+                    self.peer?.transmit(.audio(token, bytes))
+                }
                 stream.failed = { [weak self] in
                     if self?.selectionGeneration == generation { self?.problem($0) }
                 }
@@ -433,12 +546,14 @@ final class Host: ObservableObject {
     }
     private func tick() {
         let now = millis()
-        if online, !loopbackOnly, serviceEpoch != Invitation.discoveryEpoch, let record = invitation ?? saved {
-            advertise(record)
+        if online, !loopbackOnly, serviceEpoch != Invitation.discoveryEpoch {
+            serviceEpoch = Invitation.discoveryEpoch
+            devices.forEach(advertise)
+            if let invitation { advertise(invitation) }
         }
-        if invitation != nil {
+        if invitingID != nil {
             if now >= expiry {
-                stop("Pairing expired")
+                cancelPairing("Pairing expired")
                 return
             }
             seconds = Int((expiry - now + 999) / 1000)
@@ -475,7 +590,16 @@ final class Host: ObservableObject {
         capture = nil
         sound = false
     }
-    func drop(_ reason: String) {
+    private func drop(_ reason: String) {
+        // An interrupted comparison must never leave a reusable invitation or
+        // let an unrelated device inherit a name or control choice.
+        if let id = invitingID {
+            invitingID = nil
+            invitation = nil
+            cancelListener(id)
+        }
+        newDeviceName = ""
+        if saved != nil { newDeviceControl = false }
         clear()
         if displayActivity != 0 {
             _ = IOPMAssertionRelease(displayActivity)
@@ -486,6 +610,7 @@ final class Host: ObservableObject {
             self.activity = nil
         }
         live = false
+        activeID = nil
         approval = nil
         let interrupted = waitingForSave
         pendingPair = nil
@@ -493,31 +618,46 @@ final class Host: ObservableObject {
         latestRefresh = 0
         peer?.close()
         peer = nil
-        status = interrupted ? "Pairing interrupted. Remove this Mac on Duo if listed, then create a new invitation." : reason
+        status = interrupted ? "Pairing interrupted. Remove this Mac on the other device if listed, then create a new invitation." : reason
     }
-    private func cancelListener() {
-        listener?.cancel()
-        listener = nil
-        online = false
+    private func cancelListener(_ id: UUID) {
+        listeners.removeValue(forKey: id)?.cancel()
+        readyIDs.remove(id)
+        online = !readyIDs.isEmpty
         updatePower()
-        for link in candidates.values { link.close() }
-        candidates.removeAll()
+        for (key, candidate) in candidates where candidate.id == id {
+            candidates.removeValue(forKey: key)?.link.close()
+        }
     }
     func stop(_ reason: String = "Sharing is off") {
-        cancelListener()
         drop(reason)
-        invitation = nil
+        for id in Array(listeners.keys) { cancelListener(id) }
+        routeProblems.removeAll()
     }
     func forget() {
-        stop()
+        if devices.count == 1, let id = saved?.id { forget(id) }
+    }
+    func forget(_ id: UUID) {
+        guard devices.contains(where: { $0.id == id }), invitingID == nil, !committing else { return }
+        let remaining = devices.filter { $0.id != id }
         do {
-            try vault.write([])
-            if let controlKey { preferences?.removeObject(forKey: controlKey) }
-            saved = nil
-            control = false
-            allowAudio = false
-            allowWindows = false
-            lastConnected = nil
+            try vault.write(remaining)
+            cancelListener(id)
+            if activeID == id { drop("Device removed") }
+            preferences?.removeObject(forKey: controlKey(id))
+            preferences?.removeObject(forKey: nameKey(id))
+            grants[id] = nil
+            names[id] = nil
+            routeProblems[id] = nil
+            devices = remaining
+            if remaining.isEmpty {
+                preferences?.removeObject(forKey: "shareOnLaunch")
+                stop()
+                newDeviceControl = false
+                allowAudio = false
+                allowWindows = false
+                lastConnected = nil
+            }
         } catch { status = error.localizedDescription }
     }
 }

@@ -31,10 +31,10 @@ struct TouchPad: UIViewRepresentable {
         private var fingers = Set<UITouch>()
         private var contacts: [UITouch: CAShapeLayer] = [:]
 
-        // A ring around each fingertip confirms one-, two- and three-finger contact.
+        // A ring around each fingertip confirms contact.
         // Follow UIKit's existing events without adding recognizers or publishing finger positions.
         private func showContacts(_ touches: Set<UITouch>) {
-            guard display == nil, !compact, let client, client.canInput else {
+            guard display == nil, !compact, fingers.count <= 2, let client, client.canInput else {
                 clearContacts()
                 return
             }
@@ -48,7 +48,7 @@ struct TouchPad: UIViewRepresentable {
                 if let existing = contacts[touch] {
                     ring = existing
                 } else {
-                    guard contacts.count < 3 else { continue }
+                    guard contacts.count < 2 else { continue }
                     ring = CAShapeLayer()
                     ring.path = CGPath(ellipseIn: CGRect(x: -32, y: -32, width: 64, height: 64), transform: nil)
                     ring.lineWidth = 1.5
@@ -65,15 +65,36 @@ struct TouchPad: UIViewRepresentable {
             for ring in contacts.values { ring.removeFromSuperlayer() }
             contacts.removeAll()
         }
+        private func resetTouches() {
+            clearContacts()
+            fingers.removeAll()
+            motion = TrackpadMotion()
+        }
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            if window == nil { clearContacts() }
+            guard window == nil else { return }
+            let interrupted = !fingers.isEmpty
+            resetTouches()
+            if interrupted {
+                DispatchQueue.main.async { [weak client, stamp] in
+                    guard let client, client.gestures == stamp else { return }
+                    client.cancelGesture()
+                }
+            }
         }
         private var motion = TrackpadMotion()
         private var positions: [CGPoint] { fingers.map { $0.location(in: self) } }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
             guard let c = client, c.gestures == stamp else { return }
+            // UIKit can retire a contact while the surface is being replaced.
+            // Never count an ended or missing contact as the second finger.
+            if !fingers.isEmpty, let live = event?.touches(for: self),
+               !fingers.allSatisfy({ live.contains($0) && $0.phase != .ended && $0.phase != .cancelled }) {
+                resetTouches()
+                c.cancelGesture()
+                return
+            }
             fingers.formUnion(touches)
             if c.drag && fingers.count > 1 {
                 c.cancelGesture()
@@ -108,10 +129,8 @@ struct TouchPad: UIViewRepresentable {
             if let effect { apply(effect, to: c) }
         }
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-            clearContacts()
-            fingers.removeAll()
-            motion = TrackpadMotion()
-            if let c = client, c.gestures == stamp, c.drag { c.cancelGesture() }
+            resetTouches()
+            if let c = client, c.gestures == stamp { c.cancelGesture() }
         }
 
         private func apply(_ effect: TrackpadMotion.Effect, to c: Client) {
@@ -119,8 +138,7 @@ struct TouchPad: UIViewRepresentable {
             case .startDrag:
                 guard c.canInput else { return }
                 c.send(.drag(true))
-                c.drag = true
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                if c.drag { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
             case .input(let input): c.send(input, checkField: checkField && input == .click(false))
             case .tap(let p):
                 if compact {

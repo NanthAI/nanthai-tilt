@@ -39,8 +39,8 @@ struct MacApproval: View {
             Image(systemName: "checkmark.shield").font(.system(size: 52)).foregroundStyle(
                 TiltInk.action)
             TiltHeading(
-                "Check your Duo",
-                "Only approve if these six digits match. Your Duo will be able to see this Mac"
+                "Check the other device",
+                "Only approve if these six digits match. This device will be able to see this Mac"
                     + (control ? " and control it." : "."))
             Text(code).font(.system(size: 42, weight: .bold, design: .monospaced)).tracking(
                 8

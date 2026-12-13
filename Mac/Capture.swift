@@ -20,7 +20,7 @@ struct Target {
             return Target(
                 source: .init(
                     id: "d:" + (id.map { CFUUIDCreateString(nil, $0) as String } ?? String(d.displayID)),
-                    title: name, width: Int(b.width), height: Int(b.height)), bounds: b, owner: nil,
+                    title: name, width: Int(b.width), height: Int(b.height), desktopPointer: true), bounds: b, owner: nil,
                 displayID: d.displayID, filter: SCContentFilter(display: d, excludingWindows: []))
         }
         let windows = c.windows.compactMap { w -> Target? in
@@ -32,7 +32,7 @@ struct Target {
             return Target(
                 source: .init(
                     id: "w:\(app.processID):\(w.windowID)", title: label, width: Int(w.frame.width),
-                    height: Int(w.frame.height)), bounds: w.frame, owner: app.processID,
+                    height: Int(w.frame.height), desktopPointer: true), bounds: w.frame, owner: app.processID,
                 filter: SCContentFilter(desktopIndependentWindow: w))
         }
         return (monitors + windows.prefix(80)).filter { $0.source.width > 0 && $0.source.height > 0 }

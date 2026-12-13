@@ -1,0 +1,41 @@
+{
+  "title": "Use iPhone Duo as a Mac trackpad with Tilt",
+  "description": "Learn where a tap lands, how to drag a window or right-click, and where to find Mission Control and Spaces on iPhone Duo.",
+  "category": "Controls",
+  "intro": "Try the practice pad on Tilt’s welcome screen before pairing. If you already have a Mac saved, tap the question mark in Your Macs. The practice pointer stays on the phone, so you can experiment without clicking anything on your desktop.",
+  "sections": [
+    {
+      "heading": "Choose a comfortable layout",
+      "body": [
+        "Set the Duo down with the fold running horizontally. The Mac appears above the fold and the trackpad sits below it. Fully open portrait keeps that arrangement. Turn the fully open Duo sideways to give the desktop more room. The keyboard button brings back the controls.",
+        "With the cover closed, you can select a Mac for later. Open the Duo to connect."
+      ]
+    },
+    {
+      "heading": "Click a tiny link without covering it",
+      "body": [
+        "On Trackpad, slide one finger to move the Mac pointer and tap anywhere on the pad to click at the pointer. In full screen, the picture itself doubles as a trackpad."
+      ],
+      "steps": [
+        "In full screen, slide one finger until the pointer rests on the link.",
+        "Lift and immediately tap anywhere on the picture. The first tap within 450 milliseconds clicks where you left the pointer.",
+        "To click a different spot directly, wait half a second and tap that spot on the picture."
+      ]
+    },
+    {
+      "heading": "Drag, scroll and right-click",
+      "body": [
+        "To drag a window, move the pointer over its title bar. Rest one finger on the trackpad for about half a second, slide and lift to release. You can also tap Drag, slide the pointer to the destination and lift.",
+        "Slide two fingers together to scroll vertically or horizontally. Tap with two fingers to right-click at the pointer. Spread or pinch two fingers to zoom your view on the Duo. Move both fingers during the pinch to reframe, then choose Fit to reset."
+      ]
+    },
+    {
+      "heading": "Open Mission Control or switch Spaces",
+      "body": [
+        "Tilt uses buttons for these actions and ignores gestures with three or more fingers. Select a display under Mirror so you can see the desktop change. Open Keys or View options and choose Mission Control, App Windows, Previous Space or Next Space.",
+        "These buttons use the Mac’s Control and arrow key shortcuts. If Next Space does nothing, check that another Space exists in that direction and that the Mac uses the default shortcut. If a drag or key seems stuck, choose View options → Reset input."
+      ]
+    }
+  ],
+  "related": ["type-and-dictate-on-mac", "imac-mac-studio-multiple-displays", "troubleshoot-tilt"]
+}

@@ -1,0 +1,19 @@
+# Tilt coming-soon site
+
+Run from this directory with Node 24. The static build uses local copies of the fonts, renders the social card with Chromium and writes the site to `dist/`. No application screens or wire credentials belong in Git.
+
+```sh
+npm ci --legacy-peer-deps
+npx playwright install chromium
+npm test
+```
+
+The default artwork folder is `~/Desktop/NanthAI/Tilt/Website`. Set `TILT_ART` to its absolute path on a different machine. It should contain the six ordered, undecorated ButterKit App Store exports at 2007 × 2853. The sibling folder `Motion` holds WebP frames 0 to 76, plus type, keys and write. The camera path is saved in `Website/poses.json`. The `Captures` directory contains offscreen SwiftUI captures with fictional desktop content. The companion `Artwork/Source/shoot.sh` takes an absolute repo path and a new output path. It stages a disposable Catalyst app on the Mac and never requires a simulator.
+
+The moving hero follows native scroll. Cover, laptop and landscape rest at frames 0, 40 and 76. The four controls change the laptop view in place. Both landscape and portrait support scrolling. Reduced motion and data saver use static product images with an explicit play option. The build packs intermediate WebPs into two versioned JSON files, one per movement. Without JavaScript all four examples remain readable. Set `TILT_QA` to an existing temporary directory to retain screenshots during tests. The test harness maps public URLs directly to local files.
+
+## Publish
+
+Check every page with `npm test` before deploying. From an authenticated Cloudflare account, run `npx wrangler@4.173.1 pages deploy dist --project-name nanthai-tilt --branch main --commit-dirty=true`. Verify the production URL at https://tilt.nanthai.tech/, the canonical URLs in /sitemap.xml and the sitemap line in /robots.txt. Preview hostnames should carry the noindex header. Search Console already has this sitemap under the nanthai.tech domain property.
+
+Keep the coming-soon copy until public downloads are available. Update the homepage, guide navigation, privacy page, FAQ, social card, llms.txt and structured data together before announcing release. Add Mac-to-Mac instructions when the two-host flow has passed hardware checks.

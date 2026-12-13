@@ -1,0 +1,41 @@
+{
+  "title": "Control what iPhone Duo can see and do on your Mac",
+  "description": "Set up view-only access in Tilt, review window and audio permissions, lock the phone app and revoke a device’s access on the Mac.",
+  "category": "Getting started",
+  "intro": "If you only want to check whether a task has finished, you can leave the Duo in view-only mode. If you need to change something, enable control on the Mac. You can turn it off again without losing the pairing.",
+  "sections": [
+    {
+      "heading": "Check the menu bar on the Mac",
+      "body": [
+        "A dim Tilt icon means sharing is off. A ring means the Mac is ready for a connection. An eye shows an active view-only session. A pointer indicates an active session with remote control.",
+        "Click the icon and choose Share this Mac to review access. Each trusted device has its own control switch. The window and audio options apply to all trusted devices. Screen recording lets Tilt show what’s visible on a shared screen. For view-only access, leave Allow remote control off for the Duo. To enable clicks and typing, turn it on and grant Tilt Mac Accessibility permission."
+      ]
+    },
+    {
+      "heading": "Review windows and audio separately",
+      "body": [
+        "With window selection off, Tilt lists displays. Anyone viewing a display can see what appears there. Enabling Share window titles and allow window selection also makes the titles of eligible windows available in the picker.",
+        "Choosing a window changes the picture. It doesn’t confine control to that app or prevent the viewer from choosing a display. If you allow audio requests, a listener can hear other Mac apps even while viewing a single window."
+      ]
+    },
+    {
+      "heading": "Require authentication on the Duo",
+      "body": [
+        "Open Your Macs on the unfolded phone and enable Lock Tilt. Tilt uses the phone’s device authentication when you open it or return from another app. If prompted, set a device passcode first.",
+        "Closing the Duo ends the session. Switching apps also stops the live stream, but returning within five minutes can reconnect you automatically after authentication. Choose Disconnect before switching apps if you want to end the session explicitly."
+      ]
+    },
+    {
+      "heading": "Pause sharing or remove access",
+      "body": [
+        "Use Stop sharing from the Mac menu bar to disconnect and stop accepting connections. Your pairings remain available when you choose Start sharing. To retire a device, remove its pairing as well."
+      ],
+      "steps": [
+        "On the Mac, choose Share this Mac and open the three-dot menu beside the trusted device. Choose Forget device (Forget Duo in earlier versions) and confirm. This revokes access from that device.",
+        "On the Duo, open Your Macs, tap the three dots beside the Mac and choose Forget Mac. This clears the local pairing, preferences and draft for that computer.",
+        "To restore access later, create a fresh invitation and compare the six digits on both devices again."
+      ]
+    }
+  ],
+  "related": ["pair-iphone-duo-with-mac", "mac-audio-on-iphone-duo", "switch-between-macs"]
+}

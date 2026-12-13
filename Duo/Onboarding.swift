@@ -124,7 +124,7 @@ struct Macs: View {
             ) { mac in
                 Button("Forget " + mac.name, role: .destructive) { c.forget(mac) }
             } message: { _ in
-                Text("This removes the pairing and draft here. Use Forget Duo on the Mac to revoke access.")
+                Text("This removes the pairing and draft here. Use Forget device on the Mac to revoke access.")
             }
     }
     private func clearEntry() {
@@ -236,7 +236,7 @@ struct Macs: View {
                     .controlSize(.large)
                     .accessibilityLabel("Paste invitation")
                 }
-                Text("Pairing requires the latest Tilt on both devices. If your code expires, cancel on the Mac and choose Pair Duo again.").font(.footnote)
+                Text("Pairing requires the latest Tilt on both devices. If your code expires, cancel on the Mac and choose Pair a device again.").font(.footnote)
                     .foregroundStyle(TiltInk.note).multilineTextAlignment(.center)
                 Button("Back to setup") { go(.prepare) }.tiltLink()
             }
@@ -414,8 +414,8 @@ struct Tips: View {
                             text: "Slide to scroll in either direction. Tap to right-click at the pointer."
                         )
                         Instruction(
-                            symbol: "rectangle.3.group", title: "Swipe with three fingers",
-                            text: "Swipe left or right to switch Spaces, up for Mission Control or down for app windows. These use your Mac’s standard Control–arrow shortcuts."
+                            symbol: "rectangle.3.group", title: "Switch desktops and windows",
+                            text: "Open Keys or View options to switch Spaces, open Mission Control or show the current app’s windows. These buttons use your Mac’s Control–arrow shortcuts. Choose Reset input in View options if a control gets stuck."
                         )
                         Instruction(
                             symbol: "keyboard.badge.ellipsis", title: "Type in full screen",

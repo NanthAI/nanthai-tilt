@@ -1,0 +1,45 @@
+{
+  "title": "Switch between a Mac mini and a MacBook on iPhone Duo",
+  "description": "Pair several Macs with one Duo, move between them from the active session and keep each Mac’s displays, keyboard choices and drafts straight.",
+  "category": "Getting started",
+  "intro": "You can check a task on the mini, switch to the document on your MacBook and return to the mini without scanning another QR code. Pair each computer once. Tilt shows one live Mac at a time.",
+  "sections": [
+    {
+      "heading": "Add the second computer",
+      "body": [
+        "Start on the Mac you want to add. If both computers have similar names, check the name shown in Tilt Mac before you approve the new pairing."
+      ],
+      "steps": [
+        "Open Tilt Mac on the second computer. Check screen recording access and choose Pair a device. If it already has another trusted device, make sure sharing is on, disconnect any active session and choose Pair another device.",
+        "On the open Duo, disconnect from the first Mac to return to Your Macs. Tap Pair another Mac.",
+        "Tap I can see the code, then Open camera. Scan the invitation on the second Mac, check the name and tap Pair.",
+        "Compare the six digits on the Duo and the second Mac. Approve on the Mac only when they match. Set Allow remote control for this Duo if you want to type and click."
+      ]
+    },
+    {
+      "heading": "Switch without returning to the Mac list",
+      "body": [
+        "Tap the current Mac’s name above the picture. Under Switch Mac, the checkmark identifies the active computer. Choose the other name. Tilt ends the first session as it starts the new one.",
+        "Wait for the new picture and check the name again before typing. The first Mac can keep running its task while you’re connected to the second. If the new connection fails, select the first Mac again in Your Macs."
+      ]
+    },
+    {
+      "heading": "What comes back when you switch",
+      "body": [
+        "Tilt remembers the selected monitor, zoom, video quality and control panel for each Mac. For example, you can keep the mini on Sharp to read logs and the MacBook on Low bandwidth. Listening starts muted when you change machines.",
+        "An unfinished draft stays with its Mac while Tilt is running. Open Write after switching back to find it. Save important text elsewhere before quitting Tilt or forgetting the pairing."
+      ]
+    },
+    {
+      "heading": "Test each Mac away from Wi-Fi",
+      "body": [
+        "In Your Macs, Nearby means Tilt has discovered that computer locally. Paired means you’ve saved a pairing. Neither label tells you whether the Mac is reachable over mobile data. Use Test via Tailscale from each Mac’s menu to check both routes independently."
+      ]
+    }
+  ],
+  "related": [
+    "pair-iphone-duo-with-mac",
+    "remote-mac-with-tailscale",
+    "imac-mac-studio-multiple-displays"
+  ]
+}

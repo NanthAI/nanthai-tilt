@@ -259,7 +259,7 @@ struct PrepareMac: View {
                     "Allow screen recording to see your desktop. Allow Accessibility if you want to type and click."
             )
             Instruction(
-                symbol: "qrcode", title: "Choose Pair Duo",
+                symbol: "qrcode", title: "Choose Pair a device",
                 text: "A private code appears for two minutes. Keep this window open.")
         }.tiltPanel(20)
     }
@@ -492,7 +492,7 @@ struct ApprovalHint: View {
         Instruction(
             symbol: "checkmark.shield", title: "Approve on your Mac",
             text:
-                "If the digits match, choose Approve Duo. If they differ, cancel here and create a fresh code."
+                "If the digits match, choose Approve device. If they differ, cancel here and create a fresh code."
         ).tiltPanel()
 
     }

@@ -19,11 +19,13 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.3.0</string>
 	<key>CFBundleVersion</key>
-	<string>11</string>
+	<string>15</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>15.0</string>
+	<key>LSUIElement</key>
+	<true/>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Send Mac audio to your Duo when both devices allow listening.</string>
+	<string>Send Mac audio to a paired device when both devices allow listening.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_nanthaitilt._tcp</string>
@@ -31,8 +33,8 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Tilt connects your Duo and your paired Macs over your local network.</string>
+	<string>Tilt connects to paired devices on your local network.</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>Share the selected display or window with your paired Duo.</string>
+	<string>Share the selected display or window with a paired device.</string>
 </dict>
 </plist>

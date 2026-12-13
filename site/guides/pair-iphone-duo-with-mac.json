@@ -1,0 +1,46 @@
+{
+  "title": "How to pair iPhone Duo with a Mac in Tilt",
+  "description": "Connect iPhone Duo to your Mac on the same network, compare the pairing codes and try your first click in a blank document.",
+  "category": "Getting started",
+  "intro": "Start with both devices in front of you. Open Tilt on iPhone Duo and Tilt Mac on the computer you want to see. You can do the entire first connection on your local network.",
+  "sections": [
+    {
+      "heading": "Prepare the Mac",
+      "body": [
+        "Tilt Mac needs permission to show the screen. You can stop there if you only want to watch a task finish. To click or type, you’ll also need Accessibility and the remote control switch in Tilt Mac."
+      ],
+      "steps": [
+        "Connect both devices to the same local network and allow Local Network access when prompted. Keep the Mac awake and unlocked.",
+        "In Tilt Mac, choose Allow next to Screen recording. Enable Tilt Mac in the screen recording section of System Settings → Privacy & Security.",
+        "For keyboard and pointer control, enable Tilt Mac under Accessibility as well. If it’s missing from the list, use the plus button to add the app.",
+        "Reopen Tilt Mac if macOS asks, then choose Check access. If you closed the window, click the Tilt menu bar icon and choose Share this Mac (Show Tilt on older versions)."
+      ]
+    },
+    {
+      "heading": "Scan the invitation and check all six digits",
+      "body": [
+        "The square QR code starts pairing. The six digits that appear afterwards are for comparison. You never need to type them into the phone."
+      ],
+      "steps": [
+        "Choose Pair a device (Pair Duo in earlier versions). If this Mac already trusts another device, start sharing, disconnect any active session and choose Pair another device. The invitation lasts two minutes.",
+        "Unfold the Duo. In Tilt, choose I have a pairing code, then Open camera. If you followed Set up my Mac, tap I can see the code instead, then Open camera.",
+        "Scan the QR code, check the Mac’s name and tap Pair. Keep Tilt open on the Duo.",
+        "Compare both screens. If all six digits match, give the Duo a nickname if you like and choose Approve device on the Mac. If they differ, decline the request and generate a fresh invitation."
+      ]
+    },
+    {
+      "heading": "Try a click before you leave setup",
+      "body": [
+        "Once the desktop appears, open a blank TextEdit document on the Mac. If the Duo says View only, turn on Allow remote control for that device in Tilt Mac and tap Check again on the Duo.",
+        "Slide one finger across Trackpad until the pointer is over the document. Tap once, choose Keyboard and type a few letters. When they appear on the Mac, you’ve checked the whole connection. Next time, select the computer in Your Macs."
+      ]
+    },
+    {
+      "heading": "If the camera is unavailable",
+      "body": [
+        "If the invitation is already on the Duo’s clipboard, choose Paste on the pairing screen. Copy invitation on the Mac keeps the invitation on that Mac’s clipboard, so Universal Clipboard won’t move it to the phone. Keep the code out of messages and screenshots. If the invitation expires, cancel pairing on the Mac and start again."
+      ]
+    }
+  ],
+  "related": ["iphone-duo-trackpad-gestures", "remote-mac-with-tailscale", "troubleshoot-tilt"]
+}

@@ -131,7 +131,7 @@ func gestureChecks() {
     expect(pad.move(contacts(2, 9, -11), at: 0.1) == [.input(.scroll(18, -22))], "two-axis scroll")
     _ = pad.end(remaining: 1, at: 0.2)
     expect(
-        pad.move(contacts(1, 60), at: 0.3).isEmpty && pad.end(remaining: 0, at: 0.32) == nil,
+        pad.move(contacts(1, 60), at: 0.3).isEmpty && pad.end(remaining: 0, at: 0.32) == .input(.release),
         "lifting one finger never moves or taps")
     pad.begin(contacts(2), at: 0)
     let mid = CGPoint(x: 120, y: 90)
@@ -143,25 +143,32 @@ func gestureChecks() {
     _ = pad.move(contacts(2, 0, 20), at: 0.1)
     pad.begin(contacts(3), at: 0.2)
     expect(
-        pad.move(contacts(3, 70), at: 0.25).isEmpty && pad.end(remaining: 0, at: 0.3) == nil,
+        pad.move(contacts(3, 70), at: 0.25).isEmpty && pad.end(remaining: 0, at: 0.3) == .input(.release),
         "late third finger cannot promote scrolling to a shortcut")
     var view = Viewport()
     let size = CGSize(width: 400, height: 300)
     view.pinch(2, from: mid, to: mid, in: size, content: size)
     expect(view.hit(mid, in: size, content: size) == .point(0.3, 0.3, false), "keep content under pinch centre")
-    for (x, y, key) in [(-60, 0, "right"), (60, 0, "left"), (0, -60, "up"), (0, 60, "down")] {
-        for n in 1...3 { pad.begin(contacts(n), at: 0) }
-        expect(
-            pad.move(contacts(3, CGFloat(x), CGFloat(y)), at: 0.1) == [.input(.key(key, [.control]))],
-            "three-finger \(key)")
-        expect(
-            pad.move(contacts(3, 90), at: 0.2).isEmpty && pad.end(remaining: 0, at: 0.3) == nil,
-            "one shortcut per swipe")
+    for count in 3...5 {
+        for fullScreen in [true, false] {
+            for (x, y) in [(-60, 0), (60, 0), (0, -60), (0, 60), (60, 60), (0, 0)] {
+                for n in 1...count { pad.begin(contacts(n), at: 0) }
+                expect(pad.move(contacts(count, CGFloat(x), CGFloat(y)), at: 0.1).isEmpty,
+                       "extra fingers never send shortcuts")
+                for remaining in (0..<count).reversed() {
+                    expect(pad.end(remaining: remaining, at: 0.2, fullScreen: fullScreen) == nil,
+                           "lifting extra fingers never clicks")
+                    if remaining > 0 {
+                        expect(pad.move(contacts(remaining, 80), at: 0.21).isEmpty,
+                               "partial lift cannot turn into scroll or movement")
+                    }
+                }
+                pad.begin([start], at: 0.25)
+                expect(pad.end(remaining: 0, at: 0.3, fullScreen: fullScreen) == .tap(start),
+                       "ordinary tap immediately after ignored gesture")
+            }
+        }
     }
-    pad.begin(contacts(3), at: 0)
-    expect(
-        pad.move(contacts(3, 60, 60), at: 0.1).isEmpty && pad.end(remaining: 0, at: 0.2) == nil,
-        "ignore ambiguous diagonal")
     pad.begin(contacts(1), at: 0)
     expect(
         pad.move(contacts(1, 10), at: 0.6, viewOnly: true) == [.pan(CGSize(width: 10, height: 0))],
@@ -190,10 +197,74 @@ func gestureChecks() {
     moved.begin(contacts(2), at: 1.05)
     expect(moved.end(remaining: 0, at: 1.15, fullScreen: true) == .input(.click(true)), "right click wins")
     expect(tap(&moved, at: 1.18) == .tap(elsewhere), "multitouch cancels grace")
-    print("PASS · taps, pointer, drag, scroll, anchored zoom and three-finger shortcuts")
+    pad.begin(contacts(1), at: 2)
+    pad.begin(contacts(2), at: 2.5)
+    expect(pad.end(remaining: 0, at: 2.6) == nil, "a late second finger cannot revive a held tap")
+    moved = slide()
+    moved.begin(contacts(3), at: 1.05)
+    expect(moved.end(remaining: 0, at: 1.15, fullScreen: true) == nil, "ignore simultaneous three-finger tap")
+    expect(tap(&moved, at: 1.18) == .tap(elsewhere), "ignored contacts cancel pointer grace")
+    print("PASS · taps, pointer, drag, scroll, anchored zoom and extra-finger cancellation")
 }
 
 func focusChecks() {
+    var events = [CGEvent]()
+    let mouse = MacInput { events.append($0) }
+    let tab = CGPoint(x: 346, y: 68)
+    let screen = CGRect(x: 0, y: 0, width: 1280, height: 720)
+    func send(_ input: Input) {
+        expect(mouse.deliver(input, bounds: screen, actual: tab) == nil, "valid test input")
+    }
+    func number(_ index: Int) -> Int64 { events[index].getIntegerValueField(.mouseEventNumber) }
+    for (action, arrow) in [(DesktopAction.previousSpace, "left"), (.missionControl, "up"),
+                            (.appWindows, "down"), (.nextSpace, "right")] {
+        events.removeAll()
+        expect(action.input == .key(arrow, [.control]), "desktop button mapping")
+        send(action.input)
+        send(.click(false))
+        expect(events.map(\.type) == [.keyDown, .keyUp, .leftMouseDown, .leftMouseUp],
+               "desktop action emits one key pair before the click")
+        let traits: CGEventFlags = [.maskSecondaryFn, .maskNumericPad]
+        expect(events[0].flags == traits.union(.maskControl) && events[1].flags == traits,
+               "arrow events preserve the native flags for system shortcut matching")
+        expect(events.suffix(2).allSatisfy { $0.flags.isEmpty },
+               "Control ends with the desktop shortcut and cannot reach a click")
+        expect(events[2].location == tab && events[3].location == tab
+               && number(2) > 0 && number(2) == number(3), "matching click at the tab")
+        send(.point(0.5, 0.3, false))
+        expect(events.suffix(3).map(\.type) == [.mouseMoved, .leftMouseDown, .leftMouseUp]
+               && events.suffix(3).allSatisfy { $0.flags.isEmpty }, "screen tap also clears modifiers")
+    }
+    events.removeAll()
+    send(.key("up", []))
+    send(.key("c", [.command]))
+    expect(events.map(\.flags) == [[.maskSecondaryFn, .maskNumericPad], [.maskSecondaryFn, .maskNumericPad],
+                                  [.maskCommand], []], "arrow traits do not spill into ordinary keys")
+    events.removeAll()
+    send(.click(true))
+    send(.click(false))
+    expect(events.map(\.type) == [.rightMouseDown, .rightMouseUp, .leftMouseDown, .leftMouseUp]
+           && number(0) != number(2), "right-click cannot stick")
+    events.removeAll()
+    send(.drag(true))
+    send(.move(8, 4))
+    send(.click(false))
+    expect(events.map(\.type) == [.leftMouseDown, .leftMouseDragged, .leftMouseUp, .leftMouseDown, .leftMouseUp]
+           && !mouse.dragging, "a new click releases a stale drag")
+    events.removeAll()
+    send(.scroll(0, 4))
+    send(.scroll(-8, 0))
+    mouse.release()
+    mouse.release()
+    expect(events.map { $0.getIntegerValueField(.scrollWheelEventScrollPhase) } == [1, 2, 4]
+           && events.allSatisfy { $0.flags.isEmpty && $0.getIntegerValueField(.scrollWheelEventIsContinuous) == 1 },
+           "continuous scroll begins, changes and ends once")
+    send(.scroll(0, 6))
+    mouse.expire(millis() + 1000)
+    expect(events.last?.getIntegerValueField(.scrollWheelEventScrollPhase) == 4, "missing lift ends scroll")
+    send(.drag(true))
+    mouse.expire(millis() + 4000)
+    expect(!mouse.dragging && events.last?.type == .leftMouseUp, "idle drag releases")
     let display = CGMainDisplayID()
     let bounds = CGDisplayBounds(display)
     var queriedWindow = false

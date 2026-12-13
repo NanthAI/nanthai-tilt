@@ -1,0 +1,41 @@
+{
+  "title": "Type and dictate on your Mac from iPhone Duo",
+  "description": "Use Tilt’s keyboard for quick edits, compose with Apple Dictation or Scribe, and review a draft on your Duo before inserting it on the Mac.",
+  "category": "Controls",
+  "intro": "For a quick edit, type directly into the Mac. For a longer message or a prompt you want to dictate, write a draft on the Duo. You can correct names and punctuation before a word reaches the Mac.",
+  "sections": [
+    {
+      "heading": "Type a quick correction",
+      "body": [
+        "Tap the field you want to edit. In full screen, Tilt can open the keyboard when it recognises a text field. If your editor keeps the keyboard closed, choose View options → Type directly on Mac. Use Open on text fields in the same menu to change the automatic behaviour.",
+        "In portrait or with the horizontal fold, choose Keyboard below the picture. Hold Space and slide to move the insertion point. Double-tap Shift to lock capitals. Tap the narrow trackpad once to expand it, then tap again to click on the Mac."
+      ]
+    },
+    {
+      "heading": "Dictate a draft with the Apple keyboard",
+      "body": [
+        "Direct typing leaves predictions and dictation off. For autocorrect and voice input, tap the globe to compose a draft, or use the larger editor below. Tilt mutes Mac playback when you start composing."
+      ],
+      "steps": [
+        "Focus the destination field on the Mac. Choose Write and tap the draft area, or open View options → Dictate a draft.",
+        "On the Apple keyboard, tap the microphone and speak. The mic button in Tilt opens the editor and waits for you to start dictation.",
+        "Read the draft, make corrections and tap Done. If you see Replace line breaks and tabs, use it only if a single line works for your message. Otherwise, insert one line at a time.",
+        "Check the Mac name and the active field. Tap Insert on the named Mac once. Verify the words appeared before pressing Return or submitting the form."
+      ]
+    },
+    {
+      "heading": "Use Scribe if it’s your preferred keyboard",
+      "body": [
+        "Set up the Scribe keyboard and microphone in Scribe first. In the Tilt draft, switch keyboards to Scribe and tap Talk. If Scribe opens to activate the mic, return to Tilt and finish the draft. If your version of Scribe offers Settings → Return to → Tilt, choosing it also affects dictation started from other apps."
+      ]
+    },
+    {
+      "heading": "Know where the words go",
+      "body": [
+        "Mirror sends typing to the field that has focus on the Mac, even if it’s on another screen. If you can’t see the insertion point, check the other display before sending text.",
+        "Drafts are visible on the Duo and held in memory for each Mac. Keep sensitive text out of drafts. If Tilt says a direct keystroke wasn’t sent, check the field before retrying. Rejected direct input isn’t copied into Write."
+      ]
+    }
+  ],
+  "related": ["iphone-duo-trackpad-gestures", "mac-audio-on-iphone-duo", "switch-between-macs"]
+}

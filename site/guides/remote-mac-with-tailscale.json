@@ -1,0 +1,46 @@
+{
+  "title": "Reach your Mac from iPhone Duo over Tailscale",
+  "description": "Set up Tilt on your existing Tailscale network, add a Mac address if needed and check the picture and keyboard over mobile data.",
+  "category": "Remote access",
+  "intro": "You can check that remote access works while you’re still sitting beside your Mac. Pair over the local network first, then use the Duo’s mobile connection for a second test. That way you can fix a missing permission or address on the spot.",
+  "sections": [
+    {
+      "heading": "Check that Tilt has a route to the Mac",
+      "body": [
+        "Connect the Duo and Mac to the same Tailscale network. Leave Tilt Mac sharing, with the computer awake and unlocked. In Your Macs on the Duo, tap Remote access. If the Mac already offers Test via Tailscale there, skip to the next section."
+      ],
+      "steps": [
+        "Find the Mac’s Tailscale IPv4 address or full DNS name ending in .ts.net. Use the Mac’s details, even though you’re entering them on the phone.",
+        "In Your Macs, tap the three dots beside the computer and choose Add network address.",
+        "Enter the address on its own, without a URL prefix, port or path. Tap Save. This adds a route to the existing pairing."
+      ]
+    },
+    {
+      "heading": "Try a real session over mobile data",
+      "body": [
+        "Open a blank document in TextEdit on the Mac. If you plan to type remotely, make sure Tilt Mac has Accessibility access and Allow remote control is on for the Duo."
+      ],
+      "steps": [
+        "Turn off Wi-Fi on the Duo. Check that mobile data and Tailscale are connected.",
+        "Open the menu beside the Mac in Your Macs and choose Test via Tailscale. Wait for the desktop to appear.",
+        "Click in the blank document and type a short, distinctive phrase. Tap Confirm only after you see those words in the Mac document.",
+        "Disconnect and look for Input confirmed beside the Mac. Repeat the test for every Mac you need, then turn Wi-Fi back on."
+      ]
+    },
+    {
+      "heading": "Read the result",
+      "body": [
+        "Picture received means Tilt got a frame from this Mac. If you only want to watch the screen, you can finish there. Confirm typing on the Mac means Tilt has sent input and is waiting for you to verify the result. The check lasts for this run of Tilt.",
+        "The test tries only saved Tailscale addresses and names. It can’t tell which underlying network carried the connection. Switching off Wi-Fi is what makes this a useful mobile test."
+      ]
+    },
+    {
+      "heading": "If it works at home but fails elsewhere",
+      "body": [
+        "Check that the Mac is still sharing and unlocked. In Tilt Mac, look under Network & pairing for the port listed beside your Duo. Check whether the Mac reports that port is busy. Nearby discovery may still work while the saved port is unavailable.",
+        "If the address and port are correct, check whether the Tailscale network rules and Mac firewall allow that connection. A successful test now won’t keep a Mac reachable after it locks or sleeps."
+      ]
+    }
+  ],
+  "related": ["mac-mini-remote-access", "macbook-sleep-and-display-wake", "troubleshoot-tilt"]
+}
