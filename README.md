@@ -15,12 +15,18 @@ Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.h
 | Check | Result |
 | --- | --- |
 | Mac companion | Built for Apple silicon with the command-line SDK. Local ad-hoc signature verified. |
-| Duo client | Xcode 27.2 built the unsigned iPhone and Simulator targets. No Simulator runtime was available for a live device preview. |
+| Duo client | Xcode 27.2 built the unsigned iPhone and Simulator targets. A standard Xcode build ran on the iPhone Duo simulator. |
 | Automated suite | 176 checks passed, including 33 palette checks. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
 | Project | Both schemes, build file references, source membership and property lists checked. Xcode also built the unsigned Mac target. |
 | Live environment | No real desktop capture, input injection, mic use, production pairing, network exposure or changes to system permissions were required. |
 
 The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the provisional prefix `tech.nanthai.tilt`. Signing team and artwork are intentionally unset.
+
+## Duo simulator check
+
+On iOS 27.2, build `24B91016s` supplies the iPhone Duo runtime. Build `24B8117` supports other phones and tablets. Check the supported device types with `xcrun simctl list runtimes -j` before downloading a runtime. Run the Tilt scheme with normal Simulator signing. The unsigned builds from `Scripts/check-xcode.sh` are compile checks. Installing one directly caused a Keychain access error.
+
+In Device Hub the closed display showed the Mac list, and opening revealed the practice screen. A practice click changed the heading to “You’ve got it.” The setup steps led to the scan and paste options. The paste screen survived opening and rotation, and closing the phone hid it. Pairing and remote control on a physical Duo still need verification.
 
 ## Run on your own devices
 
