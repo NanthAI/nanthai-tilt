@@ -20,6 +20,8 @@ struct TrackpadMotion {
     private var startTime: TimeInterval = 0
     private var lastTime: TimeInterval = 0
     private var lifted = false
+    private var movedPointerAt: TimeInterval?
+    private var movingPointer = false
 
     mutating func begin(_ points: [CGPoint], at time: TimeInterval) {
         guard !lifted, mode == .pending, (1...3).contains(points.count) else {
@@ -84,6 +86,7 @@ struct TrackpadMotion {
         case .pointer where viewOnly, .scroll where viewOnly:
             effects.append(.pan(CGSize(width: dx, height: dy)))
         case .pointer:
+            movingPointer = !dragging && !effects.contains(.startDrag)
             let speed = hypot(dx, dy) / max(1.0 / 120, time - lastTime)
             let gain = 1.1 + min(3, speed / 500)
             effects.append(.input(.move(dx * gain, dy * gain)))
@@ -104,12 +107,23 @@ struct TrackpadMotion {
         return effects
     }
 
-    mutating func end(remaining: Int, at time: TimeInterval) -> Effect? {
+    mutating func end(remaining: Int, at time: TimeInterval, fullScreen: Bool = false) -> Effect? {
         lifted = true
         guard remaining == 0 else { return nil }
-        defer { self = Self() }
+        // Only the very next contact can use the pointer. Measure from lift
+        // to touch-down, so tap duration doesn't change the destination.
+        let arm = fullScreen && mode == .pointer && movingPointer
+        defer {
+            self = Self()
+            if arm { movedPointerAt = time }
+        }
         guard mode == .pending, time - startTime < 0.38 else { return nil }
-        if count == 1 { return .tap(start) }
+        if count == 1 {
+            if fullScreen, let last = movedPointerAt, (0...0.45).contains(startTime - last) {
+                return .input(.click(false))
+            }
+            return .tap(start)
+        }
         if count == 2 { return .input(.click(true)) }
         return nil
     }

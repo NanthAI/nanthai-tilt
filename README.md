@@ -51,7 +51,7 @@ Enable **Lock Tilt** on Duo to require device authentication on launch and after
 ## First physical session
 
 - **Laptop** uses the horizontal fold. Fully open portrait keeps the desktop above the controls. Flat landscape gives the desktop the full area with a keyboard button. A vertical fold uses a basic side-by-side fallback. Closing the hinge should hide the desktop and require a new selection.
-- **Trackpad and desktop** both move the pointer with one finger. Tap the trackpad to click at the pointer or tap the picture to click at a location. To drag, place the pointer first, hold for a moment, slide and lift. The Drag button is also available.
+- **Trackpad and desktop** both move the pointer with one finger. Tap the trackpad to click at the pointer. In full screen, the first tap within 450 ms of lifting after pointer movement also clicks at the pointer. Otherwise, a tap on the picture clicks at that location. To drag, place the pointer first, hold for a moment, slide and lift. The Drag button is also available.
 - **Two fingers** scroll in either direction or tap for a secondary click. Pinch to zoom the local view and move the pinch to reframe. Fit resets framing.
 - **Three fingers** swipe left or right for Spaces, up for Mission Control and down for app windows. These send the default macOS Control–arrow shortcuts. Custom Mac settings and focus can change the result.
 - **System keyboard** opens in full-screen landscape when a tap focuses a supported editable Mac field. Tap elsewhere or use the keyboard down button to dismiss. In **View options**, use **Show system keyboard** for unsupported editors or turn off **Open on text fields**. Tilt skips recognised secure fields. Laptop and portrait layouts keep their existing controls.
@@ -60,13 +60,14 @@ Enable **Lock Tilt** on Duo to require device authentication on launch and after
 - **Lock** opens the secure keyboard for direct input. Corrections and dictation are off in this mode. Each new tap invalidates the previous typing session. Confirm a lone Return before sending it. Never enter passwords or tokens during testing.
 - **Mic** opens a local draft. Select Scribe and tap **Talk**, or use Apple Dictation. The mic button itself starts no recording. These options are also available in the view menu.
 - **Write** lets the system keyboard handle composition and dictation. Tap Done to review, then Insert. Replace line breaks and tabs explicitly before insertion. Inspect the Mac before pressing Return. Insertion is a request, with no automatic retry or guarantee that an app accepted the text. Avoid passwords and destructive commands during the trial.
+- **Camera** copies the entire selected display or window at stream resolution to the Duo clipboard, even when zoomed. Tilt controls and drafts are excluded. Nothing goes to Photos or Universal Clipboard.
 - **Listen** starts muted. Allow audio on the Mac first, then use the speaker icon. All captured apps can be audible, including in Window mode. The Mac speakers are unchanged. Switching machines or displays resets listening. The phone microphone is not routed into macOS.
 
 ### Dictating with Scribe
 
 Enable the Scribe keyboard and finish microphone setup in Scribe. In the updated Scribe app, choose **Settings → Return to → Tilt** if you want to return here after activating the microphone. That choice also applies when starting Scribe from other apps. The `nanthaitilt://` link only brings Tilt forward.
 
-Switching apps pauses the remote session. Your draft stays in memory on Duo for that Mac while Tilt remains running. Finish the draft, tap **Done**, reconnect to the same Mac and check the focused field before tapping **Insert** in **Write**. Return remains a separate key. Force quitting Tilt or forgetting the Mac discards its draft.
+Temporary interruptions such as the screenshot editor conceal the picture and disarm input while keeping the connection. Switching apps ends the live stream. Return to an open Duo within five minutes and Tilt automatically reconnects to the same paired Mac and source, muted, after any required unlock. Closing the cover cancels automatic return. If the original window disappeared, choose another source. Your per-Mac draft stays in memory while Tilt remains running. Finish the draft, tap **Done** and check the focused field before tapping **Insert** in **Write**. Return remains a separate key. Force quitting Tilt or forgetting the Mac discards its draft.
 
 ## Remote access checklist
 
@@ -77,6 +78,7 @@ Check each Mac separately. A listed Tailscale device is insufficient evidence of
 - [ ] Enter a safe phrase with dictation. Check emoji, punctuation and multiple lines. Insert once and verify that no Return appears. Test the real agent field only after TextEdit.
 - [ ] Switch displays and focus a window. Move or close that window. Confirm input stops when the target is no longer valid. Change another monitor's resolution and repeat.
 - [ ] Expand the pad, arm Shift, start a drag and fold or rotate. Repeat with a draft and with the system keyboard. Expect no stray click, text, modifier or held mouse. Test portrait, flat landscape, a narrow split window, the cover and the inner camera region.
+- [ ] In landscape and open portrait, check that the status bar is hidden during sharing and no control sits under a camera cutout. Slide on the full-screen image and immediately tap elsewhere, then wait and tap directly. Copy a zoomed window and paste into Notes. Confirm only the full window appears. Try the iOS screenshot editor, switch apps with Lock Tilt on and off, and close the cover while away.
 - [ ] Switch ten times between the mini and MacBook. Check the name, picture, saved framing and draft before each input. Disconnect mid-drag and reconnect. Confirm no replay and no audio from the previous Mac.
 - [ ] Turn off Wi-Fi on the phone. In each Mac's menu choose **Test via Tailscale**. If needed, add the Mac's Tailscale IPv4 address or full `.ts.net` name. The test restricts destinations by address. It cannot certify the underlying VPN or mobile route. Confirm only after seeing the text on that Mac. Results are per Mac for the current app run.
 - [ ] Check listening with an agent reply, mute, headphones and a disconnect. Test dictation and Scribe separately. Test Low bandwidth quality in poor reception.

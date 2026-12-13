@@ -405,7 +405,11 @@ struct Tips: View {
                     VStack(spacing: 20) {
                         Instruction(
                             symbol: "hand.draw", title: "Point and click",
-                            text: "Slide one finger on the picture or trackpad to move the pointer. Tap the picture to click there, or tap the trackpad to click at the pointer. For a drag, position the pointer first. Hold one finger still for a moment, slide, then lift."
+                            text: "Slide one finger to move the pointer. In full screen, lift and quickly tap anywhere to click at the pointer. Wait half a second to tap a location directly. The trackpad always clicks at the pointer. To drag, hold still for a moment, slide, then lift."
+                        )
+                        Instruction(
+                            symbol: "camera", title: "Copy a screenshot",
+                            text: "Tap the camera to copy the full Mac display or window, without Tilt’s controls. Switch apps to paste it on Duo. Come back within five minutes to reconnect automatically."
                         )
                         Instruction(
                             symbol: "rectangle.expand.vertical", title: "Get a closer look",

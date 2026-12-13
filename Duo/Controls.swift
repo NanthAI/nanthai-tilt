@@ -100,7 +100,7 @@ struct TouchPad: UIViewRepresentable {
             for touch in touches { contacts.removeValue(forKey: touch)?.removeFromSuperlayer() }
             fingers.subtract(touches)
             let t = event?.timestamp ?? ProcessInfo.processInfo.systemUptime
-            let effect = motion.end(remaining: fingers.count, at: t)
+            let effect = motion.end(remaining: fingers.count, at: t, fullScreen: display != nil && checkField)
             if c.drag {
                 c.cancelGesture()
                 return
@@ -121,7 +121,7 @@ struct TouchPad: UIViewRepresentable {
                 c.send(.drag(true))
                 c.drag = true
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            case .input(let input): c.send(input)
+            case .input(let input): c.send(input, checkField: checkField && input == .click(false))
             case .tap(let p):
                 if compact {
                     c.expanded = true

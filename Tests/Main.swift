@@ -188,6 +188,8 @@ func network(_ frame: Data) throws {
     var acknowledgements = 0
     var sent: UUID?
     let item = Source(id: "d:test", title: "Synthetic", width: 960, height: 540)
+    let window = Source(id: "w:1:2", title: "Window", width: 960, height: 540)
+    var available = [item, window]
     server.newConnectionHandler = { conn in
         let host = Link(conn, host: true)
         clients.append(host)
@@ -197,11 +199,12 @@ func network(_ frame: Data) throws {
             case .hello(2, id):
                 host?.send(.accepted)
                 host?.send(.pulse(millis()))
-                host?.send(.catalog([item], true))
-            case .select(_, _, let audio, let token):
+                host?.send(.catalog(available, true))
+            case .select(let requested, _, let audio, let token):
+                guard let selected = available.first(where: { $0.id == requested }) else { return }
                 if let old = sent { host?.transmit(.video(old, 2, Data(repeating: 1, count: 512 * 1024))) }
                 sent = token
-                host?.send(.streaming(token, item, audio))
+                host?.send(.streaming(token, selected, audio))
                 host?.transmit(.video(token, 1, frame))
                 if audio { host?.transmit(.audio(token, Data(count: 256))) }
             case .viewed: acknowledgements += 1
@@ -221,7 +224,9 @@ func network(_ frame: Data) throws {
     }
     let record = Invitation(
         id: id, name: "Sim", addresses: ["127.0.0.1"], port: server.port!.rawValue, key: key)
-    let client = Client(vault: Vault("test", memoryOnly: true), loopbackOnly: true)
+    var vault = Vault("test", memoryOnly: true)
+    try vault.write([record])
+    let client = Client(vault: vault, loopbackOnly: true)
     client.pair("not a code")
     expect(!client.busy && client.current == nil && !client.status.isEmpty, "invalid invitation recovery")
     var bad = record
@@ -342,12 +347,55 @@ func network(_ frame: Data) throws {
     expect(client.writingFor?.id == id && client.typingID == nil && client.deck == .write, "mic opens local draft")
     client.editDraft("Draft 1 edited", for: id)
     expect(client.draft == "Draft 1 edited", "review before sending")
-    client.leave("Session paused")
+    client.view.scale(2)
+    let firstStream = sent
+    expect(client.screenshot?.width == 960 && client.screenshot?.height == 540, "copy source at stream size")
+    client.interrupt()
+    expect(client.connected && !client.canInput && client.screenshot == nil, "inactive retains link privately")
+    client.send(.key("return", []))
+    client.foreground()
+    expect(client.canInput && firstStream == sent, "temporary interruption keeps stream")
+    client.background()
     expect(client.draftText(for: id) == "Draft 1 edited", "keep local editor when dictation leaves app")
     client.editDraft("Draft 1 dictated", for: id)
     expect(client.draftText(for: id) == "Draft 1 dictated", "finish dictation while disconnected")
     expect(!inputs.contains(.insert("Draft 1 edited")), "editing never sends text")
     expect(!client.canInput && client.picture.image == nil && !client.listening, "disconnect resets state")
+    client.foreground()
+    waitFor("automatic return to original Mac") { client.canInput && sent != firstStream }
+    expect(client.current?.id == id && client.source == item && client.view.zoom == 2 && !client.listening,
+           "resume matching Mac, display and framing muted")
+    expect(client.controls && client.writingFor?.id == id && client.draft == "Draft 1 dictated",
+           "resume editor without delivering text")
+    expect(!inputs.contains(.key("return", [])), "inactive input is never replayed")
+    client.controls = false
+    client.send(.click(false), checkField: true)
+    waitFor("pointer click asks for focus") { queries.count == 6 }
+    reply(5, true)
+    waitFor("cursor click opens inline keyboard") { client.typingID != nil }
+    client.choose(window)
+    waitFor("select a single window") { client.source == window && client.canInput }
+    client.background()
+    client.foreground()
+    waitFor("restore a single window") { client.source == window && client.canInput }
+    client.background()
+    available = [item]
+    client.foreground()
+    waitFor("missing window") { client.connected && client.sources == [item] }
+    expect(client.source == nil && !client.canInput && client.screenshot == nil,
+           "no fallback to full monitor when the selected window disappears")
+    client.choose(item)
+    waitFor("select display again") { client.canInput }
+    let now = ContinuousClock.now
+    client.background(now: now)
+    client.foreground(now: now + .seconds(301))
+    expect(!client.connected && !client.busy, "expired background session stays disconnected")
+    client.connect(record)
+    waitFor("ready to fold") { client.canInput }
+    client.background()
+    client.closeCover()
+    client.foreground()
+    expect(!client.busy && client.current == nil, "fold cancels automatic resumption")
     var another = record
     another = Invitation(id: UUID(), name: "Other", addresses: another.addresses, port: another.port, key: key)
     client.connect(another)

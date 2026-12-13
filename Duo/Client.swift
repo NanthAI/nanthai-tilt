@@ -91,6 +91,10 @@ final class Client: ObservableObject {
         checks[id]?.confirmed = true
     }
     let picture = Picture()
+    var screenshot: CGImage? {
+        guard connected, pictureReady, !inactive, !lagging else { return nil }
+        return picture.image
+    }
     var displayArea: CGSize = .zero
     private var vault: Vault
     private let loopbackOnly: Bool
@@ -117,7 +121,58 @@ final class Client: ObservableObject {
     private var prefs: UserDefaults { .standard }
     private var prefix: String { "tilt." + (current?.id.uuidString ?? "") + "." }
     private var frameKey: String { prefix + (source?.id ?? "") + ".view" }
-    var canInput: Bool { connected && pictureReady && interactive && !lagging }
+    // A screenshot editor or Control Centre can deactivate the scene without
+    // backgrounding it. Keep the transport alive, but disarm all remote input.
+    @Published private(set) var inactive = false
+    var canInput: Bool { !inactive && connected && pictureReady && interactive && !lagging }
+
+    private struct ReturnSession {
+        let mac: UUID
+        let away: Bool
+        let sourceID: String
+        let view: Viewport
+        let controls: Bool
+        let expires: ContinuousClock.Instant
+    }
+    private var pendingReturn: ReturnSession?
+    private var restoring: ReturnSession?
+
+    func interrupt() {
+        guard !inactive else { return }
+        inactive = true
+        guard connected else { return }
+        cancelGesture()
+        if listening, let source { choose(source) }
+    }
+
+    func background(now: ContinuousClock.Instant = .now) {
+        interrupt()
+        guard let current else { return }
+        var pending = restoring
+        if connected, !pairing, let source, macs.contains(where: { $0.id == current.id }) {
+            pending = ReturnSession(mac: current.id, away: awayTest, sourceID: source.id,
+                                    view: view, controls: controls, expires: now + .seconds(300))
+        }
+        leave("Session paused. Select a Mac to resume.")
+        pendingReturn = pending
+    }
+
+    // Called only while the open Duo is active and any local unlock has succeeded.
+    func foreground(now: ContinuousClock.Instant = .now) {
+        inactive = false
+        guard let pending = pendingReturn else { return }
+        pendingReturn = nil
+        guard now < pending.expires, current == nil,
+              let mac = macs.first(where: { $0.id == pending.mac }) else { return }
+        connect(mac, away: pending.away, returning: pending)
+    }
+
+    func closeCover() {
+        pendingReturn = nil
+        writingFor = nil
+        if current != nil { leave("Open Duo and select a Mac to resume.") }
+    }
+
     init(vault: Vault = Vault("duo"), loopbackOnly: Bool = false) {
         self.vault = vault
         self.loopbackOnly = loopbackOnly
@@ -170,6 +225,7 @@ final class Client: ObservableObject {
             try vault.write(remaining)
             macs = remaining
             if retryMac?.id == mac.id { retryMac = nil }
+            if pendingReturn?.mac == mac.id { pendingReturn = nil }
             if writingFor?.id == mac.id { writingFor = nil }
             drafts[mac.id] = nil
             checks[mac.id] = nil
@@ -201,13 +257,17 @@ final class Client: ObservableObject {
         } catch { status = error.localizedDescription }
     }
     func connect(_ mac: Invitation, pair: Bool = false, away: Bool = false) {
+        connect(mac, pair: pair, away: away, returning: nil)
+    }
+    private func connect(_ mac: Invitation, pair: Bool = false, away: Bool, returning: ReturnSession?) {
         guard storageReady else { status = TiltError.storage.rawValue; return }
         if pair && macs.contains(where: { $0.id == mac.id }) {
             status = "Already paired. Forget this Mac before pairing it again."
             return
         }
-        writingFor = nil
+        if returning == nil || writingFor?.id != mac.id { writingFor = nil }
         leave()
+        restoring = returning
         current = mac
         if !pair { discover() }
         retryMac = nil
@@ -215,10 +275,10 @@ final class Client: ObservableObject {
         busy = true
         handshake = millis()
         awayTest = away
-        if away { checks[mac.id] = AwayCheck() }
+        if away && returning == nil { checks[mac.id] = AwayCheck() }
         draft = drafts[mac.id] ?? ""
         deck = Deck(rawValue: prefs.string(forKey: prefix + "deck") ?? "") ?? .pad
-        controls = deck == .write && !draft.isEmpty
+        controls = returning?.controls ?? (deck == .write && !draft.isEmpty)
         quality = Quality(rawValue: prefs.string(forKey: prefix + "quality") ?? "") ?? .balanced
         status = "Finding " + mac.name + "…"
         var paths = [(NWEndpoint, String)]()
@@ -339,6 +399,17 @@ final class Client: ObservableObject {
                 if !canControl { dismissKeyboard() }
                 if !firstCatalog {
                     firstCatalog = true
+                    if let session = restoring {
+                        restoring = nil
+                        // A missing window must never silently expand to a full display.
+                        guard let found = items.first(where: { $0.id == session.sourceID }) else {
+                            status = "Your previous display or window is unavailable. Choose another source."
+                            return
+                        }
+                        choose(found)
+                        view = session.view
+                        return
+                    }
                     let saved = prefs.string(forKey: prefix + "monitor")
                     if let found = items.first(where: { !$0.window && (saved == nil || $0.id == saved) }) {
                         choose(found)
@@ -350,6 +421,7 @@ final class Client: ObservableObject {
                 guard token == id else { return }
                 source = item
                 if sound {
+                    guard !inactive else { choose(item); return }
                     do {
                         try player.start()
                         listening = true
@@ -456,8 +528,7 @@ final class Client: ObservableObject {
         }
     }
 
-    // Scribe may need to open its containing app to activate the mic. The
-    // remote connection must still end, but local editing can safely continue.
+    // Keep the local editor alive across Scribe's microphone handoff.
     func beginDraft() {
         guard let current, canInput else { return }
         prepareForComposition()
@@ -529,13 +600,16 @@ final class Client: ObservableObject {
             }
         }
         var request: UUID?
-        if case .point = input { dismissKeyboard() }
-        if case .point(_, _, false) = input {
+        switch input {
+        case .point(_, _, true): dismissKeyboard()
+        case .point(_, _, false), .click(false):
+            dismissKeyboard()
             if checkField && !controls && automaticKeyboard {
                 let id = UUID()
                 focusRequest = (id, millis() + 1400)
                 request = id
             }
+        default: break
         }
         link.send(.input(token, pulse, input, focus: request))
         return true
@@ -576,6 +650,8 @@ final class Client: ObservableObject {
         listening = false
     }
     func leave(_ message: String = "") {
+        pendingReturn = nil
+        restoring = nil
         if !message.isEmpty, let current, !pairing {
             retryMac = current
             retryAway = awayTest

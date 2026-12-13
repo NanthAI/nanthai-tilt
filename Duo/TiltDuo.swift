@@ -1,6 +1,7 @@
 import AVFAudio
 import LocalAuthentication
 import SwiftUI
+import UniformTypeIdentifiers
 
 @main struct TiltDuo: App {
     @StateObject var client = Client()
@@ -168,7 +169,7 @@ struct Home: View {
     var body: some View {
         GeometryReader { g in
             let division = g.reservedRegions(kind: .division).first?.frame
-            let occlusion = g.reservedRegions(kind: .occlusion, options: .includeInactive).first?.frame
+            let occlusion = g.reservedRegions(kind: .occlusion).first?.frame
             let pose = Pose.resolve(size: g.size, screen: screen, division: division, closed: closed)
             ZStack {
                 Color.black.ignoresSafeArea()
@@ -187,16 +188,16 @@ struct Home: View {
             }
             .background(ScreenProbe(screen: $screen, closed: $closed))
             .onChange(of: pose) { _, pose in
-                if pose == .cover { c.writingFor = nil }
-                if pose == .cover && c.current != nil {
-                    c.leave("Open Duo and select a Mac to resume.")
-                } else {
-                    c.cancelGesture()
-                }
+                if pose == .cover { c.closeCover() } else { c.cancelGesture() }
+            }
+            .onChange(of: phase == .active && !locked && pose != .cover, initial: true) { _, ready in
+                if ready { c.foreground() }
             }
             .onChange(of: division) { _, _ in c.cancelGesture() }
             .onChange(of: g.size) { _, _ in c.cancelGesture() }
         }.ignoresSafeArea(.keyboard, edges: c.connected ? .bottom : [])
+        .statusBarHidden(c.connected && !locked)
+        .ignoresSafeArea(.container, edges: c.connected && !locked ? .top : [])
         .onChange(of: locked, initial: true) { _, locked in
             if !locked && !c.macs.isEmpty { c.discover() }
         }
@@ -210,10 +211,10 @@ struct Home: View {
             }
         }
         .onChange(of: phase) { _, value in
-            // Authentication itself temporarily makes the scene inactive.
-            if value == .background { unlocked = false }
-            if value == .background || (value == .inactive && c.connected) {
-                c.leave("Session paused. Select a Mac to resume.")
+            if value == .inactive { c.interrupt() }
+            if value == .background {
+                unlocked = false
+                c.background()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) {
@@ -241,9 +242,38 @@ struct Session: View {
     @Local private var returnRequest: UUID?
     @Local private var help = false
     @Local private var confirmSound = false
-    var barClearance: CGFloat {
-        guard let occlusion, occlusion.minY < 44, occlusion.maxY > 0 else { return 0 }
-        return min(occlusion.maxY + 4, 72)
+    @Local private var copied = false
+    private var toolbarWidth: CGFloat {
+        pose == .book ? division?.minX ?? size.width : size.width
+    }
+    private var clearance: EdgeInsets {
+        let inset = SessionBar.clearance(width: toolbarWidth, occlusion: occlusion)
+        return EdgeInsets(top: inset.top, leading: inset.leading + 12, bottom: 0, trailing: inset.trailing + 4)
+    }
+    private var screenshot: some View {
+        Button {
+            guard let image = c.screenshot else { return }
+            guard let png = UIImage(cgImage: image).pngData() else {
+                c.notice = "Couldn’t copy the screenshot. Try again."
+                return
+            }
+            UIPasteboard.general.setItems([[UTType.png.identifier: png]], options: [.localOnly: true])
+            copied = true
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            UIAccessibility.post(notification: .announcement, argument: "Screenshot copied to Duo")
+        } label: {
+            Image(systemName: copied ? "checkmark" : "camera")
+                .foregroundStyle(copied ? TiltInk.sky : TiltInk.paper)
+                .frame(width: 44, height: 44)
+        }
+        .disabled(c.screenshot == nil)
+        .accessibilityLabel("Copy Mac screenshot")
+        .accessibilityHint("Copies the full display or window to this device’s clipboard.")
+        .task(id: copied) {
+            guard copied else { return }
+            do { try await Task.sleep(for: .seconds(1.5)) } catch { return }
+            copied = false
+        }
     }
     var body: some View {
         let (top, base) = Pose.panels(size, division)
@@ -413,7 +443,8 @@ struct Session: View {
                 devices
                 Spacer(minLength: 0)
                 displays
-                if size.width >= 480 && pose != .book {
+                screenshot
+                if toolbarWidth - clearance.leading - clearance.trailing >= 480 && pose != .book {
                     Button("Fit") { c.view = Viewport() }.font(.subheadline.bold()).frame(width: 44, height: 44)
                 }
                 settings
@@ -454,7 +485,7 @@ struct Session: View {
                     Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(TiltInk.note).frame(
                         width: 44, height: 44)
                 }.accessibilityLabel("Disconnect")
-            }.buttonStyle(.plain).padding(.leading, 12).padding(.trailing, 4).padding(.top, barClearance)
+            }.buttonStyle(.plain).padding(clearance)
                 .foregroundStyle(TiltInk.paper).background(TiltInk.base)
             if let check = c.activeCheck, !check.confirmed {
                 HStack {

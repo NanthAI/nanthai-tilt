@@ -10,6 +10,13 @@ func keyboardChecks() {
     }
     expect(Pose.resolve(size: cover, screen: inner, division: nil) == .laptop, "narrow inner window")
     expect(Pose.resolve(size: inner, screen: inner, division: nil) == .desktop, "open Duo")
+    func insetForBar(_ x: CGFloat, _ y: CGFloat) -> (CGFloat, CGFloat, CGFloat) {
+        SessionBar.clearance(width: 640, occlusion: CGRect(x: x, y: y, width: 60, height: 30))
+    }
+    expect(insetForBar(40, 70) == (0, 0, 0), "no wasted status row below the bar")
+    expect(insetForBar(5, 0) == (0, 65, 0), "clear the sensor on the left")
+    expect(insetForBar(575, 0) == (0, 0, 65), "clear the sensor on the right")
+    expect(insetForBar(300, 0) == (34, 0, 0), "avoid a central sensor")
     let bounds = CGRect(origin: .zero, size: inner)
     func inset(_ guide: CGRect) -> CGFloat {
         KeyboardGeometry.inset(for: guide, in: bounds, safeBottom: 20)
@@ -158,6 +165,30 @@ func gestureChecks() {
     expect(
         pad.move(contacts(1, 10), at: 0.6, viewOnly: true) == [.pan(CGSize(width: 10, height: 0))],
         "view-only pans without dragging")
+    func slide(fullScreen: Bool = true, held: Bool = false, viewing: Bool = false) -> TrackpadMotion {
+        var motion = TrackpadMotion()
+        motion.begin([start], at: 0)
+        _ = motion.move(contacts(1, 35), at: 0.1, dragging: held, viewOnly: viewing)
+        _ = motion.end(remaining: 0, at: 1, fullScreen: fullScreen)
+        return motion
+    }
+    let elsewhere = CGPoint(x: 24, y: 60)
+    func tap(_ motion: inout TrackpadMotion, at time: Double) -> TrackpadMotion.Effect? {
+        motion.begin([elsewhere], at: time)
+        return motion.end(remaining: 0, at: time + 0.12, fullScreen: true)
+    }
+    var moved = slide()
+    expect(tap(&moved, at: 1.44) == .input(.click(false)), "quick tap after slide uses cursor at lift")
+    expect(tap(&moved, at: 1.6) == .tap(elsewhere), "only the next tap gets grace")
+    moved = slide()
+    expect(tap(&moved, at: 1.46) == .tap(elsewhere), "late tap is absolute")
+    for var motion in [slide(fullScreen: false), slide(held: true), slide(viewing: true)] {
+        expect(tap(&motion, at: 1.1) == .tap(elsewhere), "no grace after pad, drag or pan")
+    }
+    moved = slide()
+    moved.begin(contacts(2), at: 1.05)
+    expect(moved.end(remaining: 0, at: 1.15, fullScreen: true) == .input(.click(true)), "right click wins")
+    expect(tap(&moved, at: 1.18) == .tap(elsewhere), "multitouch cancels grace")
     print("PASS · taps, pointer, drag, scroll, anchored zoom and three-finger shortcuts")
 }
 

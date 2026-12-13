@@ -30,6 +30,18 @@ enum Pose: Equatable {
         return (max(0, min(r.minY, size.height)), max(0, min(size.height, size.height - r.maxY)))
     }
 }
+enum SessionBar {
+    // Only a physical cutout intersecting the toolbar needs clearance.
+    // At the sides, inset the controls instead of losing a row of video.
+    static func clearance(width: CGFloat, occlusion: CGRect?) -> (top: CGFloat, leading: CGFloat, trailing: CGFloat) {
+        guard let r = occlusion, !r.isEmpty,
+              r.intersects(CGRect(x: 0, y: 0, width: width, height: 44)) else { return (0, 0, 0) }
+        if r.maxX <= width * 0.2 { return (0, r.maxX, 0) }
+        if r.minX >= width * 0.8 { return (0, 0, width - r.minX) }
+        return (r.maxY + 4, 0, 0)
+    }
+}
+
 enum KeyboardGeometry {
     static func inset(for guide: CGRect, in bounds: CGRect, safeBottom: CGFloat) -> CGFloat {
         // UIKit tracks docked keyboards only. Their visible width can be

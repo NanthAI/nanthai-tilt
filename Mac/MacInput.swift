@@ -55,7 +55,7 @@ final class MacInput {
         let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
         return CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
     }
-    func apply(_ input: Input, target: Target) -> String? {
+    func apply(_ input: Input, target: Target, primaryClick: (CGPoint) -> Void = { _ in }) -> String? {
         if input == .release {
             release()
             return nil
@@ -102,11 +102,13 @@ final class MacInput {
                 return "Move the pointer onto this display first."
             }
             click(actual, right)
+            if !right { primaryClick(actual) }
         case .point(let x, let y, let right):
             release()
             let p = Self.clickPosition(x, y, in: target.bounds)
             mouse(.mouseMoved, p)
             click(p, right)
+            if !right { primaryClick(p) }
         case .drag(let active):
             if !active {
                 release()

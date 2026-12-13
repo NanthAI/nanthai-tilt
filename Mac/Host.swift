@@ -361,11 +361,10 @@ final class Host: ObservableObject {
             guard control, access, let capture, gate.permits(token, pulse: time, now: millis()), action.valid else {
                 return
             }
-            if let warning = input.apply(action, target: capture.target) {
-                peer?.send(.notice(warning))
-            } else if let request, case .point(let x, let y, false) = action, !loopbackOnly {
-                checkFocus(request, at: MacInput.clickPosition(x, y, in: capture.target.bounds), token: token)
+            let warning = input.apply(action, target: capture.target) { point in
+                if let request, !loopbackOnly { checkFocus(request, at: point, token: token) }
             }
+            if let warning { peer?.send(.notice(warning)) }
         default: drop("Unexpected request")
         }
     }
