@@ -1,0 +1,40 @@
+{
+  "title": "Contrôler un Mac mini depuis l’iPhone Duo",
+  "description": "Vérifiez une compilation, suivez sa progression ou répondez à une invite depuis l’iPhone Duo. Préparez le bureau et testez l’accès hors Wi-Fi.",
+  "intro": "Une compilation tourne sur le Mac mini au bureau. Tilt affiche le bureau où vous l’avez lancée. Vérifiez le résultat depuis le canapé et intervenez avec le trackpad et le clavier du Duo si nécessaire.",
+  "sections": [
+    {
+      "heading": "Préparer le bureau",
+      "body": [
+        "Il faut un écran que macOS peut capturer. Laissez un moniteur branché et vérifiez qu’il apparaît dans Tilt. Tilt ne crée pas d’écran virtuel pour un mini sans moniteur."
+      ],
+      "steps": [
+        "Jumelez le Duo au mini à votre bureau. Ouvrez l’app à surveiller et laissez la progression visible.",
+        "Sur le mini, cliquez sur Tilt dans la barre des menus puis sur Partager ce Mac. Au besoin, choisissez Démarrer le partage.",
+        "Pour regarder seulement, laissez Autoriser le contrôle à distance désactivé. Pour répondre, activez-le pour le Duo et accordez à Tilt Mac l’accès à Accessibilité.",
+        "Pour une tâche longue, vous pouvez maintenir le Mac éveillé pendant le partage. Le verrouillage habituel reste actif. Dès que le Mac se verrouille, Tilt se déconnecte et ne peut pas le déverrouiller."
+      ]
+    },
+    {
+      "heading": "Lire une petite fenêtre de progression",
+      "body": [
+        "Ouvrez Vos Mac sur le Duo et touchez le mini. Tournez le téléphone ouvert pour élargir la vue. Si le bureau s’étend sur plusieurs écrans, touchez Écran ou fenêtre et choisissez le bon écran sous Recopie.",
+        "Écartez deux doigts sur le texte et déplacez-les ensemble pendant le zoom pour le garder en vue. Seule la vue sur le Duo change. Les fenêtres du Mac restent en place."
+      ]
+    },
+    {
+      "heading": "Répondre si la tâche le demande",
+      "body": [
+        "Si la progression semble bloquée, touchez Ajuster ou choisissez Ajuster à l’écran dans Options d’affichage. Une boîte de dialogue peut être hors champ. Vérifiez aussi l’autre écran.",
+        "Revenez en portrait pour retrouver les commandes sous l’image. Avec Trackpad, visez la boîte de dialogue, touchez une fois et vérifiez avant de recommencer. Une invite d’une autre app peut n’apparaître que dans Recopie."
+      ]
+    },
+    {
+      "heading": "Tester l’accès hors de chez vous",
+      "body": [
+        "Le Wi-Fi domestique ne vérifie que le réseau local. Connectez les deux appareils à votre réseau Tailscale, coupez le Wi-Fi du Duo et choisissez Tester via Tailscale à côté du mini dans Vos Mac. Pour le contrôle, essayez aussi d’écrire dans un document vierge.",
+        "Si l’accès est indispensable, prévoyez une autre solution. Après un redémarrage, quelqu’un doit ouvrir la session. Dans Partager ce Mac, activez l’ouverture de Tilt à la connexion puis, après jumelage, le partage automatique au lancement. Fermer la fenêtre laisse le partage actif. Quitter Tilt dans la barre des menus y met fin."
+      ]
+    }
+  ]
+}

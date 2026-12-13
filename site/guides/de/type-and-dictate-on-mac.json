@@ -1,0 +1,39 @@
+{
+  "title": "Vom iPhone Duo aus auf dem Mac tippen und diktieren",
+  "description": "Korrigiere mit der Tilt-Tastatur, diktiere mit Apple oder Scribe und prüfe den Entwurf auf dem Duo vor dem Einsetzen am Mac.",
+  "intro": "Für kurze Änderungen tippe direkt auf dem Mac. Für längere Nachrichten oder diktierte Anfragen erstelle einen Entwurf auf dem Duo. So kannst du Namen und Satzzeichen vor dem Senden korrigieren.",
+  "sections": [
+    {
+      "heading": "Eine schnelle Korrektur tippen",
+      "body": [
+        "Tippe ins gewünschte Feld. Im Vollbild kann Tilt die Tastatur bei erkannten Textfeldern öffnen. Bleibt sie im Editor geschlossen, wähle „Darstellung → Direkt auf dem Mac tippen“. „Bei Textfeldern öffnen“ im selben Menü steuert die Automatik.",
+        "Wähle im Hochformat oder bei waagerechtem Scharnier „Tastatur“ unter dem Bild. Halte die Leertaste und streiche zum Bewegen der Einfügemarke. Doppeltippen auf Umschalt aktiviert die Feststelltaste. Tippe zum Vergrößern auf das schmale Trackpad und zum Klicken erneut darauf."
+      ]
+    },
+    {
+      "heading": "Einen Entwurf mit der Apple-Tastatur diktieren",
+      "body": [
+        "Direkte Eingabe lässt Vorschläge und Diktat aus. Tippe für Autokorrektur und Sprache auf den Globus oder nutze den größeren Editor unten. Tilt schaltet beim Schreiben die Mac-Wiedergabe stumm."
+      ],
+      "steps": [
+        "Aktiviere das Zielfeld am Mac. Wähle „Schreiben“ und tippe auf den Entwurf oder öffne „Darstellung → Entwurf diktieren“.",
+        "Tippe auf das Mikrofon der Apple-Tastatur und sprich. Die Mikrofontaste in Tilt öffnet den Editor und wartet auf den Start des Diktats.",
+        "Lies und korrigiere den Entwurf und tippe auf „Fertig“. Nutze „Zeilenumbrüche und Tabulatoren ersetzen“ nur, wenn eine Zeile genügt. Setze sonst jede Zeile einzeln ein.",
+        "Prüfe den Mac-Namen und das aktive Feld. Tippe einmal auf „Einsetzen“ für den genannten Mac. Prüfe den Text vor der Eingabetaste oder dem Absenden des Formulars."
+      ]
+    },
+    {
+      "heading": "Mit deiner Scribe-Tastatur arbeiten",
+      "body": [
+        "Richte Tastatur und Mikrofon zuerst in Scribe ein. Wechsle im Tilt-Entwurf zur Scribe-Tastatur und tippe auf „Sprechen“. Öffnet Scribe das Mikrofon, kehre danach zu Tilt zurück und beende den Entwurf. Falls deine Version „Einstellungen → Zurück zu → Tilt“ anbietet, betrifft diese Wahl auch aus anderen Apps gestartete Diktate."
+      ]
+    },
+    {
+      "heading": "Das Ziel der Eingabe prüfen",
+      "body": [
+        "„Spiegeln“ sendet Text ans aktive Mac-Feld, auch auf einem anderen Bildschirm. Siehst du die Einfügemarke nicht, prüfe vor dem Senden den anderen Monitor.",
+        "Entwürfe sind auf dem Duo sichtbar und je Mac im Arbeitsspeicher. Vermeide vertrauliche Inhalte. Meldet Tilt eine nicht gesendete Taste, prüfe das Feld vor dem nächsten Versuch. Abgewiesene direkte Eingaben werden nicht in „Schreiben“ kopiert."
+      ]
+    }
+  ]
+}

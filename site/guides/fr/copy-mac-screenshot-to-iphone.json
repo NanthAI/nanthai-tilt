@@ -1,0 +1,35 @@
+{
+  "title": "Copier une capture du Mac sur l’iPhone Duo avec Tilt",
+  "description": "Capturez un écran entier ou une fenêtre du Mac, collez l’image dans Notes et reprenez la session. Le clavier et les commandes de Tilt restent hors champ.",
+  "intro": "Un message d’erreur ou un graphique à garder ? Touchez l’appareil photo dans la barre de session. Tilt copie l’image du Mac dans le presse-papiers du Duo. Vous pouvez la coller dans une autre app.",
+  "sections": [
+    {
+      "heading": "Choisir ce qui apparaît sur l’image",
+      "body": [
+        "La capture comprend tout l’écran ou la fenêtre, même les parties hors du zoom. Elle exclut les commandes, le clavier et le brouillon local. Touchez Ajuster pour vérifier le cadrage."
+      ],
+      "steps": [
+        "Ouvrez Écran ou fenêtre dans la barre d’outils. Choisissez un écran sous Recopie ou une fenêtre sous Fenêtres pour exclure le reste du bureau.",
+        "Mettez la fenêtre au premier plan. Si la liste est vide, autorisez le partage des titres et la sélection des fenêtres dans Tilt Mac.",
+        "Attendez que l’image se stabilise. Vérifiez les informations privées, surtout dans les notifications et les autres fenêtres en mode Recopie."
+      ]
+    },
+    {
+      "heading": "Coller dans Notes",
+      "body": [
+        "La capture remplace le contenu du presse-papiers du Duo et reste sur le téléphone. Elle n’apparaît pas dans Photos et ne passe pas au Mac par le presse-papiers universel."
+      ],
+      "steps": [
+        "Touchez l’appareil photo au-dessus du Mac. Une coche s’affiche brièvement si la copie réussit.",
+        "Passez à Notes, ouvrez une note, touchez l’emplacement voulu et choisissez Coller.",
+        "Revenez à Tilt dans les cinq minutes, Duo ouvert. Déverrouillez Tilt si nécessaire. L’app tentera de retrouver le même Mac et la même source. Si la fenêtre est fermée, changez de source."
+      ]
+    },
+    {
+      "heading": "Mieux lire les petits caractères",
+      "body": [
+        "Tilt copie l’image à la résolution du flux. Le zoom n’ajoute aucun pixel à la copie. Sélectionnez la fenêtre seule et choisissez Nette dans Options d’affichage → Qualité vidéo. Attendez la nouvelle image avant de la copier."
+      ]
+    }
+  ]
+}

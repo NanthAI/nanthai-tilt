@@ -1,0 +1,35 @@
+{
+  "title": "Copia un’istantanea del Mac su iPhone Duo con Tilt",
+  "description": "Cattura un intero schermo o una finestra sul Duo, incolla l’immagine in Note e torna alla sessione. Tastiera e comandi di Tilt restano fuori.",
+  "intro": "Vuoi conservare un errore o un grafico? Tocca la fotocamera nella barra della sessione. Tilt copia l’immagine del Mac negli appunti del Duo, pronta da incollare in un’altra app.",
+  "sections": [
+    {
+      "heading": "Scegli cosa includere",
+      "body": [
+        "La fotocamera copia tutto lo schermo o la finestra selezionata, anche le parti fuori dallo zoom. Esclude comandi, tastiera e bozza locale. Tocca Adatta per controllare l’inquadratura."
+      ],
+      "steps": [
+        "Apri Schermo o finestra nella barra. Scegli uno schermo in Duplica o una finestra in Finestre per escludere il resto della scrivania.",
+        "Porta prima la finestra in primo piano. Se l’elenco è vuoto, abilita in Tilt Mac la condivisione dei titoli e la selezione delle finestre.",
+        "Aspetta che l’immagine si stabilizzi. Controlla che notifiche e altre finestre sullo schermo duplicato non rivelino dati privati."
+      ]
+    },
+    {
+      "heading": "Incolla in Note",
+      "body": [
+        "La copia sostituisce il contenuto degli appunti del Duo e rimane sul telefono. Non appare in Foto e non passa al Mac tramite Appunti condivisi."
+      ],
+      "steps": [
+        "Tocca la fotocamera sopra l’immagine del Mac. Un segno di spunta conferma brevemente la copia.",
+        "Passa a Note, apri una nota, tocca il punto desiderato e scegli Incolla.",
+        "Torna a Tilt entro cinque minuti con Duo aperto. Sblocca Tilt se richiesto. Proverà a ricollegarsi allo stesso Mac e alla stessa sorgente. Se la finestra è chiusa, scegline un’altra."
+      ]
+    },
+    {
+      "heading": "Rendi più leggibili i caratteri piccoli",
+      "body": [
+        "Tilt copia il fotogramma alla risoluzione del flusso. Lo zoom non aggiunge pixel alla copia. Prova a selezionare solo la finestra e scegli Nitida in Opzioni vista → Qualità video. Attendi l’aggiornamento prima di copiare di nuovo."
+      ]
+    }
+  ]
+}

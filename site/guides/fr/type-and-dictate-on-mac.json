@@ -1,0 +1,39 @@
+{
+  "title": "Écrire et dicter sur le Mac depuis l’iPhone Duo",
+  "description": "Corrigez avec le clavier de Tilt, dictez avec Apple ou Scribe et relisez le brouillon sur le Duo avant de l’insérer sur le Mac.",
+  "intro": "Pour une petite correction, écrivez directement sur le Mac. Pour un long message ou une demande à dicter, préparez un brouillon sur le Duo. Corrigez les noms et la ponctuation avant tout envoi.",
+  "sections": [
+    {
+      "heading": "Corriger rapidement",
+      "body": [
+        "Touchez le champ à modifier. En plein écran, Tilt peut ouvrir le clavier quand il reconnaît un champ. Si le clavier reste fermé, choisissez Options d’affichage → Écrire directement sur le Mac. Le même menu permet de régler l’ouverture automatique sur les champs.",
+        "En portrait ou avec la pliure horizontale, choisissez Clavier sous l’image. Maintenez Espace et glissez pour déplacer le point d’insertion. Touchez deux fois Maj pour verrouiller les majuscules. Touchez le trackpad étroit pour l’agrandir puis à nouveau pour cliquer."
+      ]
+    },
+    {
+      "heading": "Dicter un brouillon avec le clavier Apple",
+      "body": [
+        "La saisie directe désactive les prédictions et la dictée. Pour la correction automatique et la voix, touchez le globe ou utilisez le grand éditeur ci-dessous. Tilt coupe l’écoute du Mac quand vous commencez à rédiger."
+      ],
+      "steps": [
+        "Activez le champ sur le Mac. Choisissez Écrire et touchez le brouillon ou ouvrez Options d’affichage → Dicter un brouillon.",
+        "Sur le clavier Apple, touchez le micro et parlez. Le micro de Tilt ouvre l’éditeur et attend le lancement de la dictée.",
+        "Relisez, corrigez et touchez OK. Ne remplacez les sauts de ligne et les tabulations que si une seule ligne convient. Sinon, insérez une ligne à la fois.",
+        "Vérifiez le nom du Mac et le champ actif. Touchez une fois Insérer sur le Mac indiqué. Vérifiez le texte avant d’appuyer sur Retour ou d’envoyer le formulaire."
+      ]
+    },
+    {
+      "heading": "Utiliser le clavier Scribe",
+      "body": [
+        "Configurez d’abord le clavier et le micro dans Scribe. Dans le brouillon Tilt, passez au clavier Scribe et touchez Parler. Si Scribe s’ouvre pour activer le micro, revenez à Tilt et terminez le texte. Si votre version propose Réglages → Revenir à → Tilt, ce choix concerne aussi les dictées lancées ailleurs."
+      ]
+    },
+    {
+      "heading": "Vérifier la destination du texte",
+      "body": [
+        "Recopie envoie le texte au champ actif du Mac, même sur un autre écran. Si le point d’insertion est invisible, vérifiez l’autre écran avant l’envoi.",
+        "Les brouillons sont visibles sur le Duo et conservés en mémoire par Mac. Évitez les données sensibles. Si Tilt signale une frappe non envoyée, vérifiez le champ avant de réessayer. Une saisie directe refusée ne passe pas dans Écrire."
+      ]
+    }
+  ]
+}

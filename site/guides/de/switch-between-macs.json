@@ -1,0 +1,39 @@
+{
+  "title": "Am iPhone Duo zwischen Mac mini und MacBook wechseln",
+  "description": "Kopple mehrere Macs mit einem Duo, wechsle aus der Sitzung heraus und behalte Bildschirme, Tastatureinstellungen und Entwürfe je Mac.",
+  "intro": "Prüfe eine Aufgabe auf dem mini, wechsle zum Dokument auf dem MacBook und kehre ohne weiteren QR-Code zurück. Kopple jeden Computer einmal. Tilt zeigt jeweils einen Mac live.",
+  "sections": [
+    {
+      "heading": "Den zweiten Computer hinzufügen",
+      "body": [
+        "Beginne auf dem neuen Mac. Bei ähnlichen Namen prüfe den in Tilt Mac angezeigten Namen vor der Bestätigung."
+      ],
+      "steps": [
+        "Öffne Tilt Mac auf dem zweiten Computer. Prüfe die Bildschirmaufnahme und wähle „Gerät koppeln“. Gibt es schon ein vertrautes Gerät, aktiviere die Freigabe, trenne die laufende Sitzung und wähle „Weiteres Gerät koppeln“.",
+        "Trenne am geöffneten Duo die Verbindung zum ersten Mac, um zu „Deine Macs“ zurückzukehren. Tippe auf „Weiteren Mac koppeln“.",
+        "Tippe auf „Ich sehe den Code“ und „Kamera öffnen“. Scanne die Einladung des zweiten Mac, prüfe den Namen und tippe auf „Koppeln“.",
+        "Vergleiche die sechs Ziffern auf dem Duo und dem zweiten Mac. Bestätige am Mac nur bei Übereinstimmung. Für Eingaben und Klicks aktiviere „Fernsteuerung erlauben“ für das Duo."
+      ]
+    },
+    {
+      "heading": "Ohne Rückkehr zur Liste wechseln",
+      "body": [
+        "Tippe über dem Bild auf den Namen des aktuellen Mac. Unter „Mac wechseln“ markiert ein Häkchen den aktiven Rechner. Wähle den anderen Namen. Tilt beendet die erste Sitzung beim Start der neuen.",
+        "Warte auf das neue Bild und prüfe vor dem Tippen erneut den Namen. Die erste Aufgabe kann währenddessen weiterlaufen. Scheitert die Verbindung, wähle den ersten Mac unter „Deine Macs“ erneut."
+      ]
+    },
+    {
+      "heading": "Was beim Wechsel erhalten bleibt",
+      "body": [
+        "Tilt merkt sich Monitor, Zoom, Videoqualität und Bedienfeld für jeden Mac. Nutze etwa „Scharf“ für Protokolle auf dem mini und „Geringe Bandbreite“ auf dem MacBook. Nach dem Wechsel ist der Ton zunächst aus.",
+        "Ein Entwurf bleibt dem Mac zugeordnet, solange Tilt läuft. Öffne nach der Rückkehr „Schreiben“. Sichere wichtige Texte vor dem Beenden oder Entfernen der Kopplung auch anderswo."
+      ]
+    },
+    {
+      "heading": "Jeden Mac ohne WLAN testen",
+      "body": [
+        "„In der Nähe“ unter „Deine Macs“ bedeutet, dass Tilt den Rechner lokal gefunden hat. „Gekoppelt“ bestätigt eine gespeicherte Kopplung. Beides sagt nichts über Mobilfunkzugriff aus. Prüfe die Wege getrennt mit „Über Tailscale testen“ im jeweiligen Menü."
+      ]
+    }
+  ]
+}

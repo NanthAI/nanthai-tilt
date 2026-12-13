@@ -1,0 +1,46 @@
+{
+  "title": "Tilt ne se connecte pas au Mac ou ne le contrôle pas depuis l’iPhone Duo",
+  "description": "Découvrez pourquoi un Mac manque, un code a expiré, l’image se fige ou le clavier et les clics cessent de fonctionner dans Tilt.",
+  "intro": "Repartez de la dernière étape réussie. Si l’image est déjà en direct, passez aux autorisations ou à la fenêtre active. Conservez le jumelage pendant les vérifications.",
+  "sections": [
+    {
+      "heading": "Le Mac est jumelé mais la connexion échoue",
+      "body": [
+        "Jumelé signifie que le Duo connaît le Mac. L’ordinateur peut être en veille, verrouillé ou ne plus partager."
+      ],
+      "steps": [
+        "Sur le Mac, cliquez sur Tilt dans la barre des menus puis sur Partager ce Mac. Si l’icône manque, ouvrez Tilt Mac. Vérifiez que le Mac est actif et déverrouillé et choisissez Démarrer le partage si nécessaire. Déconnectez tout autre appareil approuvé déjà connecté avant de réessayer.",
+        "En local, vérifiez que les appareils utilisent le même réseau et que Tilt a accès au réseau local. Si le Duo propose de vérifier cet accès, touchez cette option pour ouvrir Réglages.",
+        "Réessayez l’ordinateur enregistré. Si seul l’accès mobile échoue, choisissez Tester via Tailscale près du Mac et vérifiez son adresse enregistrée."
+      ]
+    },
+    {
+      "heading": "Le code a expiré ou le jumelage manque d’un côté",
+      "body": [
+        "L’invitation dure deux minutes. Annulez la demande expirée sur le Mac et créez-en une nouvelle. Gardez Tilt ouvert sur le Duo jusqu’à l’approbation. Refusez si les six chiffres diffèrent.",
+        "Si l’enregistrement a été interrompu, vérifiez les deux appareils. Si chacun connaît l’autre, essayez d’abord la connexion. Si un seul a enregistré le jumelage, supprimez cette entrée incomplète près du Mac et recommencez le jumelage."
+      ]
+    },
+    {
+      "heading": "Le Mac est visible mais les clics et la saisie échouent",
+      "body": [
+        "Si le Duo indique Affichage seul, activez Autoriser le contrôle à distance pour ce Duo dans Tilt Mac. Activez Tilt Mac dans Réglages Système → Confidentialité et sécurité → Accessibilité. Choisissez Vérifier l’accès sur le Mac et Vérifier à nouveau sur le Duo.",
+        "Pour une fenêtre, revenez à Recopie, placez-la au premier plan et sélectionnez-la de nouveau. Si le pointeur est sur un autre écran, ramenez-le avec Trackpad avant de cliquer.",
+        "Si une touche ou un bouton semble bloqué, choisissez Options d’affichage → Réinitialiser la saisie. Testez un clic dans un document vierge. Si le clavier reste fermé, choisissez Écrire directement sur le Mac."
+      ]
+    },
+    {
+      "heading": "L’image manque ou se fige",
+      "body": [
+        "Après un branchement ou un changement de résolution, touchez Actualiser les écrans puis sélectionnez un écran. Si la fenêtre est fermée, choisissez un écran sous Recopie. À la première utilisation, vérifiez l’enregistrement de l’écran et rouvrez Tilt Mac si macOS le demande.",
+        "Pendant l’attente du Mac, les commandes sont suspendues. Attendez que l’image réagisse. Si la connexion est lente, essayez Faible débit dans Options d’affichage. Vérifiez le champ actif avant de répéter une frappe."
+      ]
+    },
+    {
+      "heading": "La session s’est arrêtée en changeant d’app",
+      "body": [
+        "Revenez à Tilt dans les cinq minutes, Duo ouvert. Si la source initiale reste disponible, Tilt tentera une reconnexion. Fermer le Duo annule le retour automatique. Rouvrez-le et sélectionnez à nouveau le Mac."
+      ]
+    }
+  ]
+}

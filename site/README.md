@@ -12,6 +12,14 @@ The default artwork folder is `~/Desktop/NanthAI/Tilt/Website`. Set `TILT_ART` t
 
 The moving hero follows native scroll. Cover, laptop and landscape rest at frames 0, 40 and 76. The four controls change the laptop view in place. Both landscape and portrait support scrolling. Reduced motion and data saver use static product images with an explicit play option. The build packs intermediate WebPs into two versioned JSON files, one per movement. Without JavaScript all four examples remain readable. Set `TILT_QA` to an existing temporary directory to retain screenshots during tests. The test harness maps public URLs directly to local files.
 
+## Languages and artwork
+
+The English (UK) pages keep their original URLs. Italian, French, German and Japanese pages use `/it/`, `/fr/`, `/de/` and `/ja/`. The language picker links to the same page without JavaScript. Each language has a social card, a 404 page and an `llms.txt`. The shared sitemap and page headers list all equivalents.
+
+Edit shared page copy in `locales/<code>.json`. English articles in `guides/` define slugs, categories and related links. Each translation in `guides/<code>/` supplies the title, description, introduction and complete sections. The build checks all languages for missing copy, mismatched paragraphs and missing template variables.
+
+For each translation, put the six ordered PNGs in `Website/<code>/` and the 80 WebPs in `Motion/<code>/`. Omit either folder to reuse the corresponding English assets. If a translated folder is present the build expects a complete set. The browser tests exercise equivalent links, translated controls and the no-JavaScript picker in every language.
+
 ## Publish
 
 Check every page with `npm test` before deploying. From an authenticated Cloudflare account, run `npx wrangler@4.173.1 pages deploy dist --project-name nanthai-tilt --branch main --commit-dirty=true`. Verify the production URL at https://tilt.nanthai.tech/, the canonical URLs in /sitemap.xml and the sitemap line in /robots.txt. Preview hostnames should carry the noindex header. Search Console already has this sitemap under the nanthai.tech domain property.

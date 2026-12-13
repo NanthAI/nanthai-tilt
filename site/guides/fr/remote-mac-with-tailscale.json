@@ -1,0 +1,44 @@
+{
+  "title": "Accéder au Mac depuis l’iPhone Duo via Tailscale",
+  "description": "Configurez Tilt sur votre réseau Tailscale, ajoutez au besoin l’adresse du Mac et vérifiez l’image et le clavier via les données mobiles.",
+  "intro": "Testez l’accès à distance à côté du Mac. Jumelez les appareils en local, puis utilisez les données mobiles du Duo. Vous pourrez corriger une adresse ou une autorisation sur place.",
+  "sections": [
+    {
+      "heading": "Vérifier que Tilt peut joindre le Mac",
+      "body": [
+        "Connectez le Duo et le Mac au même réseau Tailscale. Laissez le Mac actif, déverrouillé et en partage dans Tilt Mac. Dans Vos Mac sur le Duo, touchez Accès à distance. Si Tester via Tailscale apparaît déjà, passez à la suite."
+      ],
+      "steps": [
+        "Trouvez l’adresse IPv4 Tailscale du Mac ou son nom DNS complet en .ts.net. Utilisez les données du Mac même sur le téléphone.",
+        "Dans Vos Mac, touchez les trois points près de l’ordinateur et choisissez Ajouter une adresse réseau.",
+        "Saisissez l’adresse seule, sans préfixe d’URL, port ni chemin. Touchez Enregistrer pour ajouter ce moyen d’accès au jumelage existant."
+      ]
+    },
+    {
+      "heading": "Essayer une session via les données mobiles",
+      "body": [
+        "Ouvrez un document TextEdit vierge sur le Mac. Pour écrire à distance, vérifiez Accessibilité pour Tilt Mac et Autoriser le contrôle à distance pour le Duo."
+      ],
+      "steps": [
+        "Coupez le Wi-Fi sur le Duo. Vérifiez les connexions aux données mobiles et à Tailscale.",
+        "Dans Vos Mac, ouvrez le menu du Mac et choisissez Tester via Tailscale. Attendez le bureau.",
+        "Cliquez dans le document et tapez une courte phrase reconnaissable. Ne touchez Confirmer qu’après avoir vu ces mots sur le Mac.",
+        "Déconnectez-vous et cherchez Saisie confirmée à côté du Mac. Répétez le test pour chaque Mac et réactivez le Wi-Fi."
+      ]
+    },
+    {
+      "heading": "Interpréter le résultat",
+      "body": [
+        "Image reçue signifie que Tilt a reçu une image de ce Mac. Cela suffit pour regarder. Confirmez la saisie sur le Mac signifie que Tilt a envoyé la saisie et attend votre vérification. Le résultat vaut jusqu’à la fermeture de Tilt.",
+        "Le test utilise uniquement les adresses et noms Tailscale enregistrés. Il ignore quel réseau transporte la connexion. Couper le Wi-Fi permet donc de tester réellement les données mobiles."
+      ]
+    },
+    {
+      "heading": "Si la connexion fonctionne seulement chez vous",
+      "body": [
+        "Vérifiez le partage et le déverrouillage du Mac. Dans la rubrique réseau et jumelage de Tilt Mac, repérez le port indiqué près du Duo. Vérifiez si le Mac le signale occupé. La détection locale peut fonctionner malgré un port enregistré indisponible.",
+        "Si l’adresse et le port sont corrects, vérifiez les règles Tailscale et le pare-feu du Mac. Un test réussi ne garantit pas l’accès après verrouillage ou mise en veille."
+      ]
+    }
+  ]
+}

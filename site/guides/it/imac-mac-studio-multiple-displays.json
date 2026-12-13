@@ -1,0 +1,41 @@
+{
+  "title": "Cambia schermo su iMac o Mac Studio da iPhone Duo",
+  "description": "Trova una finestra sul secondo monitor, leggi il testo piccolo e cambia pannello in Safari senza riordinare la scrivania del Mac.",
+  "intro": "Con un monitor esterno su iMac o due monitor su Mac Studio, una finestra di dialogo può comparire su uno schermo diverso da quello dell’app. Tilt mostra un monitor alla volta o una sola finestra.",
+  "sections": [
+    {
+      "heading": "Trova lo schermo giusto",
+      "body": [
+        "Tilt chiama il monitor principale Schermo principale e gli altri Schermo 2, Schermo 3 e così via. Guarda il contenuto per associare ogni numero al monitor."
+      ],
+      "steps": [
+        "Tocca l’icona dello schermo in alto per aprire Schermo o finestra.",
+        "In Duplica scegli Schermo principale. Se la finestra è sull’altro monitor, riapri l’elenco e scegli Schermo 2.",
+        "Se hai scollegato un monitor o cambiato risoluzione, tocca Aggiorna elenco e riseleziona lo schermo disponibile."
+      ]
+    },
+    {
+      "heading": "Ingrandisci una sola finestra",
+      "body": [
+        "È utile se un piccolo editor occupa un angolo della scrivania. Cambia solo la vista sul Duo. Le scorciatoie possono agire su altre app e l’audio può includere altri suoni del Mac."
+      ],
+      "steps": [
+        "In Tilt Mac attiva la condivisione dei titoli e la selezione delle finestre. Il dispositivo collegato vedrà i nomi delle finestre disponibili.",
+        "In Duplica porta in primo piano la finestra. Apri Schermo o finestra e selezionala in Finestre.",
+        "Se compare una finestra di dialogo separata o la finestra non risponde, torna a Duplica e verifica cosa c’è davanti. Riporta in primo piano la finestra iniziale prima di riselezionarla."
+      ]
+    },
+    {
+      "heading": "Trova un pannello di Safari assente dall’elenco",
+      "body": [
+        "L’elenco mostra le finestre visibili del Mac. Più pannelli di Safari possono condividere una finestra. Con Safari in primo piano apri Tasti, tocca Control (⌃) e poi Tab per avanzare. Per tornare indietro tocca Control, Maiuscole (⇧) e Tab."
+      ]
+    },
+    {
+      "heading": "Leggi i dettagli senza spostare le finestre",
+      "body": [
+        "Allarga due dita sul testo per ingrandirlo sul Duo. Con una buona connessione prova Nitida in Opzioni vista → Qualità video. Tocca Adatta per rivedere tutto. Prima di scrivere controlla il punto di inserimento, soprattutto se sull’altro monitor è aperto un campo di testo."
+      ]
+    }
+  ]
+}

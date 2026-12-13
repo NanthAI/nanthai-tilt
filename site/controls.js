@@ -10,7 +10,6 @@ function show(index) {
   })
 }
 tabs.setAttribute('role','tablist')
-tabs.setAttribute('aria-label','Tilt controls')
 buttons.forEach((tab,i) => {
   tab.setAttribute('role','tab')
   panels[i].setAttribute('role','tabpanel')
@@ -42,6 +41,9 @@ const compact = matchMedia('(max-width:740px) and (min-height:641px), (max-width
 const play = story.querySelector('.play')
 const stills = [device,...panels.map(p=>p.querySelector('img')),wide.querySelector('img')]
 const images = new Map([[0,device.src],[40,stills[1].src],[76,stills[5].src]])
+const primary = story.querySelector('a.primary')
+const explore = primary.textContent
+const coverAlt = device.alt
 const bundles = new Map()
 let frame = 0, requested = false, lastTime = 0
 
@@ -50,7 +52,7 @@ let frame = 0, requested = false, lastTime = 0
 function prepare(name) {
   if (bundles.has(name)) return
   bundles.set(name,'loading')
-  fetch('/motion/'+name+'.json?v='+story.dataset.motion)
+  fetch(story.dataset.path+name+'.json?v='+story.dataset.motion)
     .then(response=>{
       if(!response.ok) throw Error('Unavailable animation')
       return response.json()
@@ -99,14 +101,13 @@ function update(now) {
   const src = frame===40 ? stills[active+1].src : images.get(frame)
   if(device.src!==src) device.src = src
   hotspots.hidden = frame!==40
-  device.alt = frame < 21 ? 'Choose a Mac on the iPhone Duo cover' :
-    frame < 64 ? 'Tilt in laptop mode with '+(frame===40?buttons[active].textContent:'Trackpad') : 'Tilt in landscape with the Mac desktop filling the display'
+  device.alt = frame < 21 ? coverAlt : frame < 64 ? stills[frame===40?active+1:1].alt : stills[5].alt
 }
 function enable(on) {
   story.classList.toggle('moving',on)
   stage.hidden = !on
   play.hidden = on
-  story.querySelector('a.primary').textContent = on ? 'Scroll to unfold ↓' : 'Explore controls ↓'
+  primary.textContent = on ? primary.dataset.scroll : explore
   if(on){
     prepare('open')
     for (const el of stills.slice(1)) el.loading = 'eager'

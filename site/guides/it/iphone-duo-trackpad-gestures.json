@@ -1,0 +1,39 @@
+{
+  "title": "Usa iPhone Duo come trackpad del Mac con Tilt",
+  "description": "Scopri dove finisce un tocco, come trascinare una finestra o fare clic destro e dove trovare Mission Control e gli spazi su iPhone Duo.",
+  "intro": "Prova il trackpad nella schermata iniziale di Tilt prima dell’abbinamento. Se hai già salvato un Mac, tocca il punto interrogativo in I tuoi Mac. Il puntatore di prova resta sul telefono e non fa clic sulla scrivania.",
+  "sections": [
+    {
+      "heading": "Scegli la posizione più comoda",
+      "body": [
+        "Appoggia Duo con la piega orizzontale. Il Mac compare sopra e il trackpad sotto. Se lo apri del tutto in verticale, la disposizione resta uguale. Ruotalo in orizzontale per dare più spazio alla scrivania. Il pulsante della tastiera richiama i comandi.",
+        "Da chiuso puoi scegliere il Mac da usare più tardi. Apri Duo per collegarti."
+      ]
+    },
+    {
+      "heading": "Apri un link piccolo senza coprirlo",
+      "body": [
+        "In Trackpad scorri con un dito per spostare il puntatore e tocca un punto qualsiasi per fare clic dove si trova. A tutto schermo l’immagine stessa fa da trackpad."
+      ],
+      "steps": [
+        "A tutto schermo scorri con un dito finché il puntatore raggiunge il link.",
+        "Solleva il dito e tocca subito l’immagine dove vuoi. Il primo tocco entro 450 millisecondi fa clic dove hai lasciato il puntatore.",
+        "Per fare clic direttamente altrove, aspetta mezzo secondo e tocca il punto desiderato."
+      ]
+    },
+    {
+      "heading": "Trascina, scorri e fai clic destro",
+      "body": [
+        "Punta la barra del titolo della finestra. Tieni un dito sul trackpad per circa mezzo secondo, scorri e sollevalo per rilasciare. Puoi anche toccare Trascina, spostare il puntatore e sollevare il dito.",
+        "Scorri con due dita insieme in verticale o orizzontale. Tocca con due dita per il clic destro sul puntatore. Pizzica o allarga due dita per lo zoom sul Duo. Muovile insieme durante lo zoom per cambiare inquadratura e scegli Adatta per ripristinarla."
+      ]
+    },
+    {
+      "heading": "Apri Mission Control o cambia spazio",
+      "body": [
+        "Tilt usa pulsanti e ignora i gesti con tre o più dita. Seleziona uno schermo in Duplica per vedere la scrivania cambiare. In Tasti o Opzioni vista scegli Mission Control, Finestre app, Spazio precedente o Spazio successivo.",
+        "I pulsanti usano Control e le frecce del Mac. Se Spazio successivo non risponde, verifica che ci sia un altro spazio in quella direzione e che la scorciatoia sia quella predefinita. Per sbloccare un trascinamento o un tasto scegli Opzioni vista → Reimposta input."
+      ]
+    }
+  ]
+}

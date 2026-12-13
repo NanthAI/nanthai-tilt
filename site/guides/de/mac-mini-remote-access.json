@@ -1,0 +1,40 @@
+{
+  "title": "Einen Mac mini vom iPhone Duo aus steuern",
+  "description": "Prüfe einen Build, lies die Fortschrittsanzeige oder beantworte eine Rückfrage auf dem Mac mini. Bereite den Schreibtisch vor und teste ohne WLAN.",
+  "intro": "Auf dem Mac mini im Büro läuft ein Build. Tilt zeigt den Schreibtisch, auf dem du ihn gestartet hast. Prüfe das Ergebnis vom Sofa aus und nutze das Duo bei Bedarf als Trackpad und Tastatur.",
+  "sections": [
+    {
+      "heading": "Den Schreibtisch vorbereiten",
+      "body": [
+        "Tilt braucht einen Bildschirm, den macOS aufnehmen kann. Lass einen Monitor angeschlossen und prüfe ihn in Tilt. Für einen mini ohne Monitor erzeugt Tilt keinen virtuellen Bildschirm."
+      ],
+      "steps": [
+        "Kopple das Duo am Schreibtisch mit dem mini. Öffne die gewünschte App und lass die Fortschrittsanzeige sichtbar.",
+        "Klicke in der Menüleiste des mini auf Tilt und wähle „Diesen Mac teilen“. Wähle bei Bedarf „Freigabe starten“.",
+        "Zum Zuschauen lass „Fernsteuerung erlauben“ aus. Für Antworten schalte es für dein Duo ein und erlaube Tilt Mac den Zugriff unter „Bedienungshilfen“.",
+        "Für längere Aufgaben erwäge „Mac während der Freigabe wach halten“. Die Bildschirmsperre bleibt unverändert. Sobald der Mac gesperrt ist, trennt Tilt die Verbindung und kann ihn nicht entsperren."
+      ]
+    },
+    {
+      "heading": "Ein kleines Fortschrittsfenster lesen",
+      "body": [
+        "Tippe auf dem Duo unter „Deine Macs“ auf den mini. Drehe das offene Telefon ins Querformat für mehr Breite. Bei mehreren Monitoren tippe auf „Bildschirm oder Fenster“ und wähle unter „Spiegeln“ den Bildschirm mit der Aufgabe.",
+        "Ziehe zwei Finger über dem Text auseinander und verschiebe sie beim Zoomen gemeinsam, damit er im Blick bleibt. Nur die Ansicht auf dem Duo ändert sich. Die Mac-Fenster bleiben an ihrem Platz."
+      ]
+    },
+    {
+      "heading": "Auf Rückfragen reagieren",
+      "body": [
+        "Scheint der Fortschritt zu stocken, tippe auf „Anpassen“ oder unter „Darstellung“ auf „An Bildschirm anpassen“. Ein Dialog könnte außerhalb des Ausschnitts liegen. Prüfe auch den anderen Monitor.",
+        "Im Hochformat liegen die Bedienelemente wieder unter dem Bild. Bewege den Zeiger mit „Trackpad“ auf den Dialog. Tippe einmal und prüfe das Ergebnis vor einem weiteren Klick. Ein Dialog einer anderen App ist eventuell nur unter „Spiegeln“ sichtbar."
+      ]
+    },
+    {
+      "heading": "Zugriff von unterwegs testen",
+      "body": [
+        "Das heimische WLAN bestätigt nur die lokale Verbindung. Verbinde beide Geräte mit deinem Tailscale-Netzwerk, schalte WLAN am Duo aus und wähle unter „Deine Macs“ neben dem mini „Über Tailscale testen“. Für die Steuerung teste auch die Eingabe in einem leeren Dokument.",
+        "Halte bei wichtigem Zugriff einen zweiten Weg bereit. Nach einem Neustart muss sich jemand anmelden. Aktiviere unter „Diesen Mac teilen“ die Option „Tilt bei der Anmeldung öffnen“ und nach der Kopplung bei Bedarf „Freigabe beim Öffnen von Tilt starten“. Das Schließen des Fensters lässt die Freigabe aktiv. „Tilt beenden“ in der Menüleiste beendet sie."
+      ]
+    }
+  ]
+}

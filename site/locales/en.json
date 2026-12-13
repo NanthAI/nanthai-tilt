@@ -1,0 +1,228 @@
+{
+  "language": "Language",
+  "skip": "Skip to content",
+  "how": "How it works",
+  "guides": "Guides",
+  "faqTitle": "FAQ",
+  "privacyLink": "Privacy",
+  "support": "Support",
+  "by": "by NanthAi",
+  "title": "Control your Mac from iPhone Duo · NanthAi Tilt",
+  "description": "Use iPhone Duo as a remote Mac screen, keyboard and trackpad. Pair locally or reach your Mac over Tailscale. No NanthAi account required.",
+  "headline": [
+    "Your Mac,",
+    "one fold away."
+  ],
+  "intro": "Pick a Mac on the cover. Open your iPhone Duo to see its screen, type and move the pointer.",
+  "explore": "Explore controls",
+  "scroll": "Scroll to unfold",
+  "setup": "Setup guide",
+  "soon": "Coming soon for iPhone Duo and Mac",
+  "play": "Play unfolding animation",
+  "socialAlt": "Tilt on a folded iPhone Duo with a Mac above the trackpad",
+  "heroAlt": "A Mac desktop on the upper half of iPhone Duo with Tilt’s trackpad below the fold",
+  "coverAlt": "Tilt’s list of Macs on the closed iPhone Duo",
+  "showMode": "Show {mode} on Duo",
+  "modeAlt": "Tilt’s {mode} controls below the Mac desktop",
+  "wideAlt": "Tilt in full-screen landscape on an open iPhone Duo",
+  "modesTitle": [
+    "One screen.",
+    "Four ways to work."
+  ],
+  "hint": "Tap a control here or on the Duo to try it.",
+  "tabLabel": "Tilt controls",
+  "controls": [
+    {
+      "label": "Trackpad",
+      "body": "Slide a finger to place the Mac pointer, then tap anywhere on the pad. Your hand stays clear of the link you want to click.",
+      "shortcuts": [
+        [
+          "Tap",
+          "Click"
+        ],
+        [
+          "Two-finger slide",
+          "Scroll"
+        ],
+        [
+          "Two-finger tap",
+          "Right-click"
+        ],
+        [
+          "Hold and slide",
+          "Drag"
+        ]
+      ],
+      "action": "Try the gestures"
+    },
+    {
+      "label": "Keyboard",
+      "body": "The adaptive keyboard keeps your Mac in view as you type. Slide across the small trackpad under the keys to move the pointer mid-sentence.",
+      "shortcuts": [
+        [
+          "⌘ + C",
+          "Copy"
+        ],
+        [
+          "⌘ + V",
+          "Paste"
+        ],
+        [
+          "Globe",
+          "Compose with iOS"
+        ],
+        [
+          "Microphone",
+          "Dictate a draft"
+        ]
+      ],
+      "action": "Explore typing"
+    },
+    {
+      "label": "Keys",
+      "body": "Switch to the window you need without squeezing a full Mac keyboard onto the screen. Tap a modifier and then the key you want.",
+      "shortcuts": [
+        [
+          "Mission Control",
+          "See open windows"
+        ],
+        [
+          "App Windows",
+          "Find a window in this app"
+        ],
+        [
+          "Next Space",
+          "Switch desktops"
+        ],
+        [
+          "Arrow keys",
+          "Move the insertion point"
+        ]
+      ],
+      "action": "Learn the shortcuts"
+    },
+    {
+      "label": "Write",
+      "body": "Dictate a reply with the iPhone keyboard or Scribe. Read it back on the Duo before inserting it into the field you selected on your Mac.",
+      "shortcuts": [
+        [
+          "Done",
+          "Review your text"
+        ],
+        [
+          "Insert",
+          "Send the text to your Mac"
+        ],
+        [
+          "Return",
+          "Press separately"
+        ],
+        [
+          "Switch Mac",
+          "Keep a draft for each Mac"
+        ]
+      ],
+      "action": "Learn about dictation"
+    }
+  ],
+  "wideTitle": [
+    "Turn sideways.",
+    "Go full screen."
+  ],
+  "wideText": [
+    "Give the whole display to your Mac. Slide to move the pointer, tap a link or pinch to read the fine print.",
+    "Choose one window to keep a document in focus, or switch displays to see the rest of your desk."
+  ],
+  "display": "Choose a display",
+  "shortlist": [
+    "Check a job running at your desk.",
+    "Know what happens when your Mac sleeps.",
+    "Reach your Mac from another network."
+  ],
+  "all": "All guides",
+  "browse": "Browse all {count} Tilt guides.",
+  "readGuide": "Read the guide",
+  "faq": [
+    [
+      "What do I need to use Tilt?",
+      "Tilt is coming to iPhone Duo with iOS 27.1 or later and Macs running macOS 15 or later. The Mac needs to be awake, unlocked and sharing. Start with both devices on the same local network."
+    ],
+    [
+      "How do I connect my Mac?",
+      "In Tilt Mac, allow screen recording and choose Pair a device. Scan the invitation with your Duo, then compare the six digits on both screens. Approve only if they match. Each device starts in view-only mode. To click and type, enable Accessibility and Allow remote control on your Mac."
+    ],
+    [
+      "Can I use Tilt away from home?",
+      "Yes, with your own Tailscale network. Pair locally first, add the Mac’s Tailscale address and test it from your phone on mobile data. Tilt requires no NanthAi account or public port forwarding."
+    ],
+    [
+      "Can I see a single window or a second display?",
+      "Choose a display in Mirror, or allow window sharing on your Mac and pick one window. The window selection crops the picture. Keyboard shortcuts and audio can still reach across apps. Choose Low bandwidth, Balanced or Sharp to suit your connection."
+    ],
+    [
+      "What happens when I open the Duo flat?",
+      "In portrait, the controls stay below your Mac. Turn sideways for a full-screen desktop. Slide your finger to move the pointer, pinch to zoom or tap a text field to start typing. The camera button copies the Mac picture to the Duo clipboard."
+    ],
+    [
+      "Can I hear my Mac?",
+      "Sound starts muted. Allow audio in Tilt Mac and tap the speaker on the Duo to listen. Audio can include other apps and your Mac’s speakers stay on. The Duo microphone is available for dictation, not as an audio input for your Mac."
+    ],
+    [
+      "Can Tilt wake or unlock my Mac?",
+      "Tilt can wake a dark display while the Mac is awake and unlocked. It cannot wake a sleeping computer or sign in for you. Closing the setup window keeps Tilt running in the menu bar. Quitting Tilt ends sharing."
+    ],
+    [
+      "Can I connect to more than one Mac?",
+      "Pair each Mac once, then switch computers from the name above the picture. The Duo shows one Mac at a time. We’re also developing Mac-to-Mac access."
+    ],
+    [
+      "Who can connect?",
+      "Only devices you approve can connect while sharing is on. The stream is encrypted between devices. Turn on Lock Tilt to require device authentication on the Duo, or revoke a pairing from the Mac."
+    ]
+  ],
+  "guidesTitle": "Tilt guides for iPhone Duo and Mac · NanthAi",
+  "guidesDesc": "Pair your Mac, connect over Tailscale and learn how to control a Mac mini, MacBook or iMac from iPhone Duo.",
+  "preview": "Tilt · Coming soon",
+  "categories": [
+    "Getting started",
+    "Controls",
+    "Remote access",
+    "Troubleshooting"
+  ],
+  "captions": {
+    "macs": "Choose a saved Mac or open Remote access to set up Tailscale.",
+    "wide": "In landscape, the Mac fills the Duo. The toolbar stays within reach.",
+    "pad": "Slide to move the pointer. Tap to click at its current position.",
+    "write": "Review your draft on the Duo before you insert it on your Mac."
+  },
+  "previewLabel": "Tilt preview",
+  "updated": "Updated 13 December 2026",
+  "related": "Related guides",
+  "privacy": {
+    "description": "How Tilt handles your Mac screen, keyboard input, audio and pairing information.",
+    "preview": "Preview · December 2026",
+    "title": "Privacy in Tilt",
+    "intro": "Your Mac sends its picture and optional audio to the device you paired. NanthAi doesn’t operate a relay or store your sessions.",
+    "sections": [
+      [
+        "Pairing and access",
+        "Tilt stores pairing credentials in each device’s Keychain. The Mac advertises its availability locally while sharing. Pairing starts in view-only mode. You decide which device can control your Mac and can remove a pairing at any time. Lock Tilt adds an authentication check on the Duo."
+      ],
+      [
+        "Screen, sound and input",
+        "Allowing window selection shares a list of window titles. Selecting a window limits the picture only. Keyboard shortcuts can affect other apps. Audio can include sounds from across the Mac. The screenshot button puts a copy of the current picture on your Duo clipboard.",
+        "Drafts stay in memory on the Duo while Tilt runs. Insert sends text to the Mac. Direct typing sends keystrokes as you type. Your chosen keyboard or dictation service can process what you enter under its own privacy policy."
+      ],
+      [
+        "Networks and this website",
+        "If you choose Tailscale, its network and relay policies apply. Tilt requires no NanthAi account. Cloudflare hosts this website and processes requests including IP addresses to serve the pages. We use no advertising cookies or analytics scripts here."
+      ]
+    ],
+    "questions": "Questions?",
+    "contact": "Contact NanthAi"
+  },
+  "missing": "Page not found",
+  "back": "Return to Tilt",
+  "limits": "The Mac must be awake and unlocked. Mac-to-Mac control is in development.",
+  "pages": "Pages"
+}

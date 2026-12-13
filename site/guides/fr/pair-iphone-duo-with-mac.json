@@ -1,0 +1,44 @@
+{
+  "title": "Jumeler l’iPhone Duo à un Mac dans Tilt",
+  "description": "Connectez l’iPhone Duo au Mac sur le même réseau, comparez les codes et essayez un premier clic dans un document vierge.",
+  "intro": "Gardez les deux appareils devant vous. Ouvrez Tilt sur l’iPhone Duo et Tilt Mac sur l’ordinateur à afficher. Toute la première connexion peut se faire sur votre réseau local.",
+  "sections": [
+    {
+      "heading": "Préparer le Mac",
+      "body": [
+        "Tilt Mac doit pouvoir afficher l’écran. Cela suffit pour suivre une tâche. Pour cliquer ou écrire, activez aussi Accessibilité et le contrôle à distance dans Tilt Mac."
+      ],
+      "steps": [
+        "Connectez les appareils au même réseau local et autorisez l’accès au réseau local sur demande. Gardez le Mac actif et déverrouillé.",
+        "Dans Tilt Mac, choisissez Autoriser à côté d’Enregistrement de l’écran. Activez Tilt Mac dans la rubrique d’enregistrement de l’écran de Réglages Système → Confidentialité et sécurité.",
+        "Pour le clavier et le pointeur, activez aussi Tilt Mac dans Accessibilité. Si l’app manque, ajoutez-la avec le bouton plus.",
+        "Rouvrez Tilt Mac si macOS le demande et choisissez Vérifier l’accès. Si la fenêtre est fermée, cliquez sur Tilt dans la barre des menus puis sur Partager ce Mac (Afficher Tilt dans les anciennes versions)."
+      ]
+    },
+    {
+      "heading": "Scanner l’invitation et vérifier les six chiffres",
+      "body": [
+        "Le code QR carré lance le jumelage. Les six chiffres qui suivent servent à la comparaison. Inutile de les saisir sur le téléphone."
+      ],
+      "steps": [
+        "Choisissez Jumeler un appareil (anciennement Jumeler le Duo). Si le Mac connaît déjà un appareil, démarrez le partage, déconnectez la session active et choisissez Jumeler un autre appareil. L’invitation dure deux minutes.",
+        "Dépliez le Duo. Dans Tilt, choisissez J’ai un code de jumelage puis Ouvrir la caméra. Si vous avez suivi Configurer mon Mac, touchez plutôt Je vois le code puis Ouvrir la caméra.",
+        "Scannez le code QR, vérifiez le nom du Mac et touchez Jumeler. Gardez Tilt ouvert sur le Duo.",
+        "Comparez les écrans. Si les six chiffres concordent, donnez éventuellement un surnom au Duo et approuvez l’appareil sur le Mac. Sinon, refusez la demande et créez une nouvelle invitation."
+      ]
+    },
+    {
+      "heading": "Essayer un clic avant de terminer",
+      "body": [
+        "Une fois le bureau affiché, ouvrez un document TextEdit vierge sur le Mac. Si le Duo indique Affichage seul, activez Autoriser le contrôle à distance pour cet appareil dans Tilt Mac et touchez Vérifier à nouveau sur le Duo.",
+        "Glissez un doigt sur Trackpad jusqu’au document. Touchez une fois, choisissez Clavier et tapez quelques lettres. Si elles apparaissent sur le Mac, la connexion est vérifiée. La prochaine fois, sélectionnez l’ordinateur dans Vos Mac."
+      ]
+    },
+    {
+      "heading": "Si la caméra est indisponible",
+      "body": [
+        "Si l’invitation est déjà dans le presse-papiers du Duo, choisissez Coller sur l’écran de jumelage. Copier l’invitation sur le Mac garde la copie sur le Mac. Le presse-papiers universel ne la transmet pas. Évitez les messages et les captures du code. Si l’invitation expire, annulez le jumelage sur le Mac et recommencez."
+      ]
+    }
+  ]
+}

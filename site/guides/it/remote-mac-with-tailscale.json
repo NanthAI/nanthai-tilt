@@ -1,0 +1,44 @@
+{
+  "title": "Raggiungi il Mac da iPhone Duo tramite Tailscale",
+  "description": "Configura Tilt sulla tua rete Tailscale, aggiungi l’indirizzo del Mac se serve e verifica immagine e tastiera sulla rete cellulare.",
+  "intro": "Prova l’accesso remoto restando accanto al Mac. Esegui prima l’abbinamento locale, poi prova con la rete cellulare del Duo. Potrai correggere subito indirizzi e permessi mancanti.",
+  "sections": [
+    {
+      "heading": "Verifica che Tilt possa raggiungere il Mac",
+      "body": [
+        "Collega Duo e Mac alla stessa rete Tailscale. Lascia il Mac attivo e sbloccato con Tilt Mac in condivisione. Sul Duo tocca Accesso remoto in I tuoi Mac. Se trovi già Prova tramite Tailscale, passa alla sezione successiva."
+      ],
+      "steps": [
+        "Trova l’indirizzo IPv4 Tailscale del Mac o il nome DNS completo che termina in .ts.net. Inserisci sul telefono i dati del Mac.",
+        "In I tuoi Mac tocca i tre puntini accanto al computer e scegli Aggiungi indirizzo di rete.",
+        "Inserisci solo l’indirizzo senza prefisso URL, porta o percorso. Tocca Salva per aggiungere il collegamento all’abbinamento esistente."
+      ]
+    },
+    {
+      "heading": "Prova una sessione tramite rete cellulare",
+      "body": [
+        "Apri un documento vuoto in TextEdit sul Mac. Per scrivere a distanza verifica Accessibilità per Tilt Mac e Consenti controllo remoto per Duo."
+      ],
+      "steps": [
+        "Disattiva il Wi-Fi sul Duo. Verifica che dati cellulare e Tailscale siano connessi.",
+        "In I tuoi Mac apri il menu del Mac e scegli Prova tramite Tailscale. Attendi la scrivania.",
+        "Fai clic nel documento e scrivi una frase breve e riconoscibile. Tocca Conferma solo quando la vedi sul Mac.",
+        "Disconnettiti e cerca la conferma dell’input accanto al Mac. Ripeti per ogni Mac necessario e riattiva il Wi-Fi."
+      ]
+    },
+    {
+      "heading": "Interpreta il risultato",
+      "body": [
+        "Immagine ricevuta indica che Tilt ha ricevuto un fotogramma dal Mac. Per guardare basta questo. Se chiede di confermare la digitazione, Tilt ha inviato il testo e attende la tua verifica. Il risultato vale finché Tilt rimane aperto.",
+        "La prova usa solo nomi e indirizzi Tailscale salvati. Non identifica la rete sottostante. Per verificare la rete cellulare è importante disattivare il Wi-Fi."
+      ]
+    },
+    {
+      "heading": "Se funziona solo a casa",
+      "body": [
+        "Verifica che il Mac sia sbloccato e condiviso. In Tilt Mac controlla in Rete e abbinamento la porta accanto al Duo e se il Mac la segnala occupata. Il rilevamento locale può funzionare anche se la porta salvata non è disponibile.",
+        "Se indirizzo e porta sono corretti, verifica le regole Tailscale e il firewall del Mac. Una prova riuscita non garantisce accesso dopo il blocco o lo stop."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Ein Mac-Bildschirmfoto mit Tilt aufs iPhone Duo kopieren",
+  "description": "Halte einen Bildschirm oder ein Fenster fest, füge das Bild in Notizen ein und kehre zur Sitzung zurück. Tilt lässt Tastatur und Symbolleiste weg.",
+  "intro": "Du möchtest eine Fehlermeldung oder ein Diagramm behalten? Tippe in der Symbolleiste der Sitzung auf die Kamera. Sie kopiert das aktuelle Mac-Bild zum Einsetzen in eine andere App in die Zwischenablage des Duo.",
+  "sections": [
+    {
+      "heading": "Den Bildausschnitt wählen",
+      "body": [
+        "Die Kamera erfasst den gesamten gewählten Bildschirm oder das Fenster, auch außerhalb des Zoomausschnitts. Bedienelemente, Tastatur und lokaler Entwurf bleiben außen vor. Prüfe den Inhalt vorher mit „Anpassen“."
+      ],
+      "steps": [
+        "Öffne „Bildschirm oder Fenster“ in der Symbolleiste. Wähle unter „Spiegeln“ einen Bildschirm oder unter „Fenster“ ein einzelnes Fenster ohne den übrigen Schreibtisch.",
+        "Hole das Fenster zuerst nach vorn. Ist die Liste leer, aktiviere in Tilt Mac „Fenstertitel teilen und Fensterauswahl erlauben“.",
+        "Warte auf ein stabiles Bild und prüfe es auf private Angaben, besonders in Mitteilungen und anderen Fenstern auf einem gespiegelten Bildschirm."
+      ]
+    },
+    {
+      "heading": "In Notizen einsetzen",
+      "body": [
+        "Das Bild ersetzt den Inhalt der Zwischenablage auf dem Duo und bleibt auf dem Telefon. Es erscheint weder in Fotos noch über die allgemeine Zwischenablage auf dem Mac."
+      ],
+      "steps": [
+        "Tippe auf die Kamera über dem Mac-Bild. Ein Häkchen bestätigt kurz die Kopie.",
+        "Wechsle zu Notizen, öffne eine Notiz, tippe an die gewünschte Stelle und wähle „Einsetzen“.",
+        "Kehre innerhalb von fünf Minuten mit offenem Duo zu Tilt zurück. Entsperre Tilt bei Bedarf. Die App versucht, denselben Mac und dieselbe Quelle erneut zu öffnen. Ist das Fenster geschlossen, wähle eine andere Quelle."
+      ]
+    },
+    {
+      "heading": "Kleine Schrift besser lesen",
+      "body": [
+        "Tilt kopiert das Bild in der aktuellen Übertragungsauflösung. Zoomen fügt keine Pixel hinzu. Wähle das Fenster einzeln und unter „Darstellung → Videoqualität“ die Option „Scharf“. Warte vor dem erneuten Kopieren auf das aktualisierte Bild."
+      ]
+    }
+  ]
+}

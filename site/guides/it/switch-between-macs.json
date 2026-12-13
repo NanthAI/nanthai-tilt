@@ -1,0 +1,39 @@
+{
+  "title": "Passa da Mac mini a MacBook su iPhone Duo",
+  "description": "Abbina più Mac a Duo, cambia computer durante una sessione e mantieni separati schermi, preferenze della tastiera e bozze.",
+  "intro": "Controlla un lavoro sul mini, passa al documento sul MacBook e torna al mini senza scansionare un altro QR. Abbina ogni computer una volta. Tilt mostra un Mac alla volta in diretta.",
+  "sections": [
+    {
+      "heading": "Aggiungi il secondo computer",
+      "body": [
+        "Inizia dal Mac da aggiungere. Se i nomi sono simili, controlla quello mostrato in Tilt Mac prima di approvare."
+      ],
+      "steps": [
+        "Apri Tilt Mac sul secondo computer. Verifica la registrazione schermo e scegli Abbina dispositivo. Se ne ha già uno autorizzato, attiva la condivisione, disconnetti la sessione e scegli Abbina un altro dispositivo.",
+        "Con Duo aperto disconnettiti dal primo Mac per tornare a I tuoi Mac. Tocca Abbina un altro Mac.",
+        "Tocca Vedo il codice e poi Apri fotocamera. Scansiona l’invito del secondo Mac, verifica il nome e tocca Abbina.",
+        "Confronta le sei cifre sul Duo e sul secondo Mac. Approva sul Mac solo se coincidono. Per scrivere e fare clic abilita Consenti controllo remoto per Duo."
+      ]
+    },
+    {
+      "heading": "Cambia senza tornare all’elenco",
+      "body": [
+        "Tocca il nome del Mac sopra l’immagine. In Cambia Mac un segno di spunta indica il computer attivo. Scegli l’altro nome. Tilt chiude la prima sessione quando avvia la nuova.",
+        "Aspetta l’immagine e ricontrolla il nome prima di scrivere. Il primo Mac può continuare il lavoro mentre usi il secondo. Se il collegamento non riesce, riseleziona il primo in I tuoi Mac."
+      ]
+    },
+    {
+      "heading": "Cosa ritrovi al ritorno",
+      "body": [
+        "Tilt ricorda monitor, zoom, qualità video e pannello per ciascun Mac. Puoi usare Nitida sul mini per leggere i registri e Banda ridotta sul MacBook. Al cambio l’audio parte disattivato.",
+        "Ogni bozza resta associata al proprio Mac mentre Tilt è in esecuzione. Tornando al Mac apri Scrivi per ritrovarla. Salva altrove il testo importante prima di uscire o dimenticare l’abbinamento."
+      ]
+    },
+    {
+      "heading": "Prova ogni Mac senza Wi-Fi",
+      "body": [
+        "In I tuoi Mac, Nelle vicinanze indica un Mac rilevato in locale e Abbinato indica un abbinamento salvato. Nessuno dei due verifica l’accesso cellulare. Scegli Prova tramite Tailscale nel menu di ogni Mac per verificare separatamente i collegamenti."
+      ]
+    }
+  ]
+}

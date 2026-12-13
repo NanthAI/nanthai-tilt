@@ -1,0 +1,39 @@
+{
+  "title": "Utiliser l’iPhone Duo comme trackpad du Mac avec Tilt",
+  "description": "Découvrez où porte un toucher, comment déplacer une fenêtre ou faire un clic droit et où trouver Mission Control et les Spaces.",
+  "intro": "Avant le jumelage, essayez le trackpad sur l’écran d’accueil de Tilt. Si un Mac est déjà enregistré, touchez le point d’interrogation dans Vos Mac. Le pointeur d’essai reste sur le téléphone, sans clic sur votre bureau.",
+  "sections": [
+    {
+      "heading": "Choisir une position confortable",
+      "body": [
+        "Posez le Duo avec la pliure horizontale. Le Mac apparaît en haut et le trackpad en bas. Cette disposition reste en portrait une fois le Duo ouvert à plat. Tournez-le pour agrandir le bureau. Le bouton du clavier rappelle les commandes.",
+        "Duo fermé, vous pouvez choisir un Mac pour plus tard. Ouvrez le Duo pour vous connecter."
+      ]
+    },
+    {
+      "heading": "Cliquer sur un petit lien sans le masquer",
+      "body": [
+        "Dans Trackpad, glissez un doigt pour déplacer le pointeur du Mac et touchez n’importe où pour cliquer à son emplacement. En plein écran, l’image elle-même sert de trackpad."
+      ],
+      "steps": [
+        "En plein écran, glissez un doigt pour placer le pointeur sur le lien.",
+        "Levez le doigt et touchez immédiatement l’image où vous voulez. Le premier toucher dans les 450 millisecondes clique à l’emplacement du pointeur.",
+        "Pour cliquer directement ailleurs, attendez une demi-seconde et touchez l’endroit voulu sur l’image."
+      ]
+    },
+    {
+      "heading": "Faire glisser, défiler et cliquer droit",
+      "body": [
+        "Placez le pointeur sur la barre de titre de la fenêtre. Posez un doigt sur le trackpad environ une demi-seconde, glissez et relevez le doigt pour relâcher. Vous pouvez aussi toucher Glisser, déplacer le pointeur puis lever le doigt.",
+        "Glissez deux doigts ensemble pour faire défiler verticalement ou horizontalement. Touchez à deux doigts pour un clic droit au niveau du pointeur. Pincez ou écartez les doigts pour zoomer sur le Duo. Déplacez-les ensemble pour recadrer et choisissez Ajuster pour revenir à la vue initiale."
+      ]
+    },
+    {
+      "heading": "Ouvrir Mission Control ou changer de Space",
+      "body": [
+        "Tilt ignore les gestes à trois doigts ou plus. Sélectionnez un écran sous Recopie pour voir le bureau changer. Dans Touches ou Options d’affichage, choisissez Mission Control, Fenêtres de l’app, Space précédent ou Space suivant.",
+        "Ces boutons combinent Contrôle et les flèches du Mac. Si Space suivant ne fonctionne pas, vérifiez qu’un autre Space existe dans cette direction et que le raccourci par défaut est actif. Pour débloquer une touche ou un déplacement, choisissez Options d’affichage → Réinitialiser la saisie."
+      ]
+    }
+  ]
+}

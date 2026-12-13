@@ -1,0 +1,38 @@
+{
+  "title": "Mac-Ton mit Tilt auf dem iPhone Duo hören",
+  "description": "Höre eine vorgelesene Antwort oder ein Video vom Mac, steuere die Wiedergabe auf dem Duo und wechsle zwischen Zuhören und Diktieren.",
+  "intro": "Liest eine Mac-App eine Antwort vor, kannst du sie auf dem Duo hören. Anfangs ist der Ton aus. Der Mac erlaubt die Übertragung und du bestimmst am Telefon, wann du zuhörst.",
+  "sections": [
+    {
+      "heading": "Ton vom Mac einschalten",
+      "body": [
+        "Teste einen kurzen, wiederholbaren Clip. Die Mac-Lautsprecher bleiben unverändert. Nutze in der Nähe des Mac Kopfhörer am Duo, um die Quellen zu unterscheiden."
+      ],
+      "steps": [
+        "Klicke in der Mac-Menüleiste auf Tilt, wähle „Diesen Mac teilen“ und aktiviere „Audioanfragen erlauben“. Ältere Versionen nennen dabei das Duo.",
+        "Verbinde das Duo mit dem Mac und warte aufs Bild. Tippe auf den durchgestrichenen Lautsprecher in der Symbolleiste.",
+        "Lies den Hinweis und tippe auf „Anhören“. Spiele den Clip auf dem Mac ab.",
+        "Tippe erneut auf den Lautsprecher, um das Duo stummzuschalten."
+      ]
+    },
+    {
+      "heading": "Andere Tonquellen prüfen",
+      "body": [
+        "Ein einzelnes Fenster begrenzt das Bild. Andere Mac-Apps bleiben hörbar. Pausiere andere Medien, wenn du nur eine Antwort hören willst. Deaktiviere die Audiooption in Tilt Mac, um neue Anfragen zu verhindern."
+      ]
+    },
+    {
+      "heading": "Deine Antwort diktieren",
+      "body": [
+        "Tilt macht das Duo nicht zum Mikrofon für Mac-Apps. Um einem Agenten per Text zu antworten, klicke ins Eingabefeld, wähle „Schreiben“, tippe auf den Entwurf und starte das Diktat auf der Telefontastatur.",
+        "Ein geöffneter Entwurf schaltet die Mac-Wiedergabe stumm. Tippe nach dem Prüfen und Einsetzen erneut auf den Lautsprecher und „Anhören“ für die nächste Antwort."
+      ]
+    },
+    {
+      "heading": "Wenn der Ton ausbleibt",
+      "body": [
+        "Prüfe das Symbol nach einem Wechsel von Mac oder Bildschirm, der Rückkehr zu Tilt oder dem Abziehen von Kopfhörern. Der Ton kann dann aus sein. Bleibt der Lautsprecher nach „Anhören“ durchgestrichen, prüfe die Erlaubnis auf diesem Mac und versuche es bei laufendem Clip erneut."
+      ]
+    }
+  ]
+}

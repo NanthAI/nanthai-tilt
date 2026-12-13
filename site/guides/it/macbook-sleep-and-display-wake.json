@@ -1,0 +1,36 @@
+{
+  "title": "Puoi riattivare MacBook da iPhone Duo?",
+  "description": "Scopri quando puoi riaccendere lo schermo con Tilt, cosa succede chiudendo MacBook e come provare la configurazione alla scrivania.",
+  "intro": "Tilt può chiedere a un MacBook attivo e sbloccato di riaccendere lo schermo. Se il computer è in stop o bloccato, Duo non può riattivarlo né sbloccarlo. Lo schermo nero può indicare tutte queste situazioni.",
+  "sections": [
+    {
+      "heading": "Prova a riattivare solo lo schermo",
+      "body": [
+        "Fallo se riesci ancora a collegarti a Tilt Mac. Se MacBook è irraggiungibile, verifica prima alimentazione, blocco e rete."
+      ],
+      "steps": [
+        "Collegati a MacBook da I tuoi Mac. Il controllo remoto deve essere autorizzato per questo Duo.",
+        "Tocca Schermo o finestra in alto e scegli Riattiva schermo del Mac.",
+        "Aspetta un momento. Se l’immagine non torna, riapri il menu, tocca Aggiorna elenco e seleziona lo schermo in Duplica."
+      ]
+    },
+    {
+      "heading": "Prova il coperchio e il dock che usi davvero",
+      "body": [
+        "Chiudendo il coperchio possono cambiare gli schermi disponibili o MacBook può andare in stop. La prova a coperchio aperto non basta per il dock."
+      ],
+      "steps": [
+        "Accanto a MacBook collega alimentatore e monitor esterni previsti. Apri un documento vuoto in TextEdit.",
+        "Lascia il coperchio nella posizione prevista. Collegati dal Duo e cerca il documento su ogni schermo disponibile.",
+        "Attendi il solito intervallo di inattività che causa il problema. Ricollegati e prova a scrivere una frase. Se non riesci, verifica direttamente se MacBook è in stop, bloccato o ha cambiato schermo."
+      ]
+    },
+    {
+      "heading": "Mantieni la condivisione durante l’inattività",
+      "body": [
+        "L’opzione di Tilt Mac per mantenere il Mac attivo durante la condivisione chiede a macOS di impedire lo stop per inattività. Non modifica il comportamento del coperchio o il blocco schermo. Se MacBook è già in stop devi prima accedervi.",
+        "Conserva il blocco abituale. Prevedi un altro accesso dopo un riavvio, un blocco o lo stop."
+      ]
+    }
+  ]
+}

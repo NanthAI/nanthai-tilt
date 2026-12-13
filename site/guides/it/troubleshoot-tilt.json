@@ -1,0 +1,46 @@
+{
+  "title": "Tilt non si collega al Mac o non lo controlla da iPhone Duo",
+  "description": "Scopri perché il Mac non compare, l’invito è scaduto, l’immagine è ferma o clic e digitazione non funzionano più.",
+  "intro": "Riparti dall’ultima cosa riuscita. Se vedi già l’immagine in diretta, passa ai permessi o alla finestra attiva. Conserva l’abbinamento durante le verifiche.",
+  "sections": [
+    {
+      "heading": "Il Mac è abbinato ma non si collega",
+      "body": [
+        "Abbinato significa che Duo ricorda il Mac. Potrebbe essere in stop, bloccato o non più condiviso."
+      ],
+      "steps": [
+        "Sul Mac fai clic su Tilt nella barra dei menu e scegli Condividi questo Mac. Se manca l’icona, apri Tilt Mac. Verifica che sia attivo e sbloccato e scegli Avvia condivisione se serve. Disconnetti prima eventuali altri dispositivi autorizzati già collegati.",
+        "In locale verifica che i dispositivi siano sulla stessa rete e che Tilt abbia accesso a Rete locale. Se Duo offre la verifica del permesso, toccala per aprire Impostazioni.",
+        "Riprova il Mac salvato. Se funziona in locale ma non su rete cellulare, scegli Prova tramite Tailscale accanto al Mac e controlla l’indirizzo salvato."
+      ]
+    },
+    {
+      "heading": "Codice scaduto o abbinamento salvato da un solo lato",
+      "body": [
+        "L’invito dura due minuti. Sul Mac annulla la richiesta scaduta e creane una nuova. Lascia Tilt aperto sul Duo fino all’approvazione. Rifiuta se le sei cifre differiscono.",
+        "Se il salvataggio si è interrotto, controlla entrambi i dispositivi. Se si elencano a vicenda, prova prima a collegarti. Se uno solo ha salvato, elimina la voce incompleta accanto al Mac e ripeti l’abbinamento."
+      ]
+    },
+    {
+      "heading": "Vedi il Mac ma non puoi fare clic o scrivere",
+      "body": [
+        "Se Duo mostra Solo visualizzazione, in Tilt Mac abilita Consenti controllo remoto per questo dispositivo. In Impostazioni di Sistema → Privacy e sicurezza → Accessibilità attiva Tilt Mac. Verifica l’accesso sul Mac e ripeti la verifica sul Duo.",
+        "Se guardi una finestra torna a Duplica. Portala in primo piano e riselezionala. Se il puntatore è su un altro monitor, usa Trackpad per portarlo sullo schermo attuale prima del clic.",
+        "Se un tasto o un modificatore resta premuto, scegli Opzioni vista → Reimposta input. Prova un clic in un documento vuoto. Se la tastiera resta chiusa scegli Scrivi direttamente sul Mac."
+      ]
+    },
+    {
+      "heading": "Immagine assente o bloccata",
+      "body": [
+        "Se hai collegato un monitor o cambiato risoluzione, aggiorna gli schermi e riselezionane uno. Se la finestra è chiusa scegli uno schermo in Duplica. Alla prima configurazione verifica il permesso di registrazione e riapri Tilt Mac se richiesto.",
+        "Durante l’attesa del Mac l’input è sospeso. Aspetta che l’immagine risponda. Con una rete lenta prova Banda ridotta in Opzioni vista. Prima di ripetere un tasto verifica il campo attivo."
+      ]
+    },
+    {
+      "heading": "La sessione si è fermata cambiando app",
+      "body": [
+        "Torna a Tilt entro cinque minuti con Duo aperto. Se lo schermo o la finestra originale è disponibile Tilt proverà a ricollegarsi. Chiudere Duo annulla il ritorno automatico. Riaprilo e scegli di nuovo il Mac."
+      ]
+    }
+  ]
+}

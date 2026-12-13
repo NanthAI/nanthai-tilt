@@ -1,0 +1,38 @@
+{
+  "title": "Écouter le son du Mac sur l’iPhone Duo avec Tilt",
+  "description": "Écoutez une réponse lue à voix haute ou une vidéo sur le Mac, contrôlez la lecture sur le Duo et passez de l’écoute à la dictée.",
+  "intro": "Si une app du Mac lit une réponse, vous pouvez l’entendre sur le Duo. Le son est coupé au départ. Le Mac autorise l’audio et vous choisissez quand écouter sur le téléphone.",
+  "sections": [
+    {
+      "heading": "Activer le son du Mac",
+      "body": [
+        "Essayez un court extrait facile à rejouer. L’écoute sur le Duo laisse les haut-parleurs du Mac actifs. À proximité du Mac, utilisez des écouteurs sur le Duo pour distinguer les deux sources."
+      ],
+      "steps": [
+        "Dans la barre des menus du Mac, cliquez sur Tilt, choisissez Partager ce Mac et autorisez les appareils à demander l’audio. Les anciennes versions mentionnent le Duo.",
+        "Sur le Duo, connectez-vous au Mac et attendez l’image. Touchez le haut-parleur barré dans la barre d’outils.",
+        "Lisez l’avis et touchez Écouter. Lancez l’extrait sur le Mac.",
+        "Touchez de nouveau le haut-parleur pour couper le son sur le Duo."
+      ]
+    },
+    {
+      "heading": "Vérifier les autres sons",
+      "body": [
+        "Choisir une fenêtre recadre l’image. Les autres apps du Mac restent audibles. Suspendez les autres lectures pour isoler une réponse. Désactivez l’option audio dans Tilt Mac pour empêcher de nouvelles demandes."
+      ]
+    },
+    {
+      "heading": "Dicter votre réponse",
+      "body": [
+        "Le Duo ne sert pas de micro aux apps du Mac. Pour répondre à un agent par écrit, cliquez dans son champ, choisissez Écrire, touchez le brouillon et lancez la dictée sur le clavier du téléphone.",
+        "Ouvrir un brouillon coupe l’écoute du Mac. Après relecture et insertion, touchez le haut-parleur puis Écouter pour entendre la réponse suivante."
+      ]
+    },
+    {
+      "heading": "Si le son disparaît",
+      "body": [
+        "Vérifiez le haut-parleur après un changement de Mac ou d’écran, un retour à Tilt ou le débranchement d’écouteurs. L’écoute peut rester désactivée. Si le symbole reste barré après Écouter, vérifiez l’autorisation sur ce Mac et réessayez pendant la lecture."
+      ]
+    }
+  ]
+}

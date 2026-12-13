@@ -1,0 +1,38 @@
+{
+  "title": "Ascolta l’audio del Mac su iPhone Duo con Tilt",
+  "description": "Ascolta una risposta letta ad alta voce o un video del Mac, controlla la riproduzione sul Duo e passa dall’ascolto alla dettatura.",
+  "intro": "Se un’app del Mac legge una risposta, puoi ascoltarla sul Duo. All’inizio l’audio è disattivato. Il Mac autorizza l’audio e tu scegli quando ascoltare dal telefono.",
+  "sections": [
+    {
+      "heading": "Attiva l’audio del Mac",
+      "body": [
+        "Prova con un breve filmato che puoi ripetere. Gli altoparlanti del Mac non cambiano. Se sei vicino al computer, usa le cuffie sul Duo per distinguere i due dispositivi."
+      ],
+      "steps": [
+        "Sul Mac fai clic su Tilt nella barra dei menu, scegli Condividi questo Mac e consenti ai dispositivi di richiedere l’audio. Nelle versioni precedenti l’opzione si riferisce a Duo.",
+        "Sul Duo collegati al Mac e aspetta l’immagine. Tocca l’altoparlante barrato nella barra.",
+        "Leggi l’avviso e tocca Ascolta. Avvia il filmato sul Mac.",
+        "Tocca di nuovo l’altoparlante per disattivare l’audio sul Duo."
+      ]
+    },
+    {
+      "heading": "Controlla cos’altro si sente",
+      "body": [
+        "Selezionare una finestra ritaglia l’immagine. Potresti sentire anche altre app. Metti in pausa gli altri contenuti se vuoi solo la risposta di un’app. Per bloccare nuove richieste disattiva l’audio in Tilt Mac."
+      ]
+    },
+    {
+      "heading": "Detta la risposta",
+      "body": [
+        "Tilt non trasforma Duo in un microfono per le app del Mac. Per rispondere a un agente che accetta testo, fai clic nel campo, scegli Scrivi, tocca la bozza e avvia la dettatura sulla tastiera del telefono.",
+        "Aprire la bozza silenzia il Mac sul Duo. Dopo aver riletto e inserito il messaggio, tocca l’altoparlante e scegli di nuovo Ascolta."
+      ]
+    },
+    {
+      "heading": "Se non senti più nulla",
+      "body": [
+        "Controlla l’icona dopo aver cambiato Mac o schermo, essere tornato a Tilt o aver scollegato le cuffie. L’ascolto potrebbe essere disattivato. Se dopo Ascolta l’icona resta barrata, controlla il permesso audio sul Mac e riprova durante la riproduzione."
+      ]
+    }
+  ]
+}

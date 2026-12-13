@@ -1,0 +1,36 @@
+{
+  "title": "Lässt sich ein MacBook vom iPhone Duo aus wecken?",
+  "description": "Erfahre, wann Tilt den Bildschirm aktivieren kann, was beim Zuklappen passiert und wie du deinen Arbeitsplatz vorab testest.",
+  "intro": "Tilt kann den Bildschirm eines wachen, entsperrten MacBook wieder einschalten. Ist der Computer selbst im Ruhezustand oder gesperrt, kann das Duo ihn weder wecken noch entsperren. Ein dunkles Display kann all das bedeuten.",
+  "sections": [
+    {
+      "heading": "Nur den Bildschirm aktivieren",
+      "body": [
+        "Das funktioniert bei erreichbarem Tilt Mac. Ist das MacBook gar nicht erreichbar, prüfe zuerst Stromversorgung, Sperre und Netzwerk."
+      ],
+      "steps": [
+        "Verbinde dich unter „Deine Macs“ mit dem MacBook. Es muss diesem Duo die Fernsteuerung erlauben.",
+        "Tippe oben im Bild auf „Bildschirm oder Fenster“ und wähle „Mac-Bildschirm aktivieren“.",
+        "Warte kurz. Bleibt das Bild aus, öffne die Auswahl erneut, tippe auf „Liste aktualisieren“ und wähle den Bildschirm unter „Spiegeln“."
+      ]
+    },
+    {
+      "heading": "Deckelstellung und Dock testen",
+      "body": [
+        "Zuklappen kann die verfügbaren Bildschirme ändern oder das MacBook in den Ruhezustand versetzen. Ein Test mit offenem Deckel reicht für den Betrieb am Dock nicht aus."
+      ],
+      "steps": [
+        "Schließe am MacBook das Netzteil und alle vorgesehenen externen Monitore an. Öffne ein leeres TextEdit-Dokument.",
+        "Lass den Deckel in der vorgesehenen Position. Verbinde dich vom Duo aus und suche das Dokument auf allen verfügbaren Bildschirmen.",
+        "Lass das MacBook so lange unbenutzt, bis das Problem üblicherweise auftritt. Verbinde dich erneut und tippe einen kurzen Satz. Scheitert das, prüfe direkt am MacBook Ruhezustand, Sperre und Bildschirmwechsel."
+      ]
+    },
+    {
+      "heading": "Freigabe bei Inaktivität erhalten",
+      "body": [
+        "„Mac während der Freigabe wach halten“ bittet macOS, bei aktiver Freigabe den automatischen Ruhezustand wegen Inaktivität zu verhindern. Deckelverhalten und Bildschirmsperre bleiben gleich. Schläft das MacBook bereits, brauchst du zuerst Zugriff darauf.",
+        "Behalte deine üblichen Sperreinstellungen. Plane einen eigenen Zugangsweg nach Neustart, Sperre oder Ruhezustand ein."
+      ]
+    }
+  ]
+}

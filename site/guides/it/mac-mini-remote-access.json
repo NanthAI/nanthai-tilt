@@ -1,0 +1,40 @@
+{
+  "title": "Controlla Mac mini da iPhone Duo",
+  "description": "Controlla una compilazione, segui i progressi o rispondi a un avviso sul Mac mini da iPhone Duo. Prepara la scrivania e prova l’accesso senza Wi-Fi.",
+  "intro": "Immagina una compilazione in corso sul Mac mini in ufficio. Tilt mostra la scrivania dove l’hai avviata. Puoi controllare il risultato dal divano e intervenire usando Duo come tastiera e trackpad.",
+  "sections": [
+    {
+      "heading": "Prepara la scrivania",
+      "body": [
+        "Tilt richiede uno schermo acquisibile da macOS. Lascia collegato un monitor e verifica di vederlo in Tilt. Per un mini senza monitor Tilt non crea uno schermo virtuale."
+      ],
+      "steps": [
+        "Abbina Duo al mini alla scrivania. Apri l’app da controllare e lascia visibile l’avanzamento.",
+        "Sul mini fai clic su Tilt nella barra dei menu e scegli Condividi questo Mac. Se necessario seleziona Avvia condivisione.",
+        "Per guardare soltanto lascia disattivato Consenti controllo remoto. Per intervenire abilitalo per Duo e autorizza Tilt Mac in Accessibilità.",
+        "Per lavori lunghi valuta l’opzione che mantiene il Mac attivo durante la condivisione. Il blocco schermo resta invariato. Se il Mac si blocca, Tilt si disconnette e non può sbloccarlo."
+      ]
+    },
+    {
+      "heading": "Leggi una piccola finestra di avanzamento",
+      "body": [
+        "In I tuoi Mac tocca il mini. Ruota il telefono aperto per ampliare la vista. Se usi più monitor, tocca Schermo o finestra e scegli lo schermo interessato in Duplica.",
+        "Allarga due dita sul testo e spostale insieme per mantenerlo in vista. Lo zoom cambia solo sul Duo. Le finestre del Mac restano al loro posto."
+      ]
+    },
+    {
+      "heading": "Intervieni se il lavoro lo richiede",
+      "body": [
+        "Se l’avanzamento sembra fermo, tocca Adatta o scegli Adatta allo schermo in Opzioni vista. Potrebbe esserci un avviso fuori dall’area ingrandita. Controlla anche l’altro monitor.",
+        "Torna in verticale per avere i comandi sotto l’immagine. Con Trackpad punta l’avviso, tocca una volta e verifica l’effetto prima di ripetere. Una finestra di un’altra app potrebbe apparire solo in Duplica."
+      ]
+    },
+    {
+      "heading": "Verifica l’accesso fuori casa",
+      "body": [
+        "Il Wi-Fi domestico verifica solo la rete locale. Collega entrambi i dispositivi alla tua rete Tailscale, disattiva il Wi-Fi sul Duo e scegli Prova tramite Tailscale accanto al mini in I tuoi Mac. Se vuoi intervenire, prova anche a scrivere in un documento vuoto.",
+        "Prevedi un accesso alternativo se il mini è indispensabile. Dopo un riavvio qualcuno deve accedere. In Condividi questo Mac attiva l’apertura di Tilt al login e, dopo l’abbinamento, l’avvio automatico della condivisione all’apertura. Chiudere la finestra lascia attiva la condivisione. Esci da Tilt nella barra dei menu la interrompe."
+      ]
+    }
+  ]
+}

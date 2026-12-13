@@ -1,0 +1,44 @@
+{
+  "title": "Abbina iPhone Duo al Mac in Tilt",
+  "description": "Collega iPhone Duo e Mac sulla stessa rete, confronta i codici e prova il primo clic in un documento vuoto.",
+  "intro": "Tieni entrambi i dispositivi davanti a te. Apri Tilt su iPhone Duo e Tilt Mac sul computer che vuoi vedere. Puoi eseguire tutto il primo collegamento sulla rete locale.",
+  "sections": [
+    {
+      "heading": "Prepara il Mac",
+      "body": [
+        "Tilt Mac richiede il permesso di mostrare lo schermo. Per seguire un’attività basta questo. Per fare clic o scrivere servono anche Accessibilità e il controllo remoto in Tilt Mac."
+      ],
+      "steps": [
+        "Collega i dispositivi alla stessa rete locale e consenti l’accesso a Rete locale quando richiesto. Mantieni il Mac attivo e sbloccato.",
+        "In Tilt Mac scegli Consenti accanto a Registrazione schermo. Abilita Tilt Mac nella sezione di registrazione dello schermo in Impostazioni di Sistema → Privacy e sicurezza.",
+        "Per tastiera e puntatore abilita Tilt Mac anche in Accessibilità. Se manca usa il pulsante più per aggiungerlo.",
+        "Riapri Tilt Mac se macOS lo chiede e verifica l’accesso. Se hai chiuso la finestra, fai clic su Tilt nella barra dei menu e scegli Condividi questo Mac (Mostra Tilt nelle versioni precedenti)."
+      ]
+    },
+    {
+      "heading": "Scansiona l’invito e confronta le sei cifre",
+      "body": [
+        "Il codice QR quadrato avvia l’abbinamento. Le sei cifre successive servono al confronto. Non devi digitarle sul telefono."
+      ],
+      "steps": [
+        "Scegli Abbina dispositivo (prima Abbina Duo). Se il Mac ha già un dispositivo autorizzato, avvia la condivisione, disconnetti la sessione attiva e scegli Abbina un altro dispositivo. L’invito dura due minuti.",
+        "Apri Duo. In Tilt scegli Ho un codice di abbinamento e poi Apri fotocamera. Se hai seguito Configura il mio Mac, scegli invece Vedo il codice e poi Apri fotocamera.",
+        "Scansiona il QR, controlla il nome del Mac e tocca Abbina. Lascia Tilt aperto sul Duo.",
+        "Confronta gli schermi. Se tutte le cifre coincidono, assegna un soprannome facoltativo al Duo e approva il dispositivo sul Mac. Altrimenti rifiuta la richiesta e genera un nuovo invito."
+      ]
+    },
+    {
+      "heading": "Prova un clic prima di finire",
+      "body": [
+        "Quando vedi la scrivania, apri un documento vuoto in TextEdit sul Mac. Se sul Duo compare Solo visualizzazione, abilita Consenti controllo remoto per quel dispositivo in Tilt Mac e ripeti la verifica sul Duo.",
+        "Scorri con un dito su Trackpad fino al documento. Tocca una volta, scegli Tastiera e scrivi qualche lettera. Se appare sul Mac, il collegamento è verificato. La prossima volta scegli il computer in I tuoi Mac."
+      ]
+    },
+    {
+      "heading": "Se la fotocamera non è disponibile",
+      "body": [
+        "Se l’invito è già negli appunti del Duo, scegli Incolla nella schermata di abbinamento. Copia invito sul Mac mantiene l’invito solo negli appunti del Mac e Appunti condivisi non lo trasferisce. Evita messaggi e istantanee del codice. Se scade, annulla l’abbinamento sul Mac e ricomincia."
+      ]
+    }
+  ]
+}

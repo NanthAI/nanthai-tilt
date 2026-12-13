@@ -1,0 +1,41 @@
+{
+  "title": "Changer d’écran sur un iMac ou un Mac Studio depuis l’iPhone Duo",
+  "description": "Retrouvez une fenêtre sur un deuxième écran, lisez les petits caractères et changez d’onglet Safari sans réorganiser le bureau du Mac.",
+  "intro": "Sur un iMac avec écran externe ou un Mac Studio à deux écrans, une boîte de dialogue peut s’ouvrir sur un autre écran que l’app. Tilt affiche un écran à la fois ou une seule fenêtre.",
+  "sections": [
+    {
+      "heading": "Trouver le bon écran",
+      "body": [
+        "Tilt distingue l’écran principal des autres, appelés Écran 2, Écran 3, etc. Regardez le contenu de chacun pour retrouver son numéro."
+      ],
+      "steps": [
+        "Touchez l’icône d’écran en haut de l’image pour ouvrir Écran ou fenêtre.",
+        "Sous Recopie, choisissez Écran principal. Si la fenêtre est sur l’autre écran, rouvrez la liste et choisissez Écran 2.",
+        "Après un débranchement ou un changement de résolution, touchez Actualiser la liste et sélectionnez de nouveau l’écran disponible."
+      ]
+    },
+    {
+      "heading": "Afficher une fenêtre en grand",
+      "body": [
+        "C’est utile pour un petit éditeur dans un coin du bureau. Seule la vue sur le Duo change. Les raccourcis peuvent agir sur d’autres apps et vous pouvez encore en entendre le son."
+      ],
+      "steps": [
+        "Dans Tilt Mac, autorisez le partage des titres et la sélection des fenêtres. Les noms des fenêtres disponibles seront visibles sur l’appareil connecté.",
+        "Dans Recopie, placez la fenêtre au premier plan. Ouvrez Écran ou fenêtre et sélectionnez-la sous Fenêtres.",
+        "Si une boîte de dialogue s’ouvre séparément ou que la fenêtre ne répond plus, revenez à Recopie pour vérifier le premier plan. Remettez la fenêtre initiale devant avant de la sélectionner."
+      ]
+    },
+    {
+      "heading": "Retrouver un onglet Safari absent de la liste",
+      "body": [
+        "La liste montre les fenêtres visibles du Mac. Une fenêtre Safari peut réunir plusieurs onglets. Avec Safari au premier plan, ouvrez Touches, touchez Contrôle (⌃) puis Tab pour avancer. Pour revenir en arrière, touchez Contrôle, Maj (⇧) puis Tab."
+      ]
+    },
+    {
+      "heading": "Lire les détails sans déplacer les fenêtres",
+      "body": [
+        "Écartez deux doigts sur le texte pour zoomer localement. Si la connexion est bonne, essayez Nette dans Options d’affichage → Qualité vidéo. Touchez Ajuster pour tout revoir. Avant d’écrire, repérez le point d’insertion, surtout si un champ est ouvert sur un autre écran."
+      ]
+    }
+  ]
+}

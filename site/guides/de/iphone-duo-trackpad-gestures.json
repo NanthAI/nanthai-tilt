@@ -1,0 +1,39 @@
+{
+  "title": "Das iPhone Duo mit Tilt als Mac-Trackpad nutzen",
+  "description": "Erfahre, wo ein Tipp klickt, wie du Fenster ziehst und rechtsklickst und wo du Mission Control und Spaces findest.",
+  "intro": "Teste vor dem Koppeln das Übungsfeld auf dem Startbildschirm von Tilt. Ist schon ein Mac gespeichert, tippe unter „Deine Macs“ aufs Fragezeichen. Der Übungszeiger bleibt auf dem Telefon, sodass du nichts auf dem Schreibtisch anklickst.",
+  "sections": [
+    {
+      "heading": "Eine bequeme Haltung wählen",
+      "body": [
+        "Stelle das Duo mit waagerechtem Scharnier auf. Oben erscheint der Mac, unten das Trackpad. Ganz geöffnet im Hochformat bleibt es dabei. Drehe das offene Duo für mehr Platz ins Querformat. Die Tastaturtaste holt die Bedienelemente zurück.",
+        "Bei geschlossenem Duo kannst du einen Mac für später auswählen. Öffne das Duo zum Verbinden."
+      ]
+    },
+    {
+      "heading": "Kleine Links anklicken, ohne sie zu verdecken",
+      "body": [
+        "Bewege unter „Trackpad“ mit einem Finger den Zeiger und tippe irgendwo auf das Feld, um an seiner Position zu klicken. Im Vollbild dient das Bild selbst als Trackpad."
+      ],
+      "steps": [
+        "Streiche im Vollbild mit einem Finger, bis der Zeiger auf dem Link liegt.",
+        "Hebe den Finger und tippe sofort irgendwo ins Bild. Der erste Tipp innerhalb von 450 Millisekunden klickt an der letzten Zeigerposition.",
+        "Um direkt woanders zu klicken, warte eine halbe Sekunde und tippe auf die gewünschte Stelle."
+      ]
+    },
+    {
+      "heading": "Ziehen, scrollen und rechtsklicken",
+      "body": [
+        "Bewege den Zeiger auf die Titelleiste. Lege einen Finger etwa eine halbe Sekunde aufs Trackpad, ziehe und hebe ihn zum Loslassen an. Oder tippe auf „Ziehen“, bewege den Zeiger ans Ziel und hebe den Finger an.",
+        "Bewege zwei Finger gemeinsam zum waagerechten oder senkrechten Scrollen. Tippe mit zwei Fingern für einen Rechtsklick am Zeiger. Ziehe sie zum Zoomen auf dem Duo auseinander oder zusammen. Verschiebe dabei beide Finger zum Ausrichten. „Anpassen“ setzt die Ansicht zurück."
+      ]
+    },
+    {
+      "heading": "Mission Control öffnen oder Spaces wechseln",
+      "body": [
+        "Tilt ignoriert Gesten mit drei oder mehr Fingern und bietet dafür Tasten. Wähle unter „Spiegeln“ einen Bildschirm, um den Wechsel zu sehen. Unter „Tasten“ oder „Darstellung“ findest du „Mission Control“, „App-Fenster“, „Voriger Space“ und „Nächster Space“.",
+        "Die Tasten kombinieren Control und Pfeiltasten. Reagiert „Nächster Space“ nicht, prüfe, ob in der Richtung ein Space existiert und der Standardkurzbefehl aktiv ist. Hängt eine Taste oder ein Ziehvorgang, wähle „Darstellung → Eingabe zurücksetzen“."
+      ]
+    }
+  ]
+}

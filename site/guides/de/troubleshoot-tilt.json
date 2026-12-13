@@ -1,0 +1,46 @@
+{
+  "title": "Tilt verbindet oder steuert den Mac vom iPhone Duo aus nicht",
+  "description": "Finde heraus, warum ein Mac fehlt, ein Code abgelaufen ist, das Bild steht oder Klicks und Eingaben in Tilt ausfallen.",
+  "intro": "Beginne beim letzten erfolgreichen Schritt. Siehst du schon ein Livebild, prüfe direkt Berechtigungen und Fensterfokus. Behalte dabei die gespeicherte Kopplung.",
+  "sections": [
+    {
+      "heading": "Der Mac ist gekoppelt, aber nicht erreichbar",
+      "body": [
+        "„Gekoppelt“ heißt, dass das Duo den Mac kennt. Er kann trotzdem schlafen, gesperrt sein oder die Freigabe beendet haben."
+      ],
+      "steps": [
+        "Klicke in der Menüleiste auf Tilt und wähle „Diesen Mac teilen“. Fehlt das Symbol, öffne Tilt Mac. Prüfe, ob der Mac wach und entsperrt ist. Wähle bei Bedarf „Freigabe starten“. Trenne ein bereits verbundenes anderes Gerät vor dem erneuten Versuch.",
+        "Prüfe lokal, ob beide Geräte im selben Netzwerk sind und Tilt Zugriff auf das lokale Netzwerk hat. Bietet das Duo die Prüfung dieses Zugriffs an, tippe darauf, um die Einstellungen zu öffnen.",
+        "Versuche den gespeicherten Mac erneut. Scheitert nur der Mobilfunkzugriff, wähle beim Mac „Über Tailscale testen“ und prüfe die gespeicherte Adresse."
+      ]
+    },
+    {
+      "heading": "Code abgelaufen oder Kopplung nur einseitig gespeichert",
+      "body": [
+        "Die Einladung gilt zwei Minuten. Brich die abgelaufene Anfrage am Mac ab und erstelle eine neue. Lass Tilt bis zur Bestätigung auf dem Duo offen. Lehne bei abweichenden Ziffern ab.",
+        "Prüfe nach unterbrochenem Speichern beide Geräte. Kennen sich beide, versuche zuerst die Verbindung. Hat nur eines gespeichert, entferne neben dem Mac den unvollständigen Eintrag und kopple erneut."
+      ]
+    },
+    {
+      "heading": "Bild vorhanden, aber keine Klicks oder Eingaben",
+      "body": [
+        "Bei „Nur Anzeige“ aktiviere „Fernsteuerung erlauben“ für dieses Gerät in Tilt Mac. Aktiviere Tilt Mac unter „Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen“. Wähle „Zugriff prüfen“ am Mac und „Erneut prüfen“ auf dem Duo.",
+        "Kehre bei einer Fensteransicht zu „Spiegeln“ zurück. Hole das Fenster nach vorn und wähle es erneut. Liegt der Zeiger auf einem anderen Monitor, hole ihn vor dem Klick mit „Trackpad“ auf den aktuellen Bildschirm.",
+        "Hängt eine Taste oder Sondertaste, wähle „Darstellung → Eingabe zurücksetzen“. Teste einen Klick in einem leeren Dokument. Bleibt die Tastatur geschlossen, wähle „Direkt auf dem Mac tippen“."
+      ]
+    },
+    {
+      "heading": "Das Bild fehlt oder steht",
+      "body": [
+        "Nach einem Monitoranschluss oder Auflösungswechsel tippe auf „Bildschirme aktualisieren“ und wähle erneut. Bei geschlossenem Fenster wähle unter „Spiegeln“ einen Bildschirm. Prüfe bei der Ersteinrichtung die Bildschirmaufnahme und öffne Tilt Mac erneut, falls macOS darum bittet.",
+        "Während Tilt auf den Mac wartet, pausieren Eingaben. Warte auf ein aktuelles Bild. Bei langsamer Verbindung probiere „Geringe Bandbreite“ unter „Darstellung“. Prüfe vor einer erneuten Eingabe das aktive Feld."
+      ]
+    },
+    {
+      "heading": "Die Sitzung endete beim App-Wechsel",
+      "body": [
+        "Kehre innerhalb von fünf Minuten mit offenem Duo zu Tilt zurück. Ist die ursprüngliche Quelle verfügbar, versucht Tilt erneut zu verbinden. Zuklappen verhindert die automatische Rückkehr. Öffne das Telefon und wähle den Mac erneut."
+      ]
+    }
+  ]
+}

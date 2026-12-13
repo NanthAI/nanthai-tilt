@@ -1,0 +1,36 @@
+{
+  "title": "Peut-on réveiller un MacBook depuis l’iPhone Duo ?",
+  "description": "Découvrez quand Tilt peut rallumer l’écran, ce qui se passe en fermant le MacBook et comment tester votre installation.",
+  "intro": "Tilt peut rallumer l’écran d’un MacBook actif et déverrouillé. Si l’ordinateur lui-même est en veille ou verrouillé, le Duo ne peut ni le réveiller ni le déverrouiller. Un écran noir peut correspondre à chacun de ces cas.",
+  "sections": [
+    {
+      "heading": "Réactiver uniquement l’écran",
+      "body": [
+        "Essayez si Tilt Mac reste accessible. Sinon, vérifiez d’abord l’alimentation, le verrouillage et le réseau du MacBook."
+      ],
+      "steps": [
+        "Connectez-vous au MacBook depuis Vos Mac. Le contrôle à distance doit être autorisé pour ce Duo.",
+        "Touchez Écran ou fenêtre en haut de l’image et choisissez Réactiver l’écran du Mac.",
+        "Patientez un instant. Si l’image ne revient pas, rouvrez la liste, touchez Actualiser la liste et sélectionnez l’écran sous Recopie."
+      ]
+    },
+    {
+      "heading": "Tester le couvercle et la station d’accueil",
+      "body": [
+        "Fermer le couvercle peut modifier les écrans disponibles ou mettre le MacBook en veille. Un test couvercle ouvert ne valide pas la configuration sur station d’accueil."
+      ],
+      "steps": [
+        "Près du MacBook, branchez le chargeur et les écrans externes prévus. Ouvrez un document vierge dans TextEdit.",
+        "Placez le couvercle comme vous comptez le laisser. Connectez le Duo et cherchez le document sur chaque écran disponible.",
+        "Laissez passer la durée d’inactivité habituelle avant le problème. Reconnectez-vous et tapez une phrase. En cas d’échec, vérifiez directement sur le MacBook la veille, le verrouillage et les écrans actifs."
+      ]
+    },
+    {
+      "heading": "Maintenir le partage pendant l’inactivité",
+      "body": [
+        "L’option de Tilt Mac qui maintient le Mac éveillé pendant le partage demande à macOS d’éviter la veille automatique. Elle ne change ni le comportement du couvercle ni le verrouillage. Pour l’activer après la mise en veille, il faut d’abord accéder au Mac.",
+        "Gardez vos réglages de verrouillage. Prévoyez un autre moyen d’accès après un redémarrage, un verrouillage ou une mise en veille."
+      ]
+    }
+  ]
+}

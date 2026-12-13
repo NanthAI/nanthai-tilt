@@ -1,0 +1,41 @@
+{
+  "title": "Am iPhone Duo zwischen Bildschirmen von iMac oder Mac Studio wechseln",
+  "description": "Finde ein Fenster auf dem zweiten Monitor, lies kleine Schrift und wechsle Safari-Tabs, ohne den Mac-Schreibtisch umzustellen.",
+  "intro": "Bei einem iMac mit externem Monitor oder einem Mac Studio mit zwei Monitoren öffnet sich ein Dialog manchmal auf einem anderen Bildschirm als die App. Tilt zeigt wahlweise einen Bildschirm oder ein einzelnes Fenster.",
+  "sections": [
+    {
+      "heading": "Den richtigen Bildschirm finden",
+      "body": [
+        "Tilt nennt den primären Monitor „Hauptbildschirm“, die weiteren „Bildschirm 2“, „Bildschirm 3“ und so weiter. Am Inhalt erkennst du, welche Nummer zu welchem Monitor gehört."
+      ],
+      "steps": [
+        "Tippe oben im Bild auf das Monitorsymbol für „Bildschirm oder Fenster“.",
+        "Wähle unter „Spiegeln“ den „Hauptbildschirm“. Liegt das Fenster auf dem anderen Monitor, öffne die Auswahl erneut und wähle „Bildschirm 2“.",
+        "Nach dem Abziehen eines Monitors oder einem Auflösungswechsel tippe auf „Liste aktualisieren“ und wähle den verfügbaren Bildschirm erneut."
+      ]
+    },
+    {
+      "heading": "Ein Fenster bildfüllend anzeigen",
+      "body": [
+        "Das hilft etwa bei einem kleinen Editor in der Ecke des Schreibtischs. Nur die Ansicht auf dem Duo ändert sich. Kurzbefehle können andere Apps betreffen und deren Ton kann hörbar bleiben."
+      ],
+      "steps": [
+        "Aktiviere in Tilt Mac „Fenstertitel teilen und Fensterauswahl erlauben“. Das verbundene Gerät sieht damit die Namen der verfügbaren Fenster.",
+        "Hole das Fenster unter „Spiegeln“ nach vorn. Öffne „Bildschirm oder Fenster“ und wähle es unter „Fenster“ aus.",
+        "Öffnet sich ein eigener Dialog oder reagiert das Fenster nicht, prüfe unter „Spiegeln“, was im Vordergrund ist. Hole das ursprüngliche Fenster vor der erneuten Auswahl nach vorn."
+      ]
+    },
+    {
+      "heading": "Einen fehlenden Safari-Tab finden",
+      "body": [
+        "Die Liste enthält sichtbare Mac-Fenster. Mehrere Safari-Tabs teilen sich oft ein Fenster und fehlen als eigene Einträge. Öffne bei aktivem Safari „Tasten“ und tippe für den nächsten Tab auf Control (⌃) und Tab. Zurück geht es mit Control, Umschalt (⇧) und Tab."
+      ]
+    },
+    {
+      "heading": "Details lesen, ohne Fenster zu verschieben",
+      "body": [
+        "Ziehe zwei Finger über dem Text auseinander, um lokal zu zoomen. Probiere bei guter Verbindung „Scharf“ unter „Darstellung → Videoqualität“. „Anpassen“ zeigt wieder alles. Prüfe vor dem Tippen die Einfügemarke, besonders bei einem offenen Textfeld auf dem anderen Monitor."
+      ]
+    }
+  ]
+}

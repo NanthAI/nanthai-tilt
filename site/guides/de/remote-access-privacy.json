@@ -1,0 +1,39 @@
+{
+  "title": "Festlegen, was das iPhone Duo am Mac sehen und tun darf",
+  "description": "Beschränke Tilt auf die Anzeige, prüfe Fenster und Ton, sperre die App auf dem Telefon und entziehe einem Gerät den Zugriff am Mac.",
+  "intro": "Willst du nur sehen, ob eine Aufgabe fertig ist, reicht „Nur Anzeige“. Für Änderungen aktiviere die Steuerung am Mac. Du kannst sie ohne Verlust der Kopplung wieder abschalten.",
+  "sections": [
+    {
+      "heading": "Die Menüleiste am Mac prüfen",
+      "body": [
+        "Ein blasses Tilt-Symbol bedeutet, dass die Freigabe aus ist. Ein Ring zeigt Verbindungsbereitschaft, ein Auge eine reine Anzeige und ein Zeiger eine aktive Fernsteuerung.",
+        "Klicke auf das Symbol und wähle „Diesen Mac teilen“. Die Steuerung gilt einzeln pro vertrautem Gerät, Fenster und Ton gelten für alle. Die Bildschirmaufnahme zeigt alles Sichtbare auf dem geteilten Bildschirm. Lass „Fernsteuerung erlauben“ für reine Anzeige aus. Für Klicks und Eingaben aktiviere die Option und erlaube Tilt Mac die Bedienungshilfen."
+      ]
+    },
+    {
+      "heading": "Fenster und Ton getrennt prüfen",
+      "body": [
+        "Ohne Fensterauswahl listet Tilt die Bildschirme auf. Wer einen Bildschirm betrachtet, sieht alles darauf. „Fenstertitel teilen und Fensterauswahl erlauben“ zeigt zusätzlich die Titel der verfügbaren Fenster in der Auswahl.",
+        "Die Fensterwahl ändert das Bild. Sie beschränkt weder die Steuerung auf diese App noch verhindert sie die Wahl eines Bildschirms. Bei erlaubten Audioanfragen können andere Mac-Apps auch in der Einzelansicht hörbar sein."
+      ]
+    },
+    {
+      "heading": "Authentifizierung auf dem Duo verlangen",
+      "body": [
+        "Öffne am aufgeklappten Telefon „Deine Macs“ und aktiviere „Tilt sperren“. Beim Öffnen und bei der Rückkehr aus einer anderen App nutzt Tilt die Geräteauthentifizierung. Lege auf Nachfrage zuerst einen Gerätecode fest.",
+        "Zuklappen beendet die Sitzung. Ein App-Wechsel stoppt die Übertragung, doch bei Rückkehr binnen fünf Minuten kann Tilt nach der Authentifizierung automatisch verbinden. Wähle zum ausdrücklichen Beenden vor dem Wechsel „Verbindung trennen“."
+      ]
+    },
+    {
+      "heading": "Freigabe pausieren oder Zugriff entziehen",
+      "body": [
+        "„Freigabe beenden“ in der Menüleiste trennt die Verbindung und lehnt neue ab. Bei „Freigabe starten“ bleiben Kopplungen erhalten. Entferne für ein ausgemustertes Gerät auch die Kopplung."
+      ],
+      "steps": [
+        "Wähle am Mac „Diesen Mac teilen“ und öffne das Dreipunktmenü beim vertrauten Gerät. Bestätige „Gerät entfernen“ (früher „Duo entfernen“), um den Zugriff zu entziehen.",
+        "Öffne auf dem Duo „Deine Macs“ und wähle über die drei Punkte beim Mac „Mac entfernen“. Die lokale Kopplung, Einstellungen und der Entwurf für diesen Rechner werden gelöscht.",
+        "Für erneuten Zugriff erstelle eine neue Einladung und vergleiche wieder die sechs Ziffern auf beiden Geräten."
+      ]
+    }
+  ]
+}

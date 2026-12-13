@@ -177,3 +177,28 @@ figcaption{margin:14px auto 0;max-width:32em}
  .moving dt{font-size:13px}
  .moving .actions{font-size:12px}
 }
+.languages{position:relative;z-index:5;border:0}
+.languages summary{font:inherit;padding:10px 0;gap:8px}
+.languages summary:after{width:7px;height:7px;margin:0 3px 3px 0}
+.languages[open] summary:after{margin-top:6px}
+.languages div{position:absolute;right:0;top:100%;padding:6px;border:1px solid var(--rule);border-radius:12px;background:var(--base);box-shadow:0 10px 26px #0006;white-space:nowrap}
+.languages a{display:block;padding:10px 14px;color:var(--paper)}
+.languages a:hover,.languages a[aria-current]{color:var(--link)}
+.languages a[aria-current]{font-weight:750}
+h1,h2,h3,article,.row,summary,dt,dd{overflow-wrap:anywhere;hyphens:auto}
+dl{grid-template-columns:minmax(0,max-content) minmax(40%,1fr)}
+.tabs button{padding-inline:1%;min-width:0}
+:lang(ja):is(h1,h2,h3){line-height:1.2;letter-spacing:-.03em;word-break:auto-phrase}
+:lang(ja):is(nav,.tabs,.row,summary,dt,.actions,.more){letter-spacing:0}
+:lang(ja) .tabs{font-size:clamp(13px,1.52vw,17px)}
+@media(max-width:480px){
+ header nav{gap:clamp(6px,2.6vw,12px);font-size:clamp(11px,3.2vw,13px)}
+ header .logo{font-size:21px}
+ header .logo img{width:36px;height:36px}
+ .actions{flex-wrap:wrap}
+ .tabs{font-size:clamp(12px,3.5vw,16px)}
+ :lang(ja) .tabs{font-size:clamp(12px,3.5vw,16px)}
+}
+@media(max-width:380px){
+ header .logo{font-size:0}
+}

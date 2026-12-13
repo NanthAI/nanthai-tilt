@@ -1,0 +1,44 @@
+{
+  "title": "iPhone Duo in Tilt mit einem Mac koppeln",
+  "description": "Verbinde das iPhone Duo im selben Netzwerk mit dem Mac, vergleiche die Codes und teste den ersten Klick in einem leeren Dokument.",
+  "intro": "Lege beide Geräte vor dich. Öffne Tilt auf dem iPhone Duo und Tilt Mac auf dem gewünschten Computer. Die erste Verbindung lässt sich vollständig im lokalen Netzwerk einrichten.",
+  "sections": [
+    {
+      "heading": "Den Mac vorbereiten",
+      "body": [
+        "Tilt Mac benötigt die Erlaubnis zur Bildschirmanzeige. Zum Beobachten einer Aufgabe reicht das. Für Klicks und Eingaben brauchst du zusätzlich „Bedienungshilfen“ und die Fernsteuerung in Tilt Mac."
+      ],
+      "steps": [
+        "Verbinde beide Geräte im selben lokalen Netzwerk und erlaube auf Nachfrage den Zugriff auf das lokale Netzwerk. Halte den Mac wach und entsperrt.",
+        "Wähle in Tilt Mac neben „Bildschirmaufnahme“ die Option „Erlauben“. Aktiviere Tilt Mac in den Systemeinstellungen unter „Datenschutz & Sicherheit“ im Bereich Bildschirmaufnahme.",
+        "Aktiviere für Tastatur und Zeiger Tilt Mac auch unter „Bedienungshilfen“. Fehlt die App, füge sie über die Plustaste hinzu.",
+        "Öffne Tilt Mac erneut, falls macOS darum bittet, und wähle „Zugriff prüfen“. Bei geschlossenem Fenster klicke in der Menüleiste auf Tilt und wähle „Diesen Mac teilen“ (früher „Tilt anzeigen“)."
+      ]
+    },
+    {
+      "heading": "Einladung scannen und sechs Ziffern vergleichen",
+      "body": [
+        "Der quadratische QR-Code startet die Kopplung. Die nachfolgenden sechs Ziffern dienen nur dem Vergleich. Du musst sie nie am Telefon eingeben."
+      ],
+      "steps": [
+        "Wähle „Gerät koppeln“ (früher „Duo koppeln“). Vertraut der Mac schon einem Gerät, starte die Freigabe, trenne eine aktive Sitzung und wähle „Weiteres Gerät koppeln“. Die Einladung gilt zwei Minuten.",
+        "Öffne das Duo. Wähle in Tilt „Ich habe einen Kopplungscode“ und „Kamera öffnen“. Nach „Meinen Mac einrichten“ wähle stattdessen „Ich sehe den Code“ und „Kamera öffnen“.",
+        "Scanne den QR-Code, prüfe den Mac-Namen und tippe auf „Koppeln“. Lass Tilt auf dem Duo geöffnet.",
+        "Vergleiche beide Bildschirme. Stimmen alle sechs Ziffern überein, gib dem Duo auf Wunsch einen Spitznamen und wähle am Mac „Gerät erlauben“. Andernfalls lehne ab und erstelle eine neue Einladung."
+      ]
+    },
+    {
+      "heading": "Vor dem Abschluss einen Klick testen",
+      "body": [
+        "Öffne nach Erscheinen des Schreibtischs ein leeres TextEdit-Dokument am Mac. Zeigt das Duo „Nur Anzeige“, aktiviere „Fernsteuerung erlauben“ für dieses Gerät in Tilt Mac und tippe auf dem Duo auf „Erneut prüfen“.",
+        "Streiche mit einem Finger auf „Trackpad“, bis der Zeiger über dem Dokument liegt. Tippe einmal, wähle „Tastatur“ und gib einige Buchstaben ein. Erscheinen sie am Mac, ist die Verbindung geprüft. Wähle den Computer künftig unter „Deine Macs“."
+      ]
+    },
+    {
+      "heading": "Wenn die Kamera fehlt",
+      "body": [
+        "Liegt die Einladung bereits in der Zwischenablage des Duo, wähle beim Koppeln „Einsetzen“. „Einladung kopieren“ hält sie in der lokalen Mac-Zwischenablage. Die allgemeine Zwischenablage überträgt sie nicht aufs Telefon. Vermeide Nachrichten und Bildschirmfotos mit dem Code. Bei Ablauf brich die Kopplung am Mac ab und starte neu."
+      ]
+    }
+  ]
+}

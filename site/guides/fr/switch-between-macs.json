@@ -1,0 +1,39 @@
+{
+  "title": "Passer du Mac mini au MacBook sur l’iPhone Duo",
+  "description": "Jumelez plusieurs Mac à un Duo et changez de Mac en cours de session en gardant les écrans, les choix de clavier et les brouillons de chacun.",
+  "intro": "Vérifiez une tâche sur le mini, passez au document sur le MacBook et revenez au mini sans scanner d’autre code QR. Un seul jumelage par ordinateur suffit. Tilt affiche un Mac à la fois.",
+  "sections": [
+    {
+      "heading": "Ajouter le deuxième ordinateur",
+      "body": [
+        "Commencez sur le Mac à ajouter. Si les noms se ressemblent, vérifiez celui affiché dans Tilt Mac avant d’approuver."
+      ],
+      "steps": [
+        "Ouvrez Tilt Mac sur le deuxième ordinateur. Vérifiez l’enregistrement de l’écran et choisissez Jumeler un appareil. Si un autre appareil est déjà approuvé, activez le partage, déconnectez la session active puis choisissez Jumeler un autre appareil.",
+        "Duo ouvert, déconnectez le premier Mac pour revenir à Vos Mac. Touchez Jumeler un autre Mac.",
+        "Touchez Je vois le code puis Ouvrir la caméra. Scannez l’invitation du deuxième Mac, vérifiez le nom et touchez Jumeler.",
+        "Comparez les six chiffres sur le Duo et le deuxième Mac. Approuvez sur le Mac uniquement s’ils concordent. Pour écrire et cliquer, activez Autoriser le contrôle à distance pour ce Duo."
+      ]
+    },
+    {
+      "heading": "Changer sans revenir à la liste",
+      "body": [
+        "Touchez le nom du Mac au-dessus de l’image. Sous Changer de Mac, une coche indique l’ordinateur actif. Choisissez l’autre nom. Tilt termine la première session en ouvrant la suivante.",
+        "Attendez la nouvelle image et revérifiez le nom avant d’écrire. Le premier Mac peut poursuivre sa tâche pendant ce temps. Si la connexion échoue, choisissez à nouveau le premier dans Vos Mac."
+      ]
+    },
+    {
+      "heading": "Retrouver vos réglages",
+      "body": [
+        "Tilt retient l’écran, le zoom, la qualité vidéo et le panneau de chaque Mac. Choisissez par exemple Nette sur le mini pour lire les journaux et Faible débit sur le MacBook. Le son est coupé à chaque changement.",
+        "Le brouillon reste associé au Mac tant que Tilt fonctionne. Au retour, ouvrez Écrire pour le retrouver. Sauvegardez les textes importants ailleurs avant de quitter Tilt ou d’oublier le jumelage."
+      ]
+    },
+    {
+      "heading": "Tester chaque Mac hors Wi-Fi",
+      "body": [
+        "Dans Vos Mac, À proximité indique une détection locale et Jumelé un jumelage enregistré. Aucun ne garantit l’accès par données mobiles. Utilisez Tester via Tailscale dans le menu de chaque Mac pour vérifier les deux connexions séparément."
+      ]
+    }
+  ]
+}

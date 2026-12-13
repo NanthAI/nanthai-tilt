@@ -1,0 +1,39 @@
+{
+  "title": "Decidi cosa può vedere e fare iPhone Duo sul Mac",
+  "description": "Configura Tilt in sola visualizzazione, controlla le autorizzazioni di finestre e audio, blocca l’app sul telefono e revoca l’accesso dal Mac.",
+  "intro": "Per vedere se un lavoro è finito, lascia Duo in sola visualizzazione. Se devi cambiare qualcosa, attiva il controllo sul Mac. Puoi disattivarlo senza perdere l’abbinamento.",
+  "sections": [
+    {
+      "heading": "Controlla la barra dei menu sul Mac",
+      "body": [
+        "L’icona di Tilt attenuata indica condivisione disattivata, un anello indica disponibilità, un occhio indica una sessione in sola visualizzazione e un puntatore una sessione con controllo remoto.",
+        "Fai clic sull’icona e scegli Condividi questo Mac. Ogni dispositivo autorizzato ha un proprio interruttore di controllo. Finestre e audio valgono per tutti. La registrazione mostra ciò che appare sullo schermo condiviso. Per guardare soltanto lascia disattivato Consenti controllo remoto. Per clic e scrittura abilitalo e autorizza Tilt Mac in Accessibilità."
+      ]
+    },
+    {
+      "heading": "Verifica separatamente finestre e audio",
+      "body": [
+        "Senza selezione delle finestre Tilt elenca gli schermi. Chi vede uno schermo vede tutto ciò che compare. Se abiliti la condivisione dei titoli e la selezione delle finestre, l’elenco mostra anche i titoli delle finestre disponibili.",
+        "Scegliere una finestra cambia l’immagine. Non limita il controllo a quell’app né impedisce di scegliere uno schermo. Se consenti richieste audio si possono sentire altre app anche guardando una sola finestra."
+      ]
+    },
+    {
+      "heading": "Richiedi l’autenticazione sul Duo",
+      "body": [
+        "A telefono aperto vai in I tuoi Mac e attiva Blocca Tilt. L’app usa l’autenticazione del telefono all’apertura o al ritorno da un’altra app. Prima imposta un codice sul dispositivo se richiesto.",
+        "Chiudere Duo termina la sessione. Cambiare app interrompe il flusso, ma tornando entro cinque minuti puoi ricollegarti automaticamente dopo l’autenticazione. Per terminare esplicitamente scegli Disconnetti prima di cambiare app."
+      ]
+    },
+    {
+      "heading": "Sospendi la condivisione o revoca l’accesso",
+      "body": [
+        "Interrompi condivisione nella barra del Mac disconnette la sessione e blocca nuovi collegamenti. Con Avvia condivisione ritrovi gli abbinamenti. Per ritirare un dispositivo elimina anche il suo abbinamento."
+      ],
+      "steps": [
+        "Sul Mac scegli Condividi questo Mac e apri i tre puntini accanto al dispositivo. Scegli Dissocia dispositivo (prima Dimentica Duo) e conferma per revocarne l’accesso.",
+        "Sul Duo apri I tuoi Mac, tocca i tre puntini accanto al Mac e scegli Dissocia Mac. Rimuovi abbinamento locale, preferenze e bozza del computer.",
+        "Per ripristinare l’accesso crea un nuovo invito e confronta di nuovo le sei cifre sui due dispositivi."
+      ]
+    }
+  ]
+}

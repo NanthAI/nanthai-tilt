@@ -1,0 +1,39 @@
+{
+  "title": "Scrivi e detta sul Mac da iPhone Duo",
+  "description": "Correggi al volo con la tastiera di Tilt, detta con Apple o Scribe e rileggi la bozza sul Duo prima di inserirla sul Mac.",
+  "intro": "Per piccole correzioni scrivi direttamente sul Mac. Per messaggi lunghi o richieste da dettare prepara una bozza sul Duo. Correggi nomi e punteggiatura prima di inviare una parola al Mac.",
+  "sections": [
+    {
+      "heading": "Correggi al volo",
+      "body": [
+        "Tocca il campo da modificare. A tutto schermo Tilt può aprire la tastiera quando riconosce un campo di testo. Se l’editor la lascia chiusa scegli Opzioni vista → Scrivi direttamente sul Mac. Nello stesso menu regola l’apertura automatica sui campi di testo.",
+        "In verticale o con la piega orizzontale scegli Tastiera sotto l’immagine. Tieni premuta la barra spaziatrice e scorri per muovere il punto di inserimento. Tocca due volte Maiuscole per bloccarle. Tocca il trackpad stretto per espanderlo e di nuovo per fare clic."
+      ]
+    },
+    {
+      "heading": "Detta una bozza con la tastiera Apple",
+      "body": [
+        "La digitazione diretta esclude suggerimenti e dettatura. Per correzione automatica e voce tocca il globo o usa l’editor più grande qui sotto. Tilt silenzia l’ascolto del Mac quando inizi la bozza."
+      ],
+      "steps": [
+        "Seleziona il campo sul Mac. Scegli Scrivi e tocca l’area della bozza oppure apri Opzioni vista → Detta una bozza.",
+        "Tocca il microfono sulla tastiera Apple e parla. Il microfono di Tilt apre l’editor e aspetta che avvii la dettatura.",
+        "Rileggi, correggi e tocca Fine. Sostituisci interruzioni di riga e tabulazioni solo se va bene una riga unica. Altrimenti inserisci una riga alla volta.",
+        "Controlla nome del Mac e campo attivo. Tocca una volta Inserisci sul Mac indicato. Verifica il testo prima di premere Invio o inviare il modulo."
+      ]
+    },
+    {
+      "heading": "Usa Scribe come tastiera preferita",
+      "body": [
+        "Configura prima tastiera e microfono in Scribe. Nella bozza di Tilt passa a Scribe e tocca Parla. Se Scribe si apre per attivare il microfono, torna a Tilt e termina la bozza. Se disponibile, Impostazioni → Torna a → Tilt in Scribe vale anche per la dettatura avviata da altre app."
+      ]
+    },
+    {
+      "heading": "Verifica dove finisce il testo",
+      "body": [
+        "Duplica invia il testo al campo attivo sul Mac, anche su un altro schermo. Se non vedi il punto di inserimento controlla l’altro monitor prima di inviare.",
+        "Le bozze sono visibili sul Duo e restano in memoria per ciascun Mac. Evita dati sensibili. Se Tilt segnala un tasto non inviato, verifica il campo prima di riprovare. L’input diretto rifiutato non viene copiato in Scrivi."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Choisir ce que l’iPhone Duo peut voir et faire sur le Mac",
+  "description": "Limitez Tilt à la consultation, vérifiez les autorisations des fenêtres et du son, verrouillez l’app et révoquez un accès sur le Mac.",
+  "intro": "Pour vérifier la fin d’une tâche, laissez le Duo en mode Affichage seul. Pour intervenir, activez le contrôle sur le Mac. Vous pouvez le désactiver sans perdre le jumelage.",
+  "sections": [
+    {
+      "heading": "Vérifier la barre des menus du Mac",
+      "body": [
+        "Une icône Tilt estompée indique un partage désactivé. Un anneau signifie que le Mac est disponible, un œil indique une consultation en cours et un pointeur une session avec contrôle à distance.",
+        "Cliquez sur l’icône et choisissez Partager ce Mac. Chaque appareil approuvé dispose d’un réglage de contrôle distinct. Les options de fenêtres et de son sont communes. L’enregistrement montre tout ce qui apparaît sur l’écran partagé. Pour consulter uniquement, laissez Autoriser le contrôle à distance désactivé. Pour cliquer et écrire, activez-le et autorisez Tilt Mac dans Accessibilité."
+      ]
+    },
+    {
+      "heading": "Vérifier séparément les fenêtres et le son",
+      "body": [
+        "Sans sélection des fenêtres, Tilt liste les écrans. La personne connectée voit tout ce qui s’y affiche. Autoriser le partage des titres et la sélection des fenêtres révèle aussi les titres des fenêtres disponibles.",
+        "Choisir une fenêtre change l’image sans limiter le contrôle à cette app ni empêcher de choisir un écran. Si vous autorisez les demandes audio, les autres apps restent audibles même avec une seule fenêtre affichée."
+      ]
+    },
+    {
+      "heading": "Exiger une authentification sur le Duo",
+      "body": [
+        "Téléphone ouvert, dans Vos Mac, activez Verrouiller Tilt. L’app utilise l’authentification du téléphone à l’ouverture et au retour d’une autre app. Définissez d’abord un code sur le téléphone si nécessaire.",
+        "Fermer le Duo termine la session. Changer d’app coupe le flux, mais un retour sous cinq minutes peut vous reconnecter après authentification. Choisissez Déconnecter avant de changer d’app pour terminer explicitement la session."
+      ]
+    },
+    {
+      "heading": "Suspendre le partage ou retirer un accès",
+      "body": [
+        "Arrêter le partage dans la barre des menus du Mac coupe la session et refuse les connexions. Démarrer le partage conserve les jumelages. Pour retirer un appareil, supprimez aussi son jumelage."
+      ],
+      "steps": [
+        "Sur le Mac, choisissez Partager ce Mac et ouvrez les trois points près de l’appareil approuvé. Choisissez Oublier l’appareil (anciennement Oublier le Duo) et confirmez pour révoquer l’accès.",
+        "Sur le Duo, ouvrez Vos Mac, touchez les trois points près du Mac et choisissez Oublier le Mac. Cela efface le jumelage local, les préférences et le brouillon associés.",
+        "Pour rétablir l’accès, créez une nouvelle invitation et comparez de nouveau les six chiffres sur les deux appareils."
+      ]
+    }
+  ]
+}

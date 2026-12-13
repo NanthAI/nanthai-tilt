@@ -1,0 +1,44 @@
+{
+  "title": "Den Mac vom iPhone Duo aus über Tailscale erreichen",
+  "description": "Richte Tilt in deinem Tailscale-Netzwerk ein, ergänze bei Bedarf die Adresse des Mac und teste Bild und Tastatur über Mobilfunk.",
+  "intro": "Teste den Fernzugriff direkt neben dem Mac. Kopple zuerst im lokalen Netzwerk und teste anschließend über Mobilfunk auf dem Duo. So kannst du fehlende Berechtigungen oder Adressen sofort ergänzen.",
+  "sections": [
+    {
+      "heading": "Den Verbindungsweg zum Mac prüfen",
+      "body": [
+        "Verbinde Duo und Mac mit demselben Tailscale-Netzwerk. Lass Tilt Mac auf dem wachen, entsperrten Computer teilen. Tippe auf dem Duo unter „Deine Macs“ auf „Fernzugriff“. Erscheint bereits „Über Tailscale testen“, gehe zum nächsten Abschnitt."
+      ],
+      "steps": [
+        "Ermittle die Tailscale-IPv4-Adresse oder den vollständigen DNS-Namen mit der Endung .ts.net. Verwende auf dem Telefon die Daten des Mac.",
+        "Tippe unter „Deine Macs“ auf die drei Punkte beim Computer und wähle „Netzwerkadresse hinzufügen“.",
+        "Gib nur die Adresse ohne URL-Präfix, Port oder Pfad ein. „Sichern“ ergänzt diesen Verbindungsweg für die vorhandene Kopplung."
+      ]
+    },
+    {
+      "heading": "Eine Sitzung über Mobilfunk testen",
+      "body": [
+        "Öffne ein leeres TextEdit-Dokument am Mac. Zum Schreiben prüfe die Berechtigung „Bedienungshilfen“ für Tilt Mac und „Fernsteuerung erlauben“ für das Duo."
+      ],
+      "steps": [
+        "Schalte WLAN am Duo aus. Prüfe die Verbindung über mobile Daten und Tailscale.",
+        "Wähle im Menü beim Mac unter „Deine Macs“ die Option „Über Tailscale testen“. Warte auf den Schreibtisch.",
+        "Klicke ins Dokument und tippe eine kurze, eindeutige Wortfolge. Tippe erst auf „Bestätigen“, wenn sie im Mac-Dokument erscheint.",
+        "Trenne die Verbindung und prüfe, ob „Eingabe bestätigt“ beim Mac steht. Wiederhole den Test für jeden benötigten Mac und schalte WLAN wieder ein."
+      ]
+    },
+    {
+      "heading": "Das Ergebnis verstehen",
+      "body": [
+        "Ein empfangenes Bild bestätigt, dass Tilt ein Einzelbild vom Mac erhalten hat. Zum Zuschauen reicht das. „Eingabe auf dem Mac bestätigen“ bedeutet, dass Tilt die Eingabe gesendet hat und auf deine Kontrolle wartet. Die Prüfung gilt bis zum Beenden von Tilt.",
+        "Der Test nutzt nur gespeicherte Tailscale-Adressen und Namen. Er erkennt das zugrunde liegende Netzwerk nicht. Schalte deshalb WLAN für den Mobilfunktest aus."
+      ]
+    },
+    {
+      "heading": "Wenn es nur zu Hause klappt",
+      "body": [
+        "Prüfe Freigabe und Sperre des Mac. Suche in Tilt Mac unter „Netzwerk und Kopplung“ den Port neben deinem Duo. Prüfe, ob der Mac ihn als belegt meldet. Die lokale Suche kann trotz eines nicht verfügbaren gespeicherten Ports funktionieren.",
+        "Stimmen Adresse und Port, prüfe die Tailscale-Regeln und die Mac-Firewall für diese Verbindung. Auch ein erfolgreicher Test hält den Mac nach Sperre oder Ruhezustand nicht erreichbar."
+      ]
+    }
+  ]
+}

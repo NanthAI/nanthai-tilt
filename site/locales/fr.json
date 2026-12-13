@@ -1,0 +1,228 @@
+{
+  "language": "Langue",
+  "skip": "Aller au contenu",
+  "how": "Utilisation",
+  "guides": "Guides",
+  "faqTitle": "FAQ",
+  "privacyLink": "Confidentialité",
+  "support": "Assistance",
+  "by": "par NanthAi",
+  "title": "Pilotez votre Mac depuis l’iPhone Duo · NanthAi Tilt",
+  "description": "Utilisez l’iPhone Duo comme écran, clavier et trackpad pour votre Mac. Connectez-vous en réseau local ou via Tailscale, sans compte NanthAi.",
+  "headline": [
+    "Dépliez.",
+    "Voilà votre Mac."
+  ],
+  "intro": "Choisissez un Mac sur l’écran externe. Ouvrez l’iPhone Duo pour voir son bureau, écrire et déplacer le pointeur.",
+  "explore": "Les commandes",
+  "scroll": "Défiler pour ouvrir",
+  "setup": "Installation",
+  "soon": "Bientôt sur iPhone Duo et Mac",
+  "play": "Voir l’animation d’ouverture",
+  "socialAlt": "Tilt sur l’iPhone Duo plié, avec le Mac au-dessus du trackpad",
+  "heroAlt": "Le bureau du Mac en haut de l’iPhone Duo et le trackpad de Tilt sous la pliure",
+  "coverAlt": "Liste des Mac dans Tilt sur l’iPhone Duo fermé",
+  "showMode": "Afficher le mode {mode} sur le Duo",
+  "modeAlt": "Commandes du mode {mode} de Tilt sous le bureau du Mac",
+  "wideAlt": "Tilt en plein écran sur l’iPhone Duo ouvert en mode paysage",
+  "modesTitle": [
+    "Un écran.",
+    "Quatre façons de travailler."
+  ],
+  "hint": "Touchez une commande ici ou sur le Duo pour l’essayer.",
+  "tabLabel": "Commandes de Tilt",
+  "controls": [
+    {
+      "label": "Trackpad",
+      "body": "Faites glisser un doigt pour placer le pointeur du Mac, puis touchez le trackpad où vous voulez. Votre main ne masque pas le lien à ouvrir.",
+      "shortcuts": [
+        [
+          "Toucher",
+          "Cliquer"
+        ],
+        [
+          "Glisser deux doigts",
+          "Faire défiler"
+        ],
+        [
+          "Toucher à deux doigts",
+          "Clic droit"
+        ],
+        [
+          "Maintenir et déplacer",
+          "Faire glisser"
+        ]
+      ],
+      "action": "Essayer les gestes"
+    },
+    {
+      "label": "Clavier",
+      "body": "Le clavier adaptatif laisse le Mac visible pendant la saisie. Glissez le doigt sur le petit trackpad sous les touches pour déplacer le pointeur en pleine phrase.",
+      "shortcuts": [
+        [
+          "⌘ + C",
+          "Copier"
+        ],
+        [
+          "⌘ + V",
+          "Coller"
+        ],
+        [
+          "Globe",
+          "Rédiger avec iOS"
+        ],
+        [
+          "Micro",
+          "Dicter un brouillon"
+        ]
+      ],
+      "action": "Découvrir le clavier"
+    },
+    {
+      "label": "Touches",
+      "body": "Passez à la fenêtre voulue sans encombrer l’écran avec un clavier Mac complet. Touchez une touche de modification puis la touche à combiner.",
+      "shortcuts": [
+        [
+          "Mission Control",
+          "Voir les fenêtres ouvertes"
+        ],
+        [
+          "Fenêtres de l’app",
+          "Trouver une fenêtre de l’app"
+        ],
+        [
+          "Space suivant",
+          "Changer de bureau"
+        ],
+        [
+          "Flèches",
+          "Déplacer le point d’insertion"
+        ]
+      ],
+      "action": "Découvrir les raccourcis"
+    },
+    {
+      "label": "Écrire",
+      "body": "Dictez une réponse avec le clavier de l’iPhone ou Scribe. Relisez-la sur le Duo avant de l’insérer dans le champ choisi sur le Mac.",
+      "shortcuts": [
+        [
+          "OK",
+          "Relire le texte"
+        ],
+        [
+          "Insérer",
+          "Envoyer le texte au Mac"
+        ],
+        [
+          "Retour",
+          "Appuyer séparément"
+        ],
+        [
+          "Changer de Mac",
+          "Garder un brouillon par Mac"
+        ]
+      ],
+      "action": "Découvrir la dictée"
+    }
+  ],
+  "wideTitle": [
+    "Tournez le Duo.",
+    "Passez en plein écran."
+  ],
+  "wideText": [
+    "Tout l’écran est à votre Mac. Faites glisser le doigt pour déplacer le pointeur, touchez un lien ou écartez deux doigts pour lire les petits caractères.",
+    "Choisissez une fenêtre pour vous concentrer sur un document ou changez d’écran pour voir le reste du bureau."
+  ],
+  "display": "Choisir un écran",
+  "shortlist": [
+    "Suivez une tâche lancée à votre bureau.",
+    "Découvrez ce qui se passe quand le Mac se met en veille.",
+    "Accédez au Mac depuis un autre réseau."
+  ],
+  "all": "Tous les guides",
+  "browse": "Parcourez les {count} guides de Tilt.",
+  "readGuide": "Lire le guide",
+  "faq": [
+    [
+      "De quoi ai-je besoin pour utiliser Tilt ?",
+      "Tilt sera disponible sur iPhone Duo avec iOS 27.1 ou version ultérieure et sur Mac avec macOS 15 ou version ultérieure. Le Mac doit être actif, déverrouillé et en cours de partage. Pour commencer, connectez les deux appareils au même réseau local."
+    ],
+    [
+      "Comment connecter mon Mac ?",
+      "Dans Tilt Mac, autorisez l’enregistrement de l’écran et choisissez Jumeler un appareil. Scannez l’invitation avec le Duo et n’acceptez que si les six chiffres sont identiques sur les deux écrans. Au début, chaque appareil permet seulement de regarder. Pour cliquer et écrire, activez Accessibilité et Autoriser le contrôle à distance sur le Mac."
+    ],
+    [
+      "Puis-je utiliser Tilt hors de chez moi ?",
+      "Oui, avec votre propre réseau Tailscale. Jumelez les appareils en local, ajoutez l’adresse Tailscale du Mac et testez la connexion via les données mobiles du téléphone. Aucun compte NanthAi ni transfert de port public n’est nécessaire."
+    ],
+    [
+      "Puis-je afficher une seule fenêtre ou un deuxième écran ?",
+      "Choisissez un écran sous Recopie, ou autorisez le partage des fenêtres sur le Mac et sélectionnez-en une. Seule l’image est recadrée. Les raccourcis et le son peuvent concerner d’autres apps. Choisissez Faible débit, Équilibrée ou Nette selon votre connexion."
+    ],
+    [
+      "Que se passe-t-il si j’ouvre complètement le Duo ?",
+      "En portrait, les commandes restent sous le Mac. En paysage, le bureau occupe tout l’écran. Glissez le doigt pour déplacer le pointeur, pincez pour ajuster le zoom ou touchez un champ pour écrire. Le bouton de l’appareil photo copie l’image du Mac dans le presse-papiers du Duo."
+    ],
+    [
+      "Puis-je écouter le son du Mac ?",
+      "Le son est coupé au départ. Autorisez-le dans Tilt Mac et touchez le haut-parleur sur le Duo. Vous pouvez entendre d’autres apps et les haut-parleurs du Mac restent actifs. Le micro du Duo sert à la dictée et ne peut pas servir d’entrée audio pour le Mac."
+    ],
+    [
+      "Tilt peut-il réveiller ou déverrouiller mon Mac ?",
+      "Tilt peut rallumer un écran éteint si le Mac est actif et déverrouillé. Il ne peut ni réveiller un ordinateur en veille ni ouvrir votre session. Si vous fermez la fenêtre de configuration, Tilt reste dans la barre des menus. Quitter Tilt interrompt le partage."
+    ],
+    [
+      "Puis-je connecter plusieurs Mac ?",
+      "Jumelez chaque Mac une fois, puis touchez le nom au-dessus de l’image pour changer d’ordinateur. Le Duo affiche un Mac à la fois. Nous travaillons aussi à l’accès d’un Mac à l’autre."
+    ],
+    [
+      "Qui peut se connecter ?",
+      "Seuls les appareils que vous approuvez peuvent se connecter pendant le partage. Le flux est chiffré entre les appareils. Activez Verrouiller Tilt pour demander une authentification sur le Duo ou supprimez le jumelage sur le Mac."
+    ]
+  ],
+  "guidesTitle": "Guides de Tilt pour iPhone Duo et Mac · NanthAi",
+  "guidesDesc": "Jumelez votre Mac, connectez-vous via Tailscale et apprenez à piloter un Mac mini, un MacBook ou un iMac depuis l’iPhone Duo.",
+  "preview": "Tilt · Bientôt disponible",
+  "categories": [
+    "Premiers pas",
+    "Commandes",
+    "Accès à distance",
+    "Dépannage"
+  ],
+  "captions": {
+    "macs": "Choisissez un Mac enregistré ou ouvrez Accès à distance pour configurer Tailscale.",
+    "wide": "En paysage, le Mac occupe tout l’écran du Duo. La barre d’outils reste à portée de main.",
+    "pad": "Glissez pour déplacer le pointeur. Touchez pour cliquer à son emplacement.",
+    "write": "Relisez votre brouillon sur le Duo avant de l’insérer sur le Mac."
+  },
+  "previewLabel": "Aperçu de Tilt",
+  "updated": "Mis à jour le 13 décembre 2026",
+  "related": "Guides associés",
+  "privacy": {
+    "description": "Comment Tilt traite l’image du Mac, la saisie au clavier, le son et les données de jumelage.",
+    "preview": "Aperçu · Décembre 2026",
+    "title": "Confidentialité dans Tilt",
+    "intro": "Le Mac envoie l’image et, si vous le souhaitez, le son à l’appareil jumelé. NanthAi n’exploite aucun relais et ne conserve pas vos sessions.",
+    "sections": [
+      [
+        "Jumelage et accès",
+        "Tilt conserve les identifiants de jumelage dans le trousseau de chaque appareil. Pendant le partage, le Mac annonce sa disponibilité sur le réseau local. Au début, seule la consultation est possible. Vous décidez quels appareils peuvent contrôler le Mac et pouvez supprimer un jumelage à tout moment. Verrouiller Tilt ajoute une vérification d’identité sur le Duo."
+      ],
+      [
+        "Écran, son et saisie",
+        "Autoriser la sélection des fenêtres partage la liste de leurs titres. Choisir une fenêtre limite seulement l’image. Les raccourcis peuvent agir sur d’autres apps. Le son peut provenir de tout le Mac. Le bouton de capture copie l’image actuelle dans le presse-papiers du Duo.",
+        "Les brouillons restent en mémoire sur le Duo tant que Tilt fonctionne. Insérer envoie le texte au Mac. La saisie directe transmet les frappes au fur et à mesure. Le clavier ou le service de dictée choisi peut traiter votre saisie selon sa propre politique de confidentialité."
+      ],
+      [
+        "Réseaux et site web",
+        "Si vous utilisez Tailscale, ses règles relatives aux réseaux et aux relais s’appliquent. Tilt ne nécessite aucun compte NanthAi. Cloudflare héberge ce site et traite les requêtes, y compris les adresses IP, pour fournir les pages. Nous n’utilisons ici ni cookies publicitaires ni scripts d’analyse."
+      ]
+    ],
+    "questions": "Une question ?",
+    "contact": "Contacter NanthAi"
+  },
+  "missing": "Page introuvable",
+  "back": "Retour à Tilt",
+  "limits": "Le Mac doit être actif et déverrouillé. Le contrôle d’un Mac depuis un autre Mac est en développement.",
+  "pages": "Pages"
+}
