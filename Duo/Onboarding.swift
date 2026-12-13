@@ -255,7 +255,7 @@ struct Macs: View {
                 if let code = c.approvalCode {
                     CheckCode(code: code, mac: c.current?.name ?? "your Mac")
                 } else {
-                    ProgressView().controlSize(.large)
+                    ConnectionArtwork(name: c.current?.name ?? "Mac")
                     TiltHeading(c.savingPair ? "Finishing setup" : "Connecting", c.status)
                 }
             }
@@ -292,8 +292,7 @@ struct Macs: View {
                     Button("Controls", systemImage: "questionmark.circle") { help = true }.labelStyle(.iconOnly)
                         .font(.title2).frame(width: 44, height: 44)
                 }
-                Text("Your Macs").font(.system(.largeTitle, design: .monospaced, weight: .bold))
-                    .accessibilityAddTraits(.isHeader)
+                MacShelfHeading(count: c.macs.count, nearby: c.macs.filter { c.near.contains($0.id) }.count)
                 if cover { Text("Open Duo to pair or control a Mac.").foregroundStyle(TiltInk.note) }
                 if !c.status.isEmpty { feedback }
                 if c.discoveryIssue {
@@ -329,6 +328,7 @@ struct Macs: View {
                         : c.near.contains(mac.id) ? "Nearby" : "Paired", result: c.checks[mac.id]?.summary,
                     confirmed: c.checks[mac.id]?.confirmed ?? false)
             }.accessibilityHint(cover ? "Select this Mac for later" : "Connect to this Mac")
+            Divider().frame(height: 32)
             Menu {
                 if !cover {
                     Button("Test via Tailscale", systemImage: "point.3.connected.trianglepath.dotted") { c.connect(mac, away: true) }

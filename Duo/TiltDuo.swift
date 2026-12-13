@@ -321,7 +321,7 @@ struct Session: View {
             DeckPanel(c: c).disabled(c.lagging)
         } else {
             VStack(spacing: 14) {
-                Image(systemName: "display").font(.largeTitle)
+                ConnectionArtwork(name: c.current?.name ?? "Mac")
                 Text("Controls will appear with your desktop.").font(.callout)
             }.frame(maxWidth: .infinity, maxHeight: .infinity).foregroundStyle(TiltInk.note).background(
                 TiltInk.deck)

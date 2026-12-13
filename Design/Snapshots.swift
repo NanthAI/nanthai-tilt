@@ -82,12 +82,13 @@ import SwiftUI
             try render("Macs" + suffix, 405, scheme: scheme) {
                 VStack(alignment: .leading, spacing: 16) {
                     Kicker("NanthAi  /  Tilt")
-                    Text("Your Macs").font(.system(.largeTitle, design: .monospaced, weight: .bold))
+                    MacShelfHeading(count: 2, nearby: 1)
                     ForEach(["Mac mini", "MacBook Pro"], id: \.self) { name in
                         HStack(spacing: 10) {
                             MacLabel(
                                 name: name, detail: name == "Mac mini" ? "Nearby" : "Paired",
                                 result: name == "Mac mini" ? "Input confirmed" : nil, confirmed: true)
+                            Divider().frame(height: 32)
                             Image(systemName: "ellipsis.circle").font(.title3).frame(width: 44, height: 44)
                         }.tiltPanel()
                     }

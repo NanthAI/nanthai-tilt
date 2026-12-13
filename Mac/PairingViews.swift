@@ -9,9 +9,7 @@ struct MacHeader: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
-                Image(systemName: name.lowercased().contains("book") ? "laptopcomputer" : "macmini").font(
-                    .largeTitle
-                ).foregroundStyle(TiltInk.action)
+                MacPortrait(name: name, size: 56)
                 VStack(alignment: .leading, spacing: 4) {
                     Kicker("NanthAi  /  Tilt Mac")
                     Text(name).font(.system(.title2, design: .monospaced, weight: .bold)).lineLimit(1)

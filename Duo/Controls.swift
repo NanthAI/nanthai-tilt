@@ -29,6 +29,46 @@ struct TouchPad: UIViewRepresentable {
         var display: CGSize?
         var checkField = false
         private var fingers = Set<UITouch>()
+        private var contacts: [UITouch: CAShapeLayer] = [:]
+
+        // A ring around each fingertip confirms one-, two- and three-finger contact.
+        // Follow UIKit's existing events without adding recognizers or publishing finger positions.
+        private func showContacts(_ touches: Set<UITouch>) {
+            guard display == nil, !compact, let client, client.canInput else {
+                clearContacts()
+                return
+            }
+            clipsToBounds = true
+            layer.cornerRadius = 19
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            defer { CATransaction.commit() }
+            for touch in touches {
+                let ring: CAShapeLayer
+                if let existing = contacts[touch] {
+                    ring = existing
+                } else {
+                    guard contacts.count < 3 else { continue }
+                    ring = CAShapeLayer()
+                    ring.path = CGPath(ellipseIn: CGRect(x: -32, y: -32, width: 64, height: 64), transform: nil)
+                    ring.lineWidth = 1.5
+                    layer.addSublayer(ring)
+                    contacts[touch] = ring
+                }
+                let ink = UIColor(client.drag ? TiltInk.amber : TiltInk.coral)
+                ring.strokeColor = ink.withAlphaComponent(0.72).cgColor
+                ring.fillColor = ink.withAlphaComponent(0.09).cgColor
+                ring.position = touch.location(in: self)
+            }
+        }
+        private func clearContacts() {
+            for ring in contacts.values { ring.removeFromSuperlayer() }
+            contacts.removeAll()
+        }
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window == nil { clearContacts() }
+        }
         private var motion = TrackpadMotion()
         private var positions: [CGPoint] { fingers.map { $0.location(in: self) } }
 
@@ -39,10 +79,12 @@ struct TouchPad: UIViewRepresentable {
                 c.cancelGesture()
                 return
             }
+            showContacts(touches)
             motion.begin(positions, at: event?.timestamp ?? ProcessInfo.processInfo.systemUptime)
         }
         override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
             processMotion(event)
+            showContacts(touches)
         }
         private func processMotion(_ event: UIEvent?) {
             guard let c = client, c.gestures == stamp, !c.lagging else { return }
@@ -55,6 +97,7 @@ struct TouchPad: UIViewRepresentable {
             guard let c = client, c.gestures == stamp else { return }
             // A fast flick may arrive with its last displacement only at lift.
             processMotion(event)
+            for touch in touches { contacts.removeValue(forKey: touch)?.removeFromSuperlayer() }
             fingers.subtract(touches)
             let t = event?.timestamp ?? ProcessInfo.processInfo.systemUptime
             let effect = motion.end(remaining: fingers.count, at: t)
@@ -65,6 +108,7 @@ struct TouchPad: UIViewRepresentable {
             if let effect { apply(effect, to: c) }
         }
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+            clearContacts()
             fingers.removeAll()
             motion = TrackpadMotion()
             if let c = client, c.gestures == stamp, c.drag { c.cancelGesture() }

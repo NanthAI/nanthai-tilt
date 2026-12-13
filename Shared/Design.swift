@@ -150,29 +150,10 @@ struct MiniDesk: View {
     @Local private var entered = false
     var body: some View {
         ZStack {
+            TiltContours().opacity(0.82)
             Canvas { ctx, size in
                 let w = size.width
                 let h = size.height
-                func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: w * x, y: h * y) }
-                let sun = CGRect(x: w * 0.66, y: h * 0.19, width: h * 0.48, height: h * 0.48)
-                ctx.fill(
-                    Path(ellipseIn: sun),
-                    with: .linearGradient(
-                        Gradient(colors: [TiltInk.amber, TiltInk.coral]), startPoint: p(0.77, 0.19),
-                        endPoint: p(0.77, 0.63)))
-                func wave(_ start: CGFloat, _ a: CGPoint, _ b: CGPoint, _ end: CGFloat, _ color: Color) {
-                    var path = Path()
-                    path.move(to: p(0, start))
-                    path.addCurve(to: p(1, end), control1: a, control2: b)
-                    path.addLine(to: p(1, 1))
-                    path.addLine(to: p(0, 1))
-                    path.closeSubpath()
-                    ctx.fill(path, with: .color(color))
-                }
-                wave(0.52, p(0.33, 0.04), p(0.61, 1), 0.39, Color(rgb: 0x993d36))
-                wave(0.66, p(0.24, 1.04), p(0.64, 0.13), 0.62, TiltInk.orange)
-                wave(0.81, p(0.48, 0.92), p(0.52, 0.36), 0.77, TiltInk.raised)
-                wave(0.86, p(0.41, 0.68), p(0.63, 1.12), 0.67, TiltInk.deck)
                 let card = CGRect(x: w * 0.117, y: h * 0.175, width: w * 0.46, height: h * 0.57)
                 ctx.fill(Path(roundedRect: card, cornerRadius: 10), with: .color(TiltInk.night.opacity(0.95)))
                 for (i, color) in [TiltInk.coral, TiltInk.amber, TiltInk.sky].enumerated() {
@@ -221,6 +202,7 @@ struct PracticePad: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 14).fill(TiltInk.surface)
+            TiltContours().opacity(0.12).clipShape(RoundedRectangle(cornerRadius: 14))
             RoundedRectangle(cornerRadius: 14).strokeBorder(TiltInk.line)
             VStack(spacing: 9) {
                 Image(systemName: state.clicked ? "checkmark.circle.fill" : "hand.draw")
@@ -346,21 +328,113 @@ struct CapStyle: ButtonStyle {
             .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(TiltInk.paper.opacity(0.07)))
     }
 }
+// The same sloping contours run through the demo desktop, hardware and touch surfaces.
+// Keep the live video free of decoration. No per-frame work while the pad is idle.
+struct TiltContours: View {
+    var active = false
+    var body: some View {
+        Canvas { context, size in
+            let w = size.width, h = size.height
+            for n in 0..<18 {
+                let t = CGFloat(n) / 17
+                var curve = Path()
+                curve.move(to: CGPoint(x: -1, y: h * (0.16 + 0.96 * t)))
+                curve.addCurve(to: CGPoint(x: w + 1, y: h * (-0.14 + 0.94 * t)),
+                    control1: CGPoint(x: w * 0.35, y: h * (1.16 + t * 0.35)),
+                    control2: CGPoint(x: w * 0.68, y: h * (-0.56 + t * 0.46)))
+                context.stroke(curve, with: .color(active ? TiltInk.amber : TiltInk.coral), lineWidth: n == 8 ? 2 : 0.8)
+            }
+        }.clipped().allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
+struct MacPortrait: View {
+    let name: String
+    var size: CGFloat = 66
+    var body: some View {
+        let book = name.localizedCaseInsensitiveContains("book")
+        let mini = name.localizedCaseInsensitiveContains("mini")
+        ZStack {
+            if mini {
+                // Recessed lower shell, top plate and front status light.
+                RoundedRectangle(cornerRadius: 12).fill(TiltInk.raised)
+                    .frame(width: 51, height: 39).offset(y: 6)
+                RoundedRectangle(cornerRadius: 12).fill(TiltInk.panel)
+                    .overlay(TiltContours().opacity(0.72))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(TiltInk.coral, lineWidth: 2))
+                    .frame(width: 51, height: 36).offset(y: -1)
+                HStack(spacing: 3) {
+                    ForEach(0..<2, id: \.self) { _ in Capsule().fill(TiltInk.paper.opacity(0.65)).frame(width: 6, height: 2) }
+                    Spacer()
+                    Circle().fill(TiltInk.paper).frame(width: 3)
+                }.frame(width: 35).offset(y: 21)
+            } else {
+                if !book {
+                    Rectangle().fill(TiltInk.coral).frame(width: 5, height: 9).offset(y: 18)
+                }
+                TiltContours().opacity(0.86).background(TiltInk.night)
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(TiltInk.coral, lineWidth: 2.5))
+                    .frame(width: book ? 47 : 54, height: 33).offset(y: book ? -1 : -4)
+                Capsule().fill(TiltInk.paper).frame(width: book ? 60 : 25, height: 3.5).offset(y: book ? 19 : 22)
+            }
+        }.frame(width: 66, height: 60)
+            .scaleEffect(size / 66).frame(width: size, height: size * 60 / 66)
+            .background(TiltInk.night, in: RoundedRectangle(cornerRadius: size * 0.23))
+            .accessibilityHidden(true)
+    }
+}
+
+struct MacShelfHeading: View {
+    var count: Int
+    var nearby: Int
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("Your Macs").font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 7) {
+                Image(systemName: nearby > 0 ? "dot.radiowaves.left.and.right" : "network")
+                    .foregroundStyle(TiltInk.link).accessibilityHidden(true)
+                Text("\(nearby) nearby · \(count) paired").monospacedDigit()
+            }.font(.subheadline).foregroundStyle(TiltInk.note)
+        }
+    }
+}
+
+struct ConnectionArtwork: View {
+    let name: String
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @Local private var sent = false
+    var body: some View {
+        HStack(spacing: 13) {
+            Image(systemName: "iphone").font(.system(size: 36, weight: .medium)).foregroundStyle(TiltInk.text)
+            Capsule().fill(TiltInk.line).frame(width: 84, height: 2)
+                .overlay {
+                    Capsule().fill(TiltInk.action).frame(width: 20, height: 5)
+                        .offset(x: reduce ? 0 : sent ? 32 : -32)
+                }
+            MacPortrait(name: name)
+        }
+        .onAppear {
+            if !reduce { withAnimation(.easeInOut(duration: 0.9).repeatForever()) { sent = true } }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 struct PadSurface: View {
     let compact: Bool
     let drag: Bool
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: compact ? 12 : 19).fill(TiltInk.panel)
-            Canvas { context, size in
-                for x in stride(from: CGFloat(14), to: size.width, by: 18) {
-                    for y in stride(from: CGFloat(14), to: size.height, by: 18) {
-                        context.fill(
-                            Path(ellipseIn: CGRect(x: x, y: y, width: 1.5, height: 1.5)),
-                            with: .color(TiltInk.paper.opacity(0.12)))
-                    }
-                }
-            }.clipShape(RoundedRectangle(cornerRadius: 14))
+            if !compact {
+                TiltContours(active: drag).opacity(drag ? 0.45 : 0.32)
+                    .mask(LinearGradient(colors: [.white, .clear, .clear, .white],
+                        startPoint: .leading, endPoint: .trailing))
+                    .clipShape(RoundedRectangle(cornerRadius: 19))
+            }
             RoundedRectangle(cornerRadius: compact ? 12 : 19).strokeBorder(
                 drag ? TiltInk.amber : TiltInk.line, lineWidth: drag ? 2 : 1)
             if compact {
@@ -373,7 +447,7 @@ struct PadSurface: View {
                     Text(drag ? "Drag, then lift to release" : "Tap to click").font(
                         .system(.callout, design: .monospaced, weight: .semibold))
                     if !drag {
-                        Text("Two fingers to scroll or right-click").font(.footnote).foregroundStyle(
+                        Text("Slide two fingers to scroll · Tap with two to right-click").font(.footnote).foregroundStyle(
                             TiltInk.note)
                     }
                 }.multilineTextAlignment(.center).padding(.bottom, 36)
@@ -387,19 +461,24 @@ struct MacLabel: View {
     let detail: String
     let result: String?
     let confirmed: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var largeType: Bool { typeSize.isAccessibilitySize }
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: name.lowercased().contains("book") ? "laptopcomputer" : "macmini")
-                .font(.title).foregroundStyle(TiltInk.action).frame(width: 44).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(name).font(.headline)
+            if !largeType { MacPortrait(name: name) }
+            VStack(alignment: .leading, spacing: 5) {
+                Text(name).font(.headline).foregroundStyle(TiltInk.text).fixedSize(horizontal: false, vertical: true)
                 Text(detail).foregroundStyle(TiltInk.note).font(.subheadline)
                 if let result {
-                    Text("Away test · " + result).font(.caption).foregroundStyle(
+                    Text("Tailscale · " + result).font(.caption).foregroundStyle(
                         confirmed ? TiltInk.link : TiltInk.note)
                 }
             }
             Spacer(minLength: 0)
+            if !largeType {
+                Image(systemName: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(TiltInk.link)
+                    .accessibilityHidden(true)
+            }
         }.contentShape(Rectangle())
     }
 }
