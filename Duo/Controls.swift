@@ -5,6 +5,7 @@ struct TouchPad: UIViewRepresentable {
     let client: Client
     let compact: Bool
     var display: CGSize? = nil
+    var checkField = false
 
     func makeUIView(context: Context) -> Surface {
         let surface = Surface(frame: .zero)
@@ -13,10 +14,12 @@ struct TouchPad: UIViewRepresentable {
         surface.stamp = client.gestures
         surface.compact = compact
         surface.display = display
+        surface.checkField = checkField
         return surface
     }
     func updateUIView(_ surface: Surface, context: Context) {
         surface.display = display
+        surface.checkField = checkField
     }
 
     final class Surface: UIView {
@@ -24,6 +27,7 @@ struct TouchPad: UIViewRepresentable {
         var stamp = UUID()
         var compact = false
         var display: CGSize?
+        var checkField = false
         private var fingers = Set<UITouch>()
         private var motion = TrackpadMotion()
         private var positions: [CGPoint] { fingers.map { $0.location(in: self) } }
@@ -79,7 +83,11 @@ struct TouchPad: UIViewRepresentable {
                     c.expanded = true
                     c.cancelGesture()
                 } else if let display {
-                    if let input = c.view.hit(p, in: bounds.size, content: display) { c.send(input) }
+                    if let input = c.view.hit(p, in: bounds.size, content: display) {
+                        c.send(input, checkField: checkField)
+                    } else {
+                        c.dismissKeyboard()
+                    }
                 } else {
                     c.send(.click(false))
                 }

@@ -2,7 +2,7 @@
 
 Tilt turns an iPhone Duo into a remote screen, keyboard and trackpad for your Mac. It mirrors your existing desktop or a window, with controls below the fold. Pair on your local network and use an existing Tailscale network for remote access.
 
-**0.2.3 · Private development build.** Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
+**0.2.4 · Private development build.** Try a blank TextEdit document first. Test on mobile data before relying on remote access and keep an independent way back into the Mac. Tilt ends the session on lock and has no remote unlock path.
 
 ## First run
 
@@ -16,9 +16,9 @@ Run `Scripts/snapshots.sh` before opening the [component review](Design/Review.h
 | --- | --- |
 | Mac companion | Built for Apple silicon with the command-line SDK. Local ad-hoc signature verified. |
 | Duo client | Xcode 27.2 built the unsigned iPhone and Simulator targets. The earlier 0.2.2 build also ran on the iPhone Duo simulator. |
-| Automated suite | 274 checks passed, including keyboard and gesture coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
+| Automated suite | 300 checks passed, including keyboard and gesture coverage. Two loopback hosts, in-memory credentials, synthetic video and simulated input. |
 | Project | Both schemes, build file references, source membership and property lists checked. Xcode also built the unsigned Mac target. |
-| Live environment | The 0.2.2 build paired a physical Duo with a Mac mini and streamed the main display. Signed 0.2.3 builds installed on both devices. The Mac retained its pairing. The new gestures still need hands-on testing. |
+| Live environment | The 0.2.2 build paired a physical Duo with a Mac mini and streamed the main display. Signed 0.2.4 builds installed on both devices. The Mac retained its pairing. Gestures and automatic keyboard presentation still need hands-on testing. |
 
 The project has two native targets, **Tilt Mac** and **Tilt**. They share Swift sources directly. There are no external package dependencies. The Mac deployment target is macOS 15. The phone deployment target is iOS 27.1. Bundle identifiers use the provisional prefix `tech.nanthai.tilt`. Signing team and artwork are intentionally unset.
 
@@ -50,6 +50,7 @@ In Device Hub the closed display showed the Mac list, and opening revealed the p
 - **Trackpad and desktop** both move the pointer with one finger. Tap the trackpad to click at the pointer or tap the picture to click at a location. To drag, place the pointer first, hold for a moment, slide and lift. The Drag button is also available.
 - **Two fingers** scroll in either direction or tap for a secondary click. Pinch to zoom the local view and move the pinch to reframe. Fit resets framing.
 - **Three fingers** swipe left or right for Spaces, up for Mission Control and down for app windows. These send the default macOS Control–arrow shortcuts. Custom Mac settings and focus can change the result.
+- **System keyboard** opens in full-screen landscape when a tap focuses a supported editable Mac field. Tap elsewhere or use the keyboard down button to dismiss. In **View options**, use **Show system keyboard** for unsupported editors or turn off **Open on text fields**. Tilt skips recognised secure fields. Laptop and portrait layouts keep their existing controls.
 - **Keyboard** accepts overlapping taps and lets you slide to another letter before lifting. Double-tap Shift to lock capitals, hold Delete to repeat, or hold Space and slide to move the insertion point. Choose 123 then #+= for symbols. Slide on the narrow pad to move the pointer. A tap expands it without clicking. A subsequent tap clicks. The Keyboard button restores the keys. **Keys** provides one-shot Mac modifiers, navigation and Return. The physical key mapping assumes a US-style Mac keyboard.
 - **Write** lets the system keyboard handle composition and dictation. Tap Done to review, then Insert. Replace line breaks and tabs explicitly before insertion. Inspect the Mac before pressing Return. Insertion is a request, with no automatic retry or guarantee that an app accepted the text. Avoid passwords and destructive commands during the trial.
 - **Listen** starts muted. Allow audio on the Mac first, then use the speaker icon. All captured apps can be audible, including in Window mode. The Mac speakers are unchanged. Switching machines or displays resets listening. The phone microphone is not routed into macOS.
@@ -59,6 +60,7 @@ In Device Hub the closed display showed the Mac list, and opening revealed the p
 Check each Mac separately. A listed Tailscale device is insufficient evidence of remote control. Keep a separate way to connect until you have tested the networks you plan to use.
 
 - [ ] No other keyboard or pointing activity on the Mac. Open a blank TextEdit document. Move, click, right-click, scroll, drag and release. Verify that Copy, Paste, Undo, arrows, Shift and Command work. Try three-finger swipes on both the picture and the pad. Type quickly with both thumbs and test holding Space and Delete.
+- [ ] In full-screen landscape, tap an editable field, type a few letters, delete one and tap outside. Check dismissal and rotation. Try a search field, a read-only label and the manual fallback in your usual editor. Confirm laptop mode keeps the existing deck.
 - [ ] Enter a safe phrase with dictation. Check emoji, punctuation and multiple lines. Insert once and verify that no Return appears. Test the real agent field only after TextEdit.
 - [ ] Switch displays and focus a window. Move or close that window. Confirm input stops when the target is no longer valid. Change another monitor's resolution and repeat.
 - [ ] Expand the pad, arm Shift, start a drag and fold or rotate. Repeat with a draft and with the system keyboard. Expect no stray click, text, modifier or held mouse. Test portrait, flat landscape, a narrow split window, the cover and the inner camera region.

@@ -30,6 +30,7 @@ func units() throws {
     paletteChecks()
     keyboardChecks()
     gestureChecks()
+    focusChecks()
     var practice = PracticeState()
     let start = practice.position
     practice.slide(CGSize(width: 100, height: 50), from: start, within: .zero)
@@ -79,6 +80,17 @@ func units() throws {
     expect(Input.singleLine("Say\nHi") == "Say Hi", "review line breaks")
     expect(!Input.point(1.01, 0, false).valid && !Input.move(.nan, 1).valid, "pointer validation")
     let msg = Message.input(invite.id, 32, .key("z", [.command, .shift]))
+    enum PreviousMessage: Codable, Equatable {
+        case input(UUID, UInt64, Input)
+    }
+    let oldClick = PreviousMessage.input(invite.id, 31, .point(0.5, 0.3, false))
+    let newClick = Message.input(invite.id, 31, .point(0.5, 0.3, false), focus: UUID())
+    let oldWire = try JSONEncoder().encode(oldClick)
+    let newWire = try JSONEncoder().encode(newClick)
+    expect(try JSONDecoder().decode(PreviousMessage.self, from: newWire) == oldClick,
+           "older Mac still receives a desktop click")
+    expect(try JSONDecoder().decode(Message.self, from: oldWire) == .input(invite.id, 31, .point(0.5, 0.3, false)),
+           "older Duo never receives unexpected focus messages")
     let encoded = try Packet.message(msg).frame()
     expect(Int(try encoded.readBE(0, UInt32.self)) == encoded.count - 4, "framing")
     if case .message(let decoded) = try Packet.decode(Data(encoded.dropFirst(4))) {
@@ -172,6 +184,7 @@ func network(_ frame: Data) throws {
     let server = try NWListener(using: Transport.parameters(key, localTest: true), on: .any)
     var clients = [Link]()
     var inputs = [Input]()
+    var queries = [(UUID, UUID)]()
     var acknowledgements = 0
     var sent: UUID?
     let item = Source(id: "d:test", title: "Synthetic", width: 960, height: 540)
@@ -192,7 +205,9 @@ func network(_ frame: Data) throws {
                 host?.transmit(.video(token, 1, frame))
                 if audio { host?.transmit(.audio(token, Data(count: 256))) }
             case .viewed: acknowledgements += 1
-            case .input(_, _, let event): inputs.append(event)
+            case .input(let stream, _, let event, let query):
+                inputs.append(event)
+                if let query { queries.append((stream, query)) }
             default: break
             }
         }
@@ -226,11 +241,56 @@ func network(_ frame: Data) throws {
     client.cancelGesture()
     expect(
         client.mods.isEmpty && client.expanded && client.deck == .type, "retain panel, disarm keys during fold")
+    let tap = Input.point(0.3, 0.7, false)
+    client.send(tap)
+    client.controls = true
+    client.send(tap, checkField: true)
+    client.controls = false
+    client.send(.point(0.3, 0.7, true), checkField: true)
+    waitFor("three ordinary clicks") { inputs.contains(.point(0.3, 0.7, true)) }
+    expect(queries.isEmpty, "laptop, manual controls and right clicks do not ask about focus")
+    client.send(tap, checkField: true)
+    client.send(tap, checkField: true)
+    waitFor("two full screen queries") { queries.count == 2 }
+    func reply(_ index: Int, _ value: Bool, wrongStream: Bool = false) {
+        let (stream, query) = queries[index]
+        clients.last?.send(.textFocus(wrongStream ? UUID() : stream, query, value))
+    }
+    reply(1, true, wrongStream: true)
+    reply(0, true)
+    reply(1, false)
+    clients.last?.send(.notice("Focus checked"))
+    waitFor("focus results arrived") { client.notice == "Focus checked" }
+    expect(client.typingID == nil, "stale focus and non-field clicks keep keyboard closed")
+    client.send(tap, checkField: true)
+    waitFor("editable click") { queries.count == 3 }
+    reply(2, true)
+    waitFor("keyboard opens") { client.typingID != nil }
+    let editing = client.typingID!
+    client.type(.insert("é"), session: editing)
+    waitFor("direct system keyboard input") { inputs.contains(.insert("é")) }
+    client.send(tap, checkField: true)
+    waitFor("tap outside editor") { queries.count == 4 }
+    reply(3, false)
+    waitFor("keyboard hides") { client.typingID == nil }
+    client.showKeyboard()
+    client.type(.insert("stale"), session: editing)
+    expect(client.typingID != nil && client.typingID != editing, "manual keyboard gets a fresh session")
+    client.dismissKeyboard()
+    client.send(tap, checkField: true)
+    waitFor("query before fold") { queries.count == 5 }
+    client.cancelGesture()
+    reply(4, true)
+    clients.last?.send(.notice("Fold checked"))
+    waitFor("reply after fold") { client.notice == "Fold checked" }
+    expect(client.typingID == nil && !inputs.contains(.insert("stale")), "no reopen or stale typing")
     client.draft = "Draft 1"
     client.insert()
     waitFor("deliver text") { inputs.contains(.insert("Draft 1")) }
     expect(!inputs.contains(.key("return", [])), "insert does not press Return")
+    client.showKeyboard()
     client.choose(item, sound: true)
+    expect(client.typingID == nil, "display change ends system typing")
     expect(!client.canInput, "no control during switch")
     waitFor("new stream and audio") { acknowledgements == 2 && Sound.received == 256 }
     for i in 1...10 {

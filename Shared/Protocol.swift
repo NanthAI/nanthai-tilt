@@ -132,7 +132,9 @@ enum Message: Codable, Equatable {
     case viewed(UUID, UInt64)
     case pulse(UInt64)
     case reply(UInt64)
-    case input(UUID, UInt64, Input)
+    // Older peers ignore the optional request. Never send a focus reply unless requested.
+    case input(UUID, UInt64, Input, focus: UUID? = nil)
+    case textFocus(UUID, UUID, Bool)
     case problem(String)
     case notice(String)
     case stop

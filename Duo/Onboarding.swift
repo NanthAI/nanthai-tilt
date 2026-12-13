@@ -402,6 +402,10 @@ struct Tips: View {
                             text: "Swipe left or right to switch Spaces, up for Mission Control or down for app windows. These use your Mac’s standard Control–arrow shortcuts."
                         )
                         Instruction(
+                            symbol: "keyboard.badge.ellipsis", title: "Type in full screen",
+                            text: "Tap an editable field to open the Duo keyboard. If the app doesn’t report a field, choose Show system keyboard in View options. Use the keyboard button to dismiss it. Laptop mode keeps Tilt’s controls."
+                        )
+                        Instruction(
                             symbol: "text.cursor", title: "Edit text",
                             text: "Double-tap Shift for Caps Lock. Hold Delete to repeat. Hold the space bar and slide left or right to move the text cursor."
                         )

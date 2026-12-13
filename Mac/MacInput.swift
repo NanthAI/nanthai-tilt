@@ -51,6 +51,10 @@ final class MacInput {
         mouse(right ? .rightMouseDown : .leftMouseDown, p, right: right)
         mouse(right ? .rightMouseUp : .leftMouseUp, p, right: right)
     }
+    static func clickPosition(_ x: Double, _ y: Double, in bounds: CGRect) -> CGPoint {
+        let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
+        return CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
+    }
     func apply(_ input: Input, target: Target) -> String? {
         if input == .release {
             release()
@@ -100,7 +104,7 @@ final class MacInput {
             click(actual, right)
         case .point(let x, let y, let right):
             release()
-            let p = clamp(CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height))
+            let p = Self.clickPosition(x, y, in: target.bounds)
             mouse(.mouseMoved, p)
             click(p, right)
         case .drag(let active):
@@ -172,5 +176,50 @@ final class MacInput {
             let rect = CGRect(dictionaryRepresentation: bounds)
         else { return false }
         return rect == target.bounds
+    }
+}
+
+// Query metadata only. In particular, never copy AXValue or the selected text.
+// AX calls can wait on a slow editor, so run them off the streaming thread.
+enum TextFocus {
+    static func accepts(
+        role: String, subrole: String?, enabled: Bool, writable: Bool,
+        frame: CGRect, point: CGPoint
+    ) -> Bool {
+        enabled && writable && subrole != kAXSecureTextFieldSubrole
+            && [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role)
+            && frame.contains(point)
+    }
+
+    static func check(_ pid: pid_t, point: CGPoint) async -> Bool {
+        guard !Task.isCancelled, AXIsProcessTrusted() else { return false }
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 0.12)
+        func attribute(_ item: AXUIElement, _ key: String) -> CFTypeRef? {
+            var result: CFTypeRef?
+            guard !Task.isCancelled,
+                AXUIElementCopyAttributeValue(item, key as CFString, &result) == .success
+            else { return nil }
+            return result
+        }
+        guard let raw = attribute(app, kAXFocusedUIElementAttribute),
+            CFGetTypeID(raw) == AXUIElementGetTypeID()
+        else { return false }
+        let field = raw as! AXUIElement
+        AXUIElementSetMessagingTimeout(field, 0.12)
+        guard let role = attribute(field, kAXRoleAttribute) as? String,
+            let origin = attribute(field, kAXPositionAttribute), CFGetTypeID(origin) == AXValueGetTypeID(),
+            let size = attribute(field, kAXSizeAttribute), CFGetTypeID(size) == AXValueGetTypeID()
+        else { return false }
+        var frame = CGRect.zero
+        var writable = DarwinBoolean(false)
+        guard AXValueGetValue(origin as! AXValue, .cgPoint, &frame.origin),
+            AXValueGetValue(size as! AXValue, .cgSize, &frame.size),
+            AXUIElementIsAttributeSettable(field, kAXValueAttribute as CFString, &writable) == .success
+        else { return false }
+        return accepts(
+            role: role, subrole: attribute(field, kAXSubroleAttribute) as? String,
+            enabled: attribute(field, kAXEnabledAttribute) as? Bool == true,
+            writable: writable.boolValue, frame: frame, point: point)
     }
 }

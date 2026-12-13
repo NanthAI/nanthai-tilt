@@ -140,3 +140,27 @@ func gestureChecks() {
         "view-only pans without dragging")
     print("PASS · taps, pointer, drag, scroll, anchored zoom and three-finger shortcuts")
 }
+
+func focusChecks() {
+    let field = CGRect(x: -500, y: 70, width: 230, height: 34)
+    let p = CGPoint(x: -460, y: 85)
+    func accepts(
+        _ role: String, _ subrole: String? = nil, enabled: Bool = true, writable: Bool = true,
+        point: CGPoint? = nil
+    ) -> Bool {
+        TextFocus.accepts(
+            role: role, subrole: subrole, enabled: enabled, writable: writable,
+            frame: field, point: point ?? p)
+    }
+    expect(accepts("AXTextField", "AXSearchField"), "search field")
+    expect(accepts("AXTextArea"), "editor")
+    expect(accepts("AXComboBox"), "editable combo box")
+    expect(!accepts("AXTextField", "AXSecureTextField"), "secure field")
+    expect(!accepts("AXTextField", enabled: false), "disabled field")
+    expect(!accepts("AXTextArea", writable: false), "read-only field")
+    expect(!accepts("AXButton"), "button")
+    expect(!accepts("AXTextArea", point: .zero), "focused field elsewhere")
+    expect(
+        MacInput.clickPosition(0.5, 0.5, in: field) == CGPoint(x: field.midX, y: field.midY),
+        "same click coordinates on auxiliary display")
+}

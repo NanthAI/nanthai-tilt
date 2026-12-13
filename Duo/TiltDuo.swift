@@ -106,6 +106,7 @@ struct Session: View {
     let division: CGRect?
     let pose: Pose
     let occlusion: CGRect?
+    @Local private var keyboardInset: CGFloat = 0
     @Local private var help = false
     @Local private var confirmSound = false
     var barClearance: CGFloat {
@@ -130,6 +131,12 @@ struct Session: View {
             VStack(spacing: 0) {
                 remote
                 if c.controls { controls.frame(height: min(342, size.height * 0.59)) }
+            }
+            .padding(.bottom, c.typingID == nil ? 0 : keyboardInset)
+            .background {
+                if let id = c.typingID, !c.controls {
+                    SystemKeyboard(c: c, session: id, inset: $keyboardInset).id(id)
+                }
             }
         }
     }
@@ -198,6 +205,16 @@ struct Session: View {
     var settings: some View {
         Menu {
             Button("Fit to screen", systemImage: "arrow.down.right.and.arrow.up.left") { c.view = Viewport() }
+            if pose == .desktop {
+                Section("Duo keyboard") {
+                    Button("Show system keyboard", systemImage: "keyboard") {
+                        c.cancelGesture()
+                        c.controls = false
+                        c.showKeyboard()
+                    }.disabled(!c.canInput)
+                    Toggle("Open on text fields", isOn: $c.automaticKeyboard)
+                }
+            }
             Section("Video quality") {
                 ForEach(Quality.allCases, id: \.self) { level in
                     Button {
@@ -247,7 +264,11 @@ struct Session: View {
                         "Includes other apps, even in Window mode. Your Mac’s speakers stay on. Allow audio in Tilt Mac first."
                     )
                 }
-                if pose == .desktop {
+                if pose == .desktop, c.typingID != nil {
+                    Button { c.dismissKeyboard() } label: {
+                        Image(systemName: "keyboard.chevron.compact.down").frame(width: 44, height: 44)
+                    }.accessibilityLabel("Hide system keyboard")
+                } else if pose == .desktop {
                     Button {
                         c.cancelGesture()
                         c.controls.toggle()
@@ -287,7 +308,8 @@ struct Session: View {
             }
             ZStack {
                 if c.pictureReady {
-                    Display(c: c, picture: c.picture).id(c.gestures)
+                    Display(c: c, picture: c.picture, checkField: pose == .desktop && !c.controls)
+                        .id(c.gestures)
                 } else {
                     VStack(spacing: 12) {
                         if c.source != nil { ProgressView() }
@@ -331,6 +353,7 @@ struct Session: View {
 struct Display: View {
     @ObservedObject var c: Client
     @ObservedObject var picture: Picture
+    let checkField: Bool
     var body: some View {
         GeometryReader { g in
             if let image = picture.image {
@@ -339,7 +362,7 @@ struct Display: View {
                 ZStack {
                     Image(decorative: image, scale: 1).resizable().frame(width: rect.width, height: rect.height)
                         .position(x: rect.midX, y: rect.midY)
-                    TouchPad(client: c, compact: false, display: content)
+                    TouchPad(client: c, compact: false, display: content, checkField: checkField)
                         .frame(width: g.size.width, height: g.size.height)
                         .onChange(of: g.size, initial: true) { _, size in c.displayArea = size }
                         .accessibilityLabel("Mac display")

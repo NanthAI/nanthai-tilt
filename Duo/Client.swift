@@ -60,6 +60,16 @@ final class Client: ObservableObject {
     @Published var quality: Quality = .balanced
     @Published var view = Viewport()
     @Published var controls = false
+    @Published private(set) var typingID: UUID?
+    private var focusRequest: (id: UUID, expires: UInt64)?
+    var automaticKeyboard: Bool {
+        get { !prefs.bool(forKey: "disableAutomaticKeyboard") }
+        set {
+            objectWillChange.send()
+            prefs.set(!newValue, forKey: "disableAutomaticKeyboard")
+            if !newValue { dismissKeyboard() }
+        }
+    }
     @Published var gestures = UUID()
     @Published var checks = [UUID: AwayCheck]()
     @Published private(set) var awayTest = false
@@ -289,6 +299,7 @@ final class Client: ObservableObject {
             case .catalog(let items, let canControl) where connected:
                 sources = items
                 interactive = canControl
+                if !canControl { dismissKeyboard() }
                 if !firstCatalog {
                     firstCatalog = true
                     let saved = prefs.string(forKey: prefix + "monitor")
@@ -310,6 +321,11 @@ final class Client: ObservableObject {
                         notice = "Playback could not start."
                     }
                 }
+            case .textFocus(let stream, let request, let editable) where connected:
+                guard stream == token, let pending = focusRequest, pending.id == request else { return }
+                focusRequest = nil
+                guard pending.expires >= millis(), canInput, !controls, automaticKeyboard else { return }
+                if editable { showKeyboard() } else { dismissKeyboard() }
             case .notice(let value): notice = value
             case .problem(let reason):
                 saveFrame()
@@ -380,7 +396,20 @@ final class Client: ObservableObject {
     }
     func wakeDisplay() { link?.send(.wakeDisplay) }
     func refresh() { link?.send(.refresh) }
-    func send(_ input: Input) {
+    func showKeyboard() {
+        guard canInput, !controls else { return }
+        focusRequest = nil
+        if typingID == nil { typingID = UUID() }
+    }
+    func dismissKeyboard() {
+        focusRequest = nil
+        if typingID != nil { typingID = nil }
+    }
+    func type(_ input: Input, session: UUID) {
+        guard typingID == session, !controls else { return }
+        send(input)
+    }
+    func send(_ input: Input, checkField: Bool = false) {
         guard canInput, pulse > 0, millis() < received + 1600, input.valid else {
             if case .insert = input { notice = "Input paused. Confirm the active Mac and try again." }
             return
@@ -391,7 +420,16 @@ final class Client: ObservableObject {
             default: break
             }
         }
-        link?.send(.input(token, pulse, input))
+        var request: UUID?
+        if case .point(_, _, false) = input {
+            focusRequest = nil
+            if checkField && !controls && automaticKeyboard {
+                let id = UUID()
+                focusRequest = (id, millis() + 1400)
+                request = id
+            }
+        }
+        link?.send(.input(token, pulse, input, focus: request))
     }
     func press(_ name: String) {
         send(.key(name, mods))
@@ -403,6 +441,7 @@ final class Client: ObservableObject {
         send(.insert(draft))
     }
     func cancelGesture() {
+        dismissKeyboard()
         if connected { link?.send(.input(token, pulse, .release)) }
         drag = false
         mods = []

@@ -21,6 +21,10 @@ The Duo uses the available keyboard height in each pose. Like Scribe’s [key re
 
 The full-screen picture and both trackpad sizes share one gesture classifier. Lifting fingers after a scroll or a swipe cannot start a pointer movement. One swipe sends one Control–arrow shortcut. Pinching changes the local viewport. The existing wire messages and saved quality strings are compatible with 0.2.2.
 
+Full-screen primary taps can carry an optional request ID. After a short delay, the Mac checks the frontmost app’s focused accessibility element, role, subrole, bounds, enabled state and whether its value is writable. This check never copies the field value or selection. Only a Boolean and the stream and request IDs return to the phone. The phone accepts the latest reply for up to 1.4 seconds. Switching sources, lag, rotation or dismissal invalidate pending requests. Older peers can still exchange clicks.
+
+The system keyboard sends committed text directly. The remote document is unavailable to the local editor, so autocorrection and inline predictions are off. Use Write to review longer text before insertion. Custom editors that omit accessibility metadata require manual keyboard selection.
+
 ## Design and onboarding
 
 Both apps use [Edge’s NanthPrimary](https://github.com/thevarsek/nanthai-edge/blob/main/NanthAi-Edge/NanthAi-Edge/Assets.xcassets/NanthPrimary.colorset/Contents.json) (#FF6B3D) for primary fills on white and [Scribe’s compiled coral](https://github.com/thevarsek/nanthai-scribe/blob/main/Sources/ScribeUI/Brand.swift) (#FF7A59) on dark surfaces. Tilt chooses between them by appearance. Edge defaults to its orange in both appearances. [Scribe on iOS](https://github.com/thevarsek/nanthai-scribe/blob/main/iOS/App/ScribeApp.swift) and [Mac onboarding](https://github.com/thevarsek/nanthai-scribe/blob/main/Sources/ScribeMac/Onboarding.swift) use Brand.coral. Remote controls stay dark even when onboarding uses a light appearance.

@@ -44,7 +44,10 @@ final class Host: ObservableObject {
     @Published private(set) var access = false
     @Published var control = true {
         didSet {
-            if !control { input.release() }
+            if !control {
+                focusCheck?.cancel()
+                input.release()
+            }
             if live { catalog() }
         }
     }
@@ -64,6 +67,7 @@ final class Host: ObservableObject {
     private var capture: Capture?
     private var sound = false
     private var input = MacInput()
+    private var focusCheck: Task<Void, Never>?
     private var observers = [NSObjectProtocol]()
     private var locked = false
     private var timer: Timer?
@@ -286,7 +290,7 @@ final class Host: ObservableObject {
             let before = gate.seen
             gate.acknowledge(id, count, now: millis())
             if gate.seen > before { capture?.release(Int(gate.seen - before)) }
-        case .input(let token, let time, let action):
+        case .input(let token, let time, let action, let request):
             if action == .release && token == gate.token {
                 input.release()
                 return
@@ -294,8 +298,28 @@ final class Host: ObservableObject {
             guard control, let capture, gate.permits(token, pulse: time, now: millis()), action.valid else {
                 return
             }
-            if let warning = input.apply(action, target: capture.target) { peer?.send(.notice(warning)) }
+            if let warning = input.apply(action, target: capture.target) {
+                peer?.send(.notice(warning))
+            } else if let request, case .point(let x, let y, false) = action, !loopbackOnly {
+                checkFocus(request, at: MacInput.clickPosition(x, y, in: capture.target.bounds), token: token)
+            }
         default: drop("Unexpected request")
+        }
+    }
+    private func checkFocus(_ request: UUID, at point: CGPoint, token: UUID) {
+        focusCheck?.cancel()
+        focusCheck = Task { @MainActor [weak self] in
+            // Mouse events are delivered asynchronously. Let the app handle the click first.
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard !Task.isCancelled, let self, self.live, self.unlocked, self.control,
+                self.gate.token == token, let target = self.capture?.target,
+                let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return }
+            let editable = await TextFocus.check(pid, point: point)
+            guard !Task.isCancelled, self.live, self.unlocked, self.control, self.gate.token == token else { return }
+            let sameApp = NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
+            let visible = editable && sameApp && (target.owner != nil
+                ? MacInput.windowIsFront(target) : MacInput.focusVisible(in: target.bounds))
+            self.peer?.send(.textFocus(token, request, visible))
         }
     }
     func catalog() {
@@ -374,6 +398,8 @@ final class Host: ObservableObject {
         }
     }
     private func clear() {
+        focusCheck?.cancel()
+        focusCheck = nil
         gate = StreamGate()
         input.release()
         capture?.stop()
