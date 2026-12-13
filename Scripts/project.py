@@ -49,13 +49,15 @@ for table in ("Localizable.strings", "InfoPlist.strings"):
                     path=language + ".lproj/" + table, sourceTree="<group>", lastKnownFileType="text.plist.strings")
                 for language in languages]
     translations.append(add(table, "PBXVariantGroup", children=variants, name=table, sourceTree="<group>"))
-groups.append(add("Resources", "PBXGroup", children=translations, path="Resources", sourceTree="<group>"))
+privacy = add("DuoPrivacy", "PBXFileReference", path="PrivacyInfo.xcprivacy", sourceTree="<group>",
+              lastKnownFileType="text.xml")
+groups.append(add("Resources", "PBXGroup", children=translations + [privacy], path="Resources", sourceTree="<group>"))
 
 for platform, title in [("Mac","Tilt Mac"),("Duo","Tilt")]:
     mac = platform=="Mac"
     info = dict(CFBundleName="$(PRODUCT_NAME)",CFBundleDisplayName=title,
         CFBundleExecutable="$(EXECUTABLE_NAME)",CFBundleIdentifier="$(PRODUCT_BUNDLE_IDENTIFIER)",
-        CFBundlePackageType="APPL", CFBundleShortVersionString="1.0",CFBundleVersion="16",
+        CFBundlePackageType="APPL", CFBundleShortVersionString="1.0",CFBundleVersion="16" if mac else "17",
         CFBundleDevelopmentRegion="en",CFBundleInfoDictionaryVersion="6.0",
         NSLocalNetworkUsageDescription="Tilt connects to paired devices on your local network.",
         NSBonjourServices=["_nanthaitilt._tcp"])
@@ -85,6 +87,8 @@ for platform, title in [("Mac","Tilt Mac"),("Duo","Tilt")]:
     source_files=[add(title+p,"PBXBuildFile",fileRef=ref) for p,ref in refs.items() if p.startswith(("Shared/",platform+"/"))
                   or (mac and p in {"Duo/Client.swift","Duo/Sound.swift"})]
     resources = [add(title+"icon","PBXBuildFile",fileRef=icon)]
+    if not mac:
+        resources.append(add("DuoPrivacyResource", "PBXBuildFile", fileRef=privacy))
     resources.extend(add(title + table, "PBXBuildFile", fileRef=table) for table in translations)
     phases = [add(title+kind,"PBX"+kind+"BuildPhase",buildActionMask=2147483647,
               files=source_files if kind=="Sources" else resources if kind=="Resources" else [],runOnlyForDeploymentPostprocessing=0)

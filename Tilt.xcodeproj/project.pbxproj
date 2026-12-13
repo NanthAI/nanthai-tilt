@@ -358,11 +358,18 @@
 			name = "InfoPlist.strings";
 			sourceTree = "<group>";
 		};
+		60B3B4C089A0D9C968FCB005 = {
+			isa = "PBXFileReference";
+			path = "PrivacyInfo.xcprivacy";
+			sourceTree = "<group>";
+			lastKnownFileType = "text.xml";
+		};
 		E89B30AA1DC30A6AD8C34610 = {
 			isa = "PBXGroup";
 			children = (
 				"535E07509D3851C3F3447DA4",
 				"89832BF4CA493217BDB4BD8B",
+				"60B3B4C089A0D9C968FCB005",
 			);
 			path = "Resources";
 			sourceTree = "<group>";
@@ -676,6 +683,10 @@
 			isa = "PBXBuildFile";
 			fileRef = "7DA0AB573617EEF72103FD4F";
 		};
+		7736E05553B7235AE798A130 = {
+			isa = "PBXBuildFile";
+			fileRef = "60B3B4C089A0D9C968FCB005";
+		};
 		AD7A91241622D8DBEB0A4677 = {
 			isa = "PBXBuildFile";
 			fileRef = "535E07509D3851C3F3447DA4";
@@ -723,6 +734,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				"6195F2C51D08E1F9826BA574",
+				"7736E05553B7235AE798A130",
 				"AD7A91241622D8DBEB0A4677",
 				"FE420997A8432ED06C92CCC9",
 			);
@@ -746,7 +758,7 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "iphoneos";
-				CURRENT_PROJECT_VERSION = "16";
+				CURRENT_PROJECT_VERSION = "17";
 				MARKETING_VERSION = "1.0";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
@@ -769,7 +781,7 @@
 				GENERATE_INFOPLIST_FILE = "NO";
 				CODE_SIGN_STYLE = "Automatic";
 				SDKROOT = "iphoneos";
-				CURRENT_PROJECT_VERSION = "16";
+				CURRENT_PROJECT_VERSION = "17";
 				MARKETING_VERSION = "1.0";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Tilt";
 				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
